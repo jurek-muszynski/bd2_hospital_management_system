@@ -1,0 +1,19 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<FKIndexAssociation class="oracle.dbtools.crest.model.design.relational.FKIndexAssociation" directorySegmentName="seg_0" id="B1D756AF-536E-6834-CC1F-14D994754A1C" containerWithKeyObject="D6D4BC6D-96D7-04DD-140E-B6FD115047D7" localFKIndex="7FD23A55-3705-2B4E-8296-B06E83318DB5" name="authority_Person_FK">
+<createdBy>USER</createdBy>
+<createdTime>2025-05-06 16:43:01 UTC</createdTime>
+<generatorID>DAF9A4DF-331F-B281-4FC2-DC7A64010A54</generatorID>
+<ownerDesignName>er-diagram</ownerDesignName>
+<referredTableLongName>Person</referredTableLongName>
+<arc>70C17D9D-57F1-BBC7-5137-BBDA8DCEAFA2</arc>
+<deleteRule>NO ACTION</deleteRule>
+<referredTableID>1AF7E4AD-20CE-6152-BADE-19120645AEFE</referredTableID>
+<keyObject>B16EC8D0-AC5B-D590-3629-7C5B56EC2310</keyObject>
+<referredKeyID>B16EC8D0-AC5B-D590-3629-7C5B56EC2310</referredKeyID>
+<mandatory>true</mandatory>
+<refColNames>id</refColNames>
+<transferable>true</transferable>
+<rely>false</rely>
+<discriminatorValue>authority</discriminatorValue>
+<columnDependencyConstraintGenerateInDDL>true</columnDependencyConstraintGenerateInDDL>
+</FKIndexAssociation>

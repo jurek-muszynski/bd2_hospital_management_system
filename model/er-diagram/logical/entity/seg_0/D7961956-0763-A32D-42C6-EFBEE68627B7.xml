@@ -1,0 +1,126 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<Entity class="oracle.dbtools.crest.model.design.logical.Entity" directorySegmentName="seg_0" id="D7961956-0763-A32D-42C6-EFBEE68627B7" name="Medical document">
+<createdBy>jurek</createdBy>
+<createdTime>2025-05-05 18:54:20 UTC</createdTime>
+<ownerDesignName>er-diagram</ownerDesignName>
+<engineerTo>
+<item key="C1F19467-5995-29B1-6B9C-58227929FF43" value="true"/>
+</engineerTo>
+<adequatelyNormalized>NO</adequatelyNormalized>
+<expectedVolumes>0</expectedVolumes>
+<fwdEngineeringStrategyName>Single Table</fwdEngineeringStrategyName>
+<growthPercent>0</growthPercent>
+<growthType>Year</growthType>
+<maxVolumes>9999999</maxVolumes>
+<minVolumes>0</minVolumes>
+<normalForm>Third</normalForm>
+<attributes itemClass="oracle.dbtools.crest.model.design.logical.Attribute">
+<Attribute name="id" id="30DFD45B-3A68-9B32-FEC8-1E02C15366ED">
+<createdBy>jurek</createdBy>
+<createdTime>2025-05-05 18:54:41 UTC</createdTime>
+<ownerDesignName>er-diagram</ownerDesignName>
+<engineerTo>
+<item key="C1F19467-5995-29B1-6B9C-58227929FF43" value="true"/>
+</engineerTo>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT011</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+</Attribute>
+<Attribute name="type" id="720E8DB6-BE3A-F606-01B7-1CA93DA601A0">
+<createdBy>jurek</createdBy>
+<createdTime>2025-05-05 18:54:48 UTC</createdTime>
+<ownerDesignName>er-diagram</ownerDesignName>
+<engineerTo>
+<item key="C1F19467-5995-29B1-6B9C-58227929FF43" value="true"/>
+</engineerTo>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>A3A3C77D-0366-9768-FF89-1C25E56881C8</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+</Attribute>
+<Attribute name="content" id="8C4E892B-E87F-103B-5667-8C41BAF73BA5">
+<createdBy>jurek</createdBy>
+<createdTime>2025-05-05 18:54:55 UTC</createdTime>
+<ownerDesignName>er-diagram</ownerDesignName>
+<engineerTo>
+<item key="C1F19467-5995-29B1-6B9C-58227929FF43" value="true"/>
+</engineerTo>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>A3A3C77D-0366-9768-FF89-1C25E56881C8</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+</Attribute>
+<Attribute name="upload_date" id="80532A98-20F2-096B-532A-9FBCDDCE8501">
+<createdBy>jurek</createdBy>
+<createdTime>2025-05-05 18:55:04 UTC</createdTime>
+<ownerDesignName>er-diagram</ownerDesignName>
+<engineerTo>
+<item key="C1F19467-5995-29B1-6B9C-58227929FF43" value="true"/>
+</engineerTo>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT008</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+</Attribute>
+<Attribute name="expiry_date" id="28A107EB-07EE-8F3D-8641-F4CE15CF467F">
+<createdBy>jurek</createdBy>
+<createdTime>2025-05-05 18:55:12 UTC</createdTime>
+<ownerDesignName>er-diagram</ownerDesignName>
+<engineerTo>
+<item key="C1F19467-5995-29B1-6B9C-58227929FF43" value="true"/>
+</engineerTo>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT008</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+</Attribute>
+<Attribute name="id1" id="06BEAEA8-9CAD-79EE-72A5-F00DF89BD3A0">
+<createdBy>USER</createdBy>
+<createdTime>2025-05-06 17:18:30 UTC</createdTime>
+<generatorID>5533AE0C-07DF-6E2B-7C72-08F7802EC250</generatorID>
+<ownerDesignName>er-diagram</ownerDesignName>
+<engineerTo>
+<item key="C1F19467-5995-29B1-6B9C-58227929FF43" value="true"/>
+</engineerTo>
+<referedAttribute>2D7FE7F9-9874-0095-3009-34CC30335F3C</referedAttribute>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT011</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+</Attribute>
+<Attribute name="id2" id="CD53D766-04AF-0057-5F38-D7A5116B7202">
+<createdBy>USER</createdBy>
+<createdTime>2025-05-06 17:42:34 UTC</createdTime>
+<generatorID>279D1156-556B-28A6-83B2-6031EAF3588D</generatorID>
+<ownerDesignName>er-diagram</ownerDesignName>
+<engineerTo>
+<item key="C1F19467-5995-29B1-6B9C-58227929FF43" value="true"/>
+</engineerTo>
+<referedAttribute>0BEC8A06-F4E1-BA56-776E-423E1607E31E</referedAttribute>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT011</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+</Attribute>
+</attributes>
+<identifiers itemClass="oracle.dbtools.crest.model.design.logical.CandidateKey">
+<identifier id="1A925986-14C9-47BD-669B-636557042A00" name="Medical documents PK">
+<createdBy>jurek</createdBy>
+<createdTime>2025-05-05 18:54:47 UTC</createdTime>
+<ownerDesignName>er-diagram</ownerDesignName>
+<shouldEngineer>false</shouldEngineer>
+<engineerTo>
+<item key="C1F19467-5995-29B1-6B9C-58227929FF43" value="false"/>
+</engineerTo>
+<pk>true</pk>
+<usedAttributes>
+<attributeRef>30DFD45B-3A68-9B32-FEC8-1E02C15366ED</attributeRef>
+</usedAttributes>
+</identifier>
+</identifiers>
+</Entity>

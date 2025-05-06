@@ -1,0 +1,5 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<oracle.dbtools.crest.model.design.relational.RelationalDesign>
+   <object objectType="main_view" objectID="22615B30-DF3F-E95F-E706-55095957AFF5" name="Relational_1" visible="true"/>
+   <object objectType="sub_view" objectID="FE303163-7CBE-5100-4311-89CC3B4C6122" name="From_LM_Logical - SubView_1" visible="false"/>
+</oracle.dbtools.crest.model.design.relational.RelationalDesign>

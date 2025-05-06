@@ -1,0 +1,125 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<Table class="oracle.dbtools.crest.model.design.relational.Table" directorySegmentName="seg_0" id="5464A72B-A493-7BE9-DCA5-7F7287041DA2" name="Shift">
+<createdBy>USER</createdBy>
+<createdTime>2025-05-06 16:43:01 UTC</createdTime>
+<generatorID>A3F4C3C7-D2A2-76E7-64A8-9E017E064A2B</generatorID>
+<ownerDesignName>er-diagram</ownerDesignName>
+<allowColumnReorder>false</allowColumnReorder>
+<existDependencyGenerateInDDl>true</existDependencyGenerateInDDl>
+<parsed>true</parsed>
+<columns itemClass="oracle.dbtools.crest.model.design.relational.Column">
+<Column name="id" id="120CC706-A5B5-6B36-B3CD-BD7CEF63B3B4">
+<createdBy>USER</createdBy>
+<createdTime>2025-05-06 16:43:01 UTC</createdTime>
+<generatorID>672818EA-9143-D878-3120-7BC084083925</generatorID>
+<ownerDesignName>er-diagram</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT011</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="start_time" id="F64631EA-C918-5A04-F93A-0A7159DFF0B6">
+<createdBy>USER</createdBy>
+<createdTime>2025-05-06 16:43:01 UTC</createdTime>
+<generatorID>43E63B42-4EAA-4B85-B083-1A7DE5385174</generatorID>
+<ownerDesignName>er-diagram</ownerDesignName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT008</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="end_time" id="BC1D04D0-33D7-E6A0-C390-2BD44BA39824">
+<createdBy>USER</createdBy>
+<createdTime>2025-05-06 16:43:01 UTC</createdTime>
+<generatorID>858ADD75-18E5-7914-387F-30B693CE069C</generatorID>
+<ownerDesignName>er-diagram</ownerDesignName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT008</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="id1" id="D4528A23-6E64-4B6D-3FA5-C4A3811D743D">
+<createdBy>USER</createdBy>
+<createdTime>2025-05-06 16:43:01 UTC</createdTime>
+<generatorID>0EF3AD3D-E21D-C843-4DC6-621D6A4AE09F</generatorID>
+<ownerDesignName>er-diagram</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT011</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<previousColumn>false</previousColumn>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="Department_id" id="83C9C540-6DD9-84F8-2B9D-D6B5E258548C">
+<createdBy>USER</createdBy>
+<createdTime>2025-05-06 16:43:01 UTC</createdTime>
+<generatorID>9FC09439-B847-8AE3-3DE7-E1F93A7E5D7D</generatorID>
+<ownerDesignName>er-diagram</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT011</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<previousColumn>false</previousColumn>
+<autoIncrementCycle>false</autoIncrementCycle>
+<associations>
+<colAssociation fkAssociation="87B434F8-0190-7E35-B8E8-28B634EB4594" referredColumn="F51D870D-BD2A-88BC-FDE2-5291890B111F"/>
+</associations>
+</Column>
+<Column name="Doctor_id" id="A54B6A2C-22B4-FFF1-09F6-E9056576B23F">
+<createdBy>USER</createdBy>
+<createdTime>2025-05-06 16:43:01 UTC</createdTime>
+<generatorID>26531BF5-E940-C197-F7C8-04B69D216EEC</generatorID>
+<ownerDesignName>er-diagram</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT011</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<previousColumn>false</previousColumn>
+<autoIncrementCycle>false</autoIncrementCycle>
+<associations>
+<colAssociation fkAssociation="5862E343-75DF-7EA5-4151-5194D5E21CDF" referredColumn="E5AF2611-2BD7-A063-481C-EB44145B8F88"/>
+</associations>
+</Column>
+</columns>
+<indexes itemClass="oracle.dbtools.crest.model.design.relational.Index">
+<ind_PK_UK id="E1AC1F26-1F2D-B1AA-4E9B-0C41C41AAED9" name="Shift_PK">
+<createdBy>USER</createdBy>
+<createdTime>2025-05-06 16:43:01 UTC</createdTime>
+<generatorID>AA684794-406B-65E0-6731-80BA6EA4A948</generatorID>
+<ownerDesignName>er-diagram</ownerDesignName>
+<pk>true</pk>
+<indexState>Primary Constraint</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="120CC706-A5B5-6B36-B3CD-BD7CEF63B3B4"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="2A937E99-A69F-6E21-2B51-62DD933F7B6A" name="Shift_Doctor_FK">
+<createdBy>USER</createdBy>
+<createdTime>2025-05-06 16:43:01 UTC</createdTime>
+<generatorID>703B62B2-66F2-5D73-3995-D948E3824AED</generatorID>
+<ownerDesignName>er-diagram</ownerDesignName>
+<indexState>Foreign Key</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="A54B6A2C-22B4-FFF1-09F6-E9056576B23F"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="8F8B26CE-5B02-5BD6-D55D-4716BE46F9C8" name="Shift_Department_FK">
+<createdBy>USER</createdBy>
+<createdTime>2025-05-06 16:43:01 UTC</createdTime>
+<generatorID>3CE997C4-F596-982C-A71B-9EDEA9D4A262</generatorID>
+<ownerDesignName>er-diagram</ownerDesignName>
+<indexState>Foreign Key</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="83C9C540-6DD9-84F8-2B9D-D6B5E258548C"/>
+</indexColumnUsage>
+</ind_PK_UK>
+</indexes>
+</Table>

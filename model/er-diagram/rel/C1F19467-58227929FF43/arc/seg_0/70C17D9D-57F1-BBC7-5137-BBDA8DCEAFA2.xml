@@ -1,0 +1,14 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<FKArc class="oracle.dbtools.crest.model.design.relational.FKArc" directorySegmentName="seg_0" id="70C17D9D-57F1-BBC7-5137-BBDA8DCEAFA2" name="FKArc_1">
+<createdBy>USER</createdBy>
+<createdTime>2025-05-06 16:43:01 UTC</createdTime>
+<ownerDesignName>er-diagram</ownerDesignName>
+<mandatory>true</mandatory>
+<reverseArc>true</reverseArc>
+<table>1AF7E4AD-20CE-6152-BADE-19120645AEFE</table>
+<fkeys>
+<fkeyID>0A80DDF1-F811-6C59-003C-869CC5035A44</fkeyID>
+<fkeyID>A2ABBA57-218E-4C7B-0638-8D499E4CD724</fkeyID>
+<fkeyID>B1D756AF-536E-6834-CC1F-14D994754A1C</fkeyID>
+</fkeys>
+</FKArc>

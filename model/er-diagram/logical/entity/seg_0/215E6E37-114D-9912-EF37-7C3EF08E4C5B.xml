@@ -1,0 +1,154 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<Entity class="oracle.dbtools.crest.model.design.logical.Entity" directorySegmentName="seg_0" id="215E6E37-114D-9912-EF37-7C3EF08E4C5B" name="Person">
+<createdBy>jurek</createdBy>
+<createdTime>2025-05-05 18:21:21 UTC</createdTime>
+<ownerDesignName>er-diagram</ownerDesignName>
+<engineerTo>
+<item key="C1F19467-5995-29B1-6B9C-58227929FF43" value="true"/>
+</engineerTo>
+<adequatelyNormalized>NO</adequatelyNormalized>
+<expectedVolumes>0</expectedVolumes>
+<fwdEngineeringStrategyName>Single Table</fwdEngineeringStrategyName>
+<growthPercent>0</growthPercent>
+<growthType>Year</growthType>
+<maxVolumes>9999999</maxVolumes>
+<minVolumes>0</minVolumes>
+<normalForm>Third</normalForm>
+<attributeInherType>All atributes</attributeInherType>
+<generateDiscrimColumn>true</generateDiscrimColumn>
+<discriminatorAttributeID>D47315A2-5E71-41C5-0489-F27AD1424BDD</discriminatorAttributeID>
+<completeSubtypes>true</completeSubtypes>
+<attributes itemClass="oracle.dbtools.crest.model.design.logical.Attribute">
+<Attribute name="id" id="0BEC8A06-F4E1-BA56-776E-423E1607E31E">
+<createdBy>jurek</createdBy>
+<createdTime>2025-05-05 18:21:27 UTC</createdTime>
+<ownerDesignName>er-diagram</ownerDesignName>
+<engineerTo>
+<item key="C1F19467-5995-29B1-6B9C-58227929FF43" value="true"/>
+</engineerTo>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT011</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+</Attribute>
+<Attribute name="first_name" id="E134AEF2-4FC1-9EC3-BED7-8EE118E2E91C">
+<createdBy>jurek</createdBy>
+<createdTime>2025-05-05 18:21:36 UTC</createdTime>
+<ownerDesignName>er-diagram</ownerDesignName>
+<engineerTo>
+<item key="C1F19467-5995-29B1-6B9C-58227929FF43" value="true"/>
+</engineerTo>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>A3A3C77D-0366-9768-FF89-1C25E56881C8</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+</Attribute>
+<Attribute name="last_name" id="23F3AEBC-E4A3-BDDB-A725-99A8D369FDDE">
+<createdBy>jurek</createdBy>
+<createdTime>2025-05-05 18:21:45 UTC</createdTime>
+<ownerDesignName>er-diagram</ownerDesignName>
+<engineerTo>
+<item key="C1F19467-5995-29B1-6B9C-58227929FF43" value="true"/>
+</engineerTo>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>A3A3C77D-0366-9768-FF89-1C25E56881C8</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+</Attribute>
+<Attribute name="date_of_birth" id="15DBF9F4-25CE-9C71-56C3-2DBD881FD0CD">
+<createdBy>jurek</createdBy>
+<createdTime>2025-05-05 18:21:52 UTC</createdTime>
+<ownerDesignName>er-diagram</ownerDesignName>
+<engineerTo>
+<item key="C1F19467-5995-29B1-6B9C-58227929FF43" value="true"/>
+</engineerTo>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT008</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+</Attribute>
+<Attribute name="gender" id="D989A982-7D66-5F47-6D94-03CFA78E6F11">
+<createdBy>jurek</createdBy>
+<createdTime>2025-05-05 18:22:01 UTC</createdTime>
+<ownerDesignName>er-diagram</ownerDesignName>
+<engineerTo>
+<item key="C1F19467-5995-29B1-6B9C-58227929FF43" value="true"/>
+</engineerTo>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT025</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+</Attribute>
+<Attribute name="email" id="D1A76AD9-528B-CB3E-5756-EACB1E48281D">
+<createdBy>jurek</createdBy>
+<createdTime>2025-05-05 18:22:07 UTC</createdTime>
+<ownerDesignName>er-diagram</ownerDesignName>
+<engineerTo>
+<item key="C1F19467-5995-29B1-6B9C-58227929FF43" value="true"/>
+</engineerTo>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>A3A3C77D-0366-9768-FF89-1C25E56881C8</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+</Attribute>
+<Attribute name="mobile" id="C3389E06-86FB-0C7E-27E0-3B9BA6575D92">
+<createdBy>jurek</createdBy>
+<createdTime>2025-05-05 18:22:15 UTC</createdTime>
+<ownerDesignName>er-diagram</ownerDesignName>
+<engineerTo>
+<item key="C1F19467-5995-29B1-6B9C-58227929FF43" value="true"/>
+</engineerTo>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>A3A3C77D-0366-9768-FF89-1C25E56881C8</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+</Attribute>
+<Attribute name="address" id="9343D204-4D04-57F8-382E-5384AF69117D">
+<createdBy>jurek</createdBy>
+<createdTime>2025-05-05 18:22:21 UTC</createdTime>
+<ownerDesignName>er-diagram</ownerDesignName>
+<engineerTo>
+<item key="C1F19467-5995-29B1-6B9C-58227929FF43" value="true"/>
+</engineerTo>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>A3A3C77D-0366-9768-FF89-1C25E56881C8</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+</Attribute>
+<Attribute name="role" id="D47315A2-5E71-41C5-0489-F27AD1424BDD">
+<createdBy>jurek</createdBy>
+<createdTime>2025-05-05 18:22:27 UTC</createdTime>
+<ownerDesignName>er-diagram</ownerDesignName>
+<engineerTo>
+<item key="C1F19467-5995-29B1-6B9C-58227929FF43" value="true"/>
+</engineerTo>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>A3A3C77D-0366-9768-FF89-1C25E56881C8</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+</Attribute>
+</attributes>
+<identifiers itemClass="oracle.dbtools.crest.model.design.logical.CandidateKey">
+<identifier id="F02B2D35-C0E8-9378-B660-432EF7FBBF88" name="Person PK">
+<createdBy>jurek</createdBy>
+<createdTime>2025-05-05 20:57:10 UTC</createdTime>
+<ownerDesignName>er-diagram</ownerDesignName>
+<shouldEngineer>false</shouldEngineer>
+<engineerTo>
+<item key="C1F19467-5995-29B1-6B9C-58227929FF43" value="false"/>
+</engineerTo>
+<pk>true</pk>
+<usedAttributes>
+<attributeRef>0BEC8A06-F4E1-BA56-776E-423E1607E31E</attributeRef>
+</usedAttributes>
+</identifier>
+</identifiers>
+</Entity>

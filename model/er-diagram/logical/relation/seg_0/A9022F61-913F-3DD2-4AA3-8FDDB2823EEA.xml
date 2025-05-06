@@ -1,0 +1,20 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<Relation class="oracle.dbtools.crest.model.design.logical.Relation" name="Relation_10" directorySegmentName="seg_0" id="A9022F61-913F-3DD2-4AA3-8FDDB2823EEA">
+<createdBy>jurek</createdBy>
+<createdTime>2025-05-05 19:01:23 UTC</createdTime>
+<ownerDesignName>er-diagram</ownerDesignName>
+<engineerTo>
+<item key="C1F19467-5995-29B1-6B9C-58227929FF43" value="true"/>
+</engineerTo>
+<identifying>false</identifying>
+<nameOnSource>is represented by</nameOnSource>
+<nameOnTarget>represents</nameOnTarget>
+<optionalSource>true</optionalSource>
+<optionalTarget>false</optionalTarget>
+<sourceCardinality>*</sourceCardinality>
+<sourceEntity>63B969BE-FEE1-528C-A1D5-6EE74A693F45</sourceEntity>
+<targetCardinalityString>*</targetCardinalityString>
+<targetEntity>FE91E64A-5C09-4749-564E-6FCD8BD1F0C2</targetEntity>
+<transferable>true</transferable>
+<deleteRule>NO ACTION</deleteRule>
+</Relation>

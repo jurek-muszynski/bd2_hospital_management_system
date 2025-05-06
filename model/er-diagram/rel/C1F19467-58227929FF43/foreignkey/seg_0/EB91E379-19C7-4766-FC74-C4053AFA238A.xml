@@ -1,0 +1,17 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<FKIndexAssociation class="oracle.dbtools.crest.model.design.relational.FKIndexAssociation" directorySegmentName="seg_0" id="EB91E379-19C7-4766-FC74-C4053AFA238A" containerWithKeyObject="4F3720BE-F96D-712C-8572-FECA4D52DA9A" localFKIndex="4F0F49F7-0114-669C-833B-F6DE955E96A4" name="Patient_Medical_history_FK">
+<createdBy>USER</createdBy>
+<createdTime>2025-05-06 17:58:02 UTC</createdTime>
+<generatorID>EE7FA3AD-C211-16D8-8AB8-4B447D612265</generatorID>
+<ownerDesignName>er-diagram</ownerDesignName>
+<referredTableLongName>Medical_history</referredTableLongName>
+<deleteRule>NO ACTION</deleteRule>
+<referredTableID>B9BB6215-453F-D141-943A-0C06A4EB36B8</referredTableID>
+<keyObject>8F3A3201-DF51-4CBF-5C95-BD9053D65DC3</keyObject>
+<referredKeyID>8F3A3201-DF51-4CBF-5C95-BD9053D65DC3</referredKeyID>
+<mandatory>true</mandatory>
+<refColNames>id</refColNames>
+<transferable>true</transferable>
+<rely>false</rely>
+<columnDependencyConstraintGenerateInDDL>true</columnDependencyConstraintGenerateInDDL>
+</FKIndexAssociation>

@@ -1,0 +1,75 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<Table class="oracle.dbtools.crest.model.design.relational.Table" directorySegmentName="seg_0" id="B9848016-230C-82BA-E4FB-2FA1B6AF71B1" name="Relation_10">
+<createdBy>USER</createdBy>
+<createdTime>2025-05-06 16:43:01 UTC</createdTime>
+<ownerDesignName>er-diagram</ownerDesignName>
+<allowColumnReorder>false</allowColumnReorder>
+<existDependencyGenerateInDDl>true</existDependencyGenerateInDDl>
+<parsed>true</parsed>
+<columns itemClass="oracle.dbtools.crest.model.design.relational.Column">
+<Column name="Patient_id" id="D59CC66B-C380-48C8-CDD3-67B62A156D07">
+<createdBy>USER</createdBy>
+<createdTime>2025-05-06 16:43:01 UTC</createdTime>
+<ownerDesignName>er-diagram</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT011</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<previousColumn>false</previousColumn>
+<autoIncrementCycle>false</autoIncrementCycle>
+<associations>
+<colAssociation fkAssociation="33056890-9AA7-21ED-39CA-8087D1A6F7D8" referredColumn="302AE0BD-49C6-E0CF-C761-F1DD8F9A6BC3"/>
+</associations>
+</Column>
+<Column name="authority_id" id="064132FA-8F96-4900-A18E-0B2F78A21DFB">
+<createdBy>USER</createdBy>
+<createdTime>2025-05-06 16:43:01 UTC</createdTime>
+<ownerDesignName>er-diagram</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT011</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<previousColumn>false</previousColumn>
+<autoIncrementCycle>false</autoIncrementCycle>
+<associations>
+<colAssociation fkAssociation="64F88AFD-6180-BE90-B2C5-A6747F8335D3" referredColumn="E18075CA-D441-6FCF-A406-3165E29712B8"/>
+</associations>
+</Column>
+</columns>
+<indexes itemClass="oracle.dbtools.crest.model.design.relational.Index">
+<ind_PK_UK id="51346E0D-42B9-92E7-BE88-17FA47FDA207" name="Relation_10_PK">
+<createdBy>USER</createdBy>
+<createdTime>2025-05-06 16:43:01 UTC</createdTime>
+<ownerDesignName>er-diagram</ownerDesignName>
+<pk>true</pk>
+<indexState>Primary Constraint</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="D59CC66B-C380-48C8-CDD3-67B62A156D07"/>
+<colUsage columnID="064132FA-8F96-4900-A18E-0B2F78A21DFB"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="0108F4E4-85A1-ACDA-07CB-2F2D98A6E457" name="Relation_10_Patient_FK">
+<createdBy>USER</createdBy>
+<createdTime>2025-05-06 16:43:01 UTC</createdTime>
+<generatorID>A9022F61-913F-3DD2-4AA3-8FDDB2823EEA</generatorID>
+<ownerDesignName>er-diagram</ownerDesignName>
+<indexState>Foreign Key</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="D59CC66B-C380-48C8-CDD3-67B62A156D07"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="187C9484-054C-C42E-8737-14A2371B87F6" name="Relation_10_authority_FK">
+<createdBy>USER</createdBy>
+<createdTime>2025-05-06 16:43:01 UTC</createdTime>
+<generatorID>A9022F61-913F-3DD2-4AA3-8FDDB2823EEA</generatorID>
+<ownerDesignName>er-diagram</ownerDesignName>
+<indexState>Foreign Key</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="064132FA-8F96-4900-A18E-0B2F78A21DFB"/>
+</indexColumnUsage>
+</ind_PK_UK>
+</indexes>
+</Table>

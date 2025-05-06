@@ -1,0 +1,8 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<OSDM_Design class="oracle.dbtools.crest.model.design.Design" name="er-diagram" id="98DF5D55-601C-8EBD-8325-F9DAF5B9ABCE" version="3.5">
+<createdBy>jurek</createdBy>
+<createdTime>2025-05-05 18:15:59 UTC</createdTime>
+<ownerDesignName>er-diagram</ownerDesignName>
+<capitalNames>false</capitalNames>
+<designId>98DF5D55-601C-8EBD-8325-F9DAF5B9ABCE</designId>
+</OSDM_Design>

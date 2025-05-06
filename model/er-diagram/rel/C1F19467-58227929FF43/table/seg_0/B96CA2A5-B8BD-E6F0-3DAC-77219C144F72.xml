@@ -1,0 +1,164 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<Table class="oracle.dbtools.crest.model.design.relational.Table" directorySegmentName="seg_0" id="B96CA2A5-B8BD-E6F0-3DAC-77219C144F72" name="Appointment">
+<createdBy>USER</createdBy>
+<createdTime>2025-05-06 16:43:01 UTC</createdTime>
+<generatorID>E82FAEB9-7180-CA46-000D-FAA0AC9ED3A2</generatorID>
+<ownerDesignName>er-diagram</ownerDesignName>
+<allowColumnReorder>false</allowColumnReorder>
+<existDependencyGenerateInDDl>true</existDependencyGenerateInDDl>
+<parsed>true</parsed>
+<columns itemClass="oracle.dbtools.crest.model.design.relational.Column">
+<Column name="id" id="38757296-7CB5-A014-B2C7-877BD1D03174">
+<createdBy>USER</createdBy>
+<createdTime>2025-05-06 16:43:01 UTC</createdTime>
+<generatorID>12B3E568-E947-4635-ED64-1F44D9EC19F3</generatorID>
+<ownerDesignName>er-diagram</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT011</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="reason" id="CCC44057-F747-E38A-7C4E-79446F4CB7CB">
+<createdBy>USER</createdBy>
+<createdTime>2025-05-06 16:43:01 UTC</createdTime>
+<generatorID>347F254D-251E-755B-FFBC-091DB7F7915E</generatorID>
+<ownerDesignName>er-diagram</ownerDesignName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>A3A3C77D-0366-9768-FF89-1C25E56881C8</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="status" id="0F1FF216-0981-13DA-BF2F-0010EBB6FD92">
+<createdBy>USER</createdBy>
+<createdTime>2025-05-06 16:43:01 UTC</createdTime>
+<generatorID>5538A7A1-62E0-1B02-9EEE-F311D214FF65</generatorID>
+<ownerDesignName>er-diagram</ownerDesignName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT006</logicalDatatype>
+<dataTypeSize>1</dataTypeSize>
+<ownDataTypeParameters>1,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="appointment_date" id="AEFB0E58-1DB9-E6A3-B1FC-1167D7D407FF">
+<createdBy>USER</createdBy>
+<createdTime>2025-05-06 16:43:01 UTC</createdTime>
+<generatorID>3B286D36-D413-399E-0CA9-6B79F352CE93</generatorID>
+<ownerDesignName>er-diagram</ownerDesignName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT008</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="appointment_time" id="EB5C07A0-7918-ADF5-826F-634A10A6E5F6">
+<createdBy>USER</createdBy>
+<createdTime>2025-05-06 16:43:01 UTC</createdTime>
+<generatorID>A607C3EC-FE06-FE9F-CD15-0E4F39196375</generatorID>
+<ownerDesignName>er-diagram</ownerDesignName>
+<nullsAllowed>true</nullsAllowed>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT021</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<autoIncrementCycle>false</autoIncrementCycle>
+</Column>
+<Column name="Doctor_id" id="421D04B4-AE90-9825-2AC1-C4ABF20A2857">
+<createdBy>USER</createdBy>
+<createdTime>2025-05-06 16:43:01 UTC</createdTime>
+<generatorID>C772BF87-2810-DCAD-8FDE-025EF0E9D4D7</generatorID>
+<ownerDesignName>er-diagram</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT011</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<previousColumn>false</previousColumn>
+<autoIncrementCycle>false</autoIncrementCycle>
+<associations>
+<colAssociation fkAssociation="98A18809-C7C1-C3C9-00C5-C5CF0E9E41C0" referredColumn="E5AF2611-2BD7-A063-481C-EB44145B8F88"/>
+</associations>
+</Column>
+<Column name="Patient_id" id="ADBCDA24-F363-75ED-7AE3-395CDA784B79">
+<createdBy>USER</createdBy>
+<createdTime>2025-05-06 16:43:01 UTC</createdTime>
+<generatorID>10BB5207-101A-967A-93D5-6BB9AF1F0070</generatorID>
+<ownerDesignName>er-diagram</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT011</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<previousColumn>false</previousColumn>
+<autoIncrementCycle>false</autoIncrementCycle>
+<associations>
+<colAssociation fkAssociation="0C62D1EB-F987-2248-903D-B55F89549777" referredColumn="302AE0BD-49C6-E0CF-C761-F1DD8F9A6BC3"/>
+</associations>
+</Column>
+<Column name="Medical_history_id" id="B6F1D729-BFD6-E8C5-8CD8-52083D76187E">
+<createdBy>USER</createdBy>
+<createdTime>2025-05-06 17:47:54 UTC</createdTime>
+<generatorID>C5B884A9-5734-B9C9-7FAD-F9F4B5C4D5C2</generatorID>
+<ownerDesignName>er-diagram</ownerDesignName>
+<useDomainConstraints>false</useDomainConstraints>
+<use>1</use>
+<logicalDatatype>LOGDT011</logicalDatatype>
+<ownDataTypeParameters>,,</ownDataTypeParameters>
+<previousColumn>false</previousColumn>
+<autoIncrementCycle>false</autoIncrementCycle>
+<associations>
+<colAssociation fkAssociation="89042CC4-777B-B261-1ECE-7C2D2CC77EB3" referredColumn="D0182839-728D-F087-EB5A-6965063395B2"/>
+</associations>
+</Column>
+</columns>
+<indexes itemClass="oracle.dbtools.crest.model.design.relational.Index">
+<ind_PK_UK id="AAF649E3-9B32-F885-4E04-58522070D06E" name="Appointment_PK">
+<createdBy>USER</createdBy>
+<createdTime>2025-05-06 16:43:01 UTC</createdTime>
+<generatorID>65FAD20E-4149-83CB-0230-AF96C848052F</generatorID>
+<ownerDesignName>er-diagram</ownerDesignName>
+<pk>true</pk>
+<indexState>Primary Constraint</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="38757296-7CB5-A014-B2C7-877BD1D03174"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="E6DC509C-E253-D230-A097-9FF505C52F5F" name="Appointment_Doctor_FK">
+<createdBy>USER</createdBy>
+<createdTime>2025-05-06 16:43:01 UTC</createdTime>
+<generatorID>748CA6B2-880A-4BBA-DAB5-79C53CA5F792</generatorID>
+<ownerDesignName>er-diagram</ownerDesignName>
+<indexState>Foreign Key</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="421D04B4-AE90-9825-2AC1-C4ABF20A2857"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="7DDFA924-22F7-CC5F-97B0-B1600C465D50" name="Appointment_Patient_FK">
+<createdBy>USER</createdBy>
+<createdTime>2025-05-06 16:43:01 UTC</createdTime>
+<generatorID>0A900BE9-E529-374A-3EF4-43F583ACFA85</generatorID>
+<ownerDesignName>er-diagram</ownerDesignName>
+<indexState>Foreign Key</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="ADBCDA24-F363-75ED-7AE3-395CDA784B79"/>
+</indexColumnUsage>
+</ind_PK_UK>
+<ind_PK_UK id="8654204F-8023-C97C-09C4-BD287D7E8675" name="Appointment_Medical_history_FK">
+<createdBy>USER</createdBy>
+<createdTime>2025-05-06 17:47:54 UTC</createdTime>
+<generatorID>8E9C4C91-6539-E682-F69C-C9AB94A472AE</generatorID>
+<ownerDesignName>er-diagram</ownerDesignName>
+<indexState>Foreign Key</indexState>
+<isSurrogateKey>false</isSurrogateKey>
+<indexColumnUsage>
+<colUsage columnID="B6F1D729-BFD6-E8C5-8CD8-52083D76187E"/>
+</indexColumnUsage>
+</ind_PK_UK>
+</indexes>
+</Table>

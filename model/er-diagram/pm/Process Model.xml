@@ -1,0 +1,7 @@
+<?xml version = '1.0' encoding = 'UTF-8'?>
+<ProcessModel class="oracle.dbtools.crest.model.design.process.ProcessModel" name="Process Model" id="D113A2DB-32B1-9E93-E80C-4835991DF4F2">
+<createdBy>jurek</createdBy>
+<createdTime>2025-05-05 18:15:59 UTC</createdTime>
+<ownerDesignName>er-diagram</ownerDesignName>
+<shouldBeOpen>false</shouldBeOpen>
+</ProcessModel>
