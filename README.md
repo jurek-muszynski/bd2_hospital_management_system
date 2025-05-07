@@ -6,3 +6,6 @@
 - Jerzy Muszyński
 - Mikołaj Wewiór
 
+## Diagrams
+- [Logical diagram (PDF)](docs/Logical.pdf)
+- [Relational diagram (PDF)](docs/Relational.pdf)
