@@ -18,13 +18,13 @@ public class DoctorController {
     }
 
     // GET /api/doctors
-    @GetMapping
+    @GetMapping("/all")
     public List<Doctor> getAll() {
         return service.getAllDoctors();
     }
 
     // GET /api/doctors/{id}
-    @GetMapping("/{id}")
+    @GetMapping("/get/{id}")
     public ResponseEntity<Doctor> getById(@PathVariable Long id) {
         return service.getDoctorById(id)
                 .map(ResponseEntity::ok)
@@ -32,21 +32,21 @@ public class DoctorController {
     }
 
     // POST /api/doctors
-    @PostMapping
+    @PostMapping("/add")
     public ResponseEntity<Doctor> create(@RequestBody Doctor doctor) {
         Doctor created = service.createDoctor(doctor);
         return ResponseEntity.status(201).body(created);
     }
 
     // PUT /api/doctors/{id}
-    @PutMapping("/{id}")
+    @PutMapping("/update/{id}")
     public ResponseEntity<Doctor> update(@PathVariable Long id, @RequestBody Doctor doctor) {
         Doctor updated = service.updateDoctor(id, doctor);
         return ResponseEntity.ok(updated);
     }
 
     // DELETE /api/doctors/{id}
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/delete/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         service.deleteDoctor(id);
         return ResponseEntity.noContent().build();

@@ -1,4 +1,4 @@
-package bd2.backend.contollerTests;
+package bd2.backend.controllerTests;
 
 import bd2.backend.doctor.Doctor;
 import bd2.backend.doctor.DoctorController;
