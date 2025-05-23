@@ -39,7 +39,7 @@ build-backend:
   stage: build
   extends: .backend-template
   variables:
-    MAVEN_CMD: "mvn clean package"
+    MAVEN_CMD: "mvn clean compile"
 
 test-backend:
   stage: test
