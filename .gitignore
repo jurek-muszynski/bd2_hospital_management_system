@@ -1,0 +1,6 @@
+# Intelji IDEA
+.idea/
+
+# env
+*.env
+
