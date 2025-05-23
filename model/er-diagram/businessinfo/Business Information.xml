@@ -1,7 +1,0 @@
-<?xml version = '1.0' encoding = 'UTF-8'?>
-<BusinessInfoDesign class="oracle.dbtools.crest.model.businessinfo.BusinessInfoDesign" name="Business Information" id="17D5D624-AEA7-321F-D7B8-D5473FFFC448">
-<createdBy>jurek</createdBy>
-<createdTime>2025-05-05 18:15:59 UTC</createdTime>
-<ownerDesignName>er-diagram</ownerDesignName>
-<shouldBeOpen>false</shouldBeOpen>
-</BusinessInfoDesign>
