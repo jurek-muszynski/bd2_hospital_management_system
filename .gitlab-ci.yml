@@ -1,0 +1,50 @@
+variables:
+  BACKEND_IMAGE:
+    description: "Docker image for the backend"
+    value: "maven:3.8.4-openjdk-17"
+  BACKEND_DIRECTORY:
+    description: "Backend directory"
+    value: "backend"
+
+stages:
+  - lint
+  - build
+  - test
+
+
+default:
+  tags:
+    - hospital-runner
+
+# <------- TEMPLATE FOR BACKEND JOBS -------->
+
+.backend-template:
+  image: $BACKEND_IMAGE
+  before_script:
+    - cd $BACKEND_DIRECTORY
+  script:
+    - $MAVEN_CMD 
+
+# <------- END OF TEMPLATE -------->
+
+# <------- BACKEND JOBS -------->
+
+lint-backend:
+  stage: lint
+  extends: .backend-template
+  variables:
+    MAVEN_CMD: "mvn checkstyle:checkstyle"
+
+build-backend:
+  stage: build
+  extends: .backend-template
+  variables:
+    MAVEN_CMD: "mvn clean package"
+
+test-backend:
+  stage: test
+  extends: .backend-template
+  variables:
+    MAVEN_CMD: "mvn test"
+
+# <------- END OF BACKEND JOBS -------->
