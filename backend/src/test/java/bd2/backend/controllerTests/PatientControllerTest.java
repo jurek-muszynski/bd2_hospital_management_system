@@ -12,7 +12,6 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
-import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -22,12 +21,12 @@ import java.util.Optional;
 
 import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@ContextConfiguration(classes = bd2.backend.BackendApplication.class)
 @WebMvcTest(PatientController.class)
 @DisplayName("PatientController HTTP endpoints")
 class PatientControllerTest {
@@ -61,22 +60,22 @@ class PatientControllerTest {
 
     @Test
     @WithMockUser(roles = "ADMIN")
-    @DisplayName("GET /api/patients → return all patients")
+    @DisplayName("GET /api/patients/all → return all patients")
     void getAllPatients_ShouldReturnAll() throws Exception {
         when(patientService.getAllPatients()).thenReturn(Arrays.asList(testPatient, new Patient()));
 
-        mockMvc.perform(get("/api/patients"))
+        mockMvc.perform(get("/api/patients/all"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(2)));
     }
 
     @Test
     @WithMockUser(roles = "ADMIN")
-    @DisplayName("GET /api/patients/{id} → return patient by id")
+    @DisplayName("GET /api/patients/get/{id} → return patient by id")
     void getPatientById_ShouldReturnPatient() throws Exception {
         when(patientService.getPatientById(1L)).thenReturn(Optional.of(testPatient));
 
-        mockMvc.perform(get("/api/patients/{id}", 1L))
+        mockMvc.perform(get("/api/patients/get/{id}", 1L))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.firstName").value("John"))
@@ -85,11 +84,11 @@ class PatientControllerTest {
 
     @Test
     @WithMockUser(roles = "ADMIN")
-    @DisplayName("POST /api/patients → create new patient")
+    @DisplayName("POST /api/patients/add → create new patient")
     void createPatient_ShouldReturnCreatedPatient() throws Exception {
         when(patientService.createPatient(any(Patient.class))).thenReturn(testPatient);
 
-        mockMvc.perform(post("/api/patients")
+        mockMvc.perform(post("/api/patients/add")
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(testPatient)))
@@ -100,7 +99,7 @@ class PatientControllerTest {
 
     @Test
     @WithMockUser(roles = "ADMIN")
-    @DisplayName("PUT /api/patients/{id} → update patient")
+    @DisplayName("PUT /api/patients/update/{id} → update patient")
     void updatePatient_ShouldReturnUpdatedPatient() throws Exception {
         Patient updated = new Patient(
                 "John",
@@ -116,7 +115,7 @@ class PatientControllerTest {
         ReflectionTestUtils.setField(updated, "id", 1L);
         when(patientService.updatePatient(eq(1L), any(Patient.class))).thenReturn(updated);
 
-        mockMvc.perform(put("/api/patients/{id}", 1L)
+        mockMvc.perform(put("/api/patients/update/{id}", 1L)
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(updated)))
@@ -127,11 +126,11 @@ class PatientControllerTest {
 
     @Test
     @WithMockUser(roles = "ADMIN")
-    @DisplayName("DELETE /api/patients/{id} → delete patient")
+    @DisplayName("DELETE /api/patients/delete/{id} → delete patient")
     void deletePatient_ShouldReturnNoContent() throws Exception {
         doNothing().when(patientService).deletePatient(1L);
 
-        mockMvc.perform(delete("/api/patients/{id}", 1L)
+        mockMvc.perform(delete("/api/patients/delete/{id}", 1L)
                         .with(csrf()))
                 .andExpect(status().isNoContent());
 

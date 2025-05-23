@@ -12,9 +12,8 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
-import org.springframework.test.context.ContextConfiguration;
-import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.LocalDate;
 import java.util.Arrays;
@@ -22,12 +21,12 @@ import java.util.Optional;
 
 import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@ContextConfiguration(classes = bd2.backend.BackendApplication.class)
 @WebMvcTest(AuthorityController.class)
 @DisplayName("AuthorityController HTTP endpoints")
 class AuthorityControllerTest {
@@ -60,22 +59,22 @@ class AuthorityControllerTest {
 
     @Test
     @WithMockUser(roles = "ADMIN")
-    @DisplayName("GET /api/authorities → return all authorities")
+    @DisplayName("GET /api/authorities/all → return all authorities")
     void getAllAuthorities_ShouldReturnAll() throws Exception {
         when(authorityService.getAllAuthorities()).thenReturn(Arrays.asList(testAuthority, new Authority()));
 
-        mockMvc.perform(get("/api/authorities"))
+        mockMvc.perform(get("/api/authorities/all"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(2)));
     }
 
     @Test
     @WithMockUser(roles = "ADMIN")
-    @DisplayName("GET /api/authorities/{id} → return authority by id")
+    @DisplayName("GET /api/authorities/get/{id} → return authority by id")
     void getAuthorityById_ShouldReturnAuthority() throws Exception {
         when(authorityService.getAuthorityById(1L)).thenReturn(Optional.of(testAuthority));
 
-        mockMvc.perform(get("/api/authorities/{id}", 1L))
+        mockMvc.perform(get("/api/authorities/get/{id}", 1L))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.firstName").value("Anna"))
@@ -84,11 +83,11 @@ class AuthorityControllerTest {
 
     @Test
     @WithMockUser(roles = "ADMIN")
-    @DisplayName("POST /api/authorities → create new authority")
+    @DisplayName("POST /api/authorities/add → create new authority")
     void createAuthority_ShouldReturnCreatedAuthority() throws Exception {
         when(authorityService.createAuthority(any(Authority.class))).thenReturn(testAuthority);
 
-        mockMvc.perform(post("/api/authorities")
+        mockMvc.perform(post("/api/authorities/add")
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(testAuthority)))
@@ -99,7 +98,7 @@ class AuthorityControllerTest {
 
     @Test
     @WithMockUser(roles = "ADMIN")
-    @DisplayName("PUT /api/authorities/{id} → update authority")
+    @DisplayName("PUT /api/authorities/update/{id} → update authority")
     void updateAuthority_ShouldReturnUpdatedAuthority() throws Exception {
         Authority updated = new Authority(
                 "Anna",
@@ -114,7 +113,7 @@ class AuthorityControllerTest {
         ReflectionTestUtils.setField(updated, "id", 1L);
         when(authorityService.updateAuthority(eq(1L), any(Authority.class))).thenReturn(updated);
 
-        mockMvc.perform(put("/api/authorities/{id}", 1L)
+        mockMvc.perform(put("/api/authorities/update/{id}", 1L)
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(updated)))
@@ -125,11 +124,11 @@ class AuthorityControllerTest {
 
     @Test
     @WithMockUser(roles = "ADMIN")
-    @DisplayName("DELETE /api/authorities/{id} → delete authority")
+    @DisplayName("DELETE /api/authorities/delete/{id} → delete authority")
     void deleteAuthority_ShouldReturnNoContent() throws Exception {
         doNothing().when(authorityService).deleteAuthority(1L);
 
-        mockMvc.perform(delete("/api/authorities/{id}", 1L)
+        mockMvc.perform(delete("/api/authorities/delete/{id}", 1L)
                         .with(csrf()))
                 .andExpect(status().isNoContent());
 
