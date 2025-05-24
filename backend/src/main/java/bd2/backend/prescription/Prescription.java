@@ -13,13 +13,13 @@ public class Prescription {
 
     @Id
     @SequenceGenerator(
-            name = "medical_authority_sequence",
-            sequenceName = "medical_authority_sequence",
+            name = "prescription_sequence",
+            sequenceName = "prescription_sequence",
             allocationSize = 1
     )
     @GeneratedValue(
             strategy = GenerationType.SEQUENCE,
-            generator = "medical_authority_sequence"
+            generator = "prescription_sequence"
     )
     private Long id;
 

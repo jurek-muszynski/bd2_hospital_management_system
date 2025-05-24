@@ -12,13 +12,13 @@ public class Billing {
 
     @Id
     @SequenceGenerator(
-            name = "medical_authority_sequence",
-            sequenceName = "medical_authority_sequence",
+            name = "billing_sequence",
+            sequenceName = "billing_sequence",
             allocationSize = 1
     )
     @GeneratedValue(
             strategy = GenerationType.SEQUENCE,
-            generator = "medical_authority_sequence"
+            generator = "billing_sequence"
     )
     private Long id;
 
