@@ -1,5 +1,6 @@
 package bd2.backend.scheduledProcedure;
 
+import bd2.backend.medicalProcedure.MedicalProcedure;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 
@@ -8,7 +9,15 @@ import java.time.LocalDate;
 public class ScheduledProcedure {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @SequenceGenerator(
+            name = "scheduledProcedure_sequence",
+            sequenceName = "scheduledProcedure_sequence",
+            allocationSize = 1
+    )
+    @GeneratedValue(
+            strategy = GenerationType.SEQUENCE,
+            generator = "scheduledProcedure_sequence"
+    )
     private Long id;
 
     @Column(name = "date")
@@ -20,8 +29,9 @@ public class ScheduledProcedure {
     @Column(name = "hospital_room_id", nullable = false)
     private Long hospitalRoomId;
 
-    @Column(name = "medical_procedure_id", nullable = false)
-    private Long medicalProcedureId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "medical_procedure_id", nullable = false)
+    private MedicalProcedure medicalProcedure;
 
     @Column(name = "doctor_id", nullable = false)
     private Long doctorId;
@@ -32,11 +42,11 @@ public class ScheduledProcedure {
     public ScheduledProcedure() {}
 
     public ScheduledProcedure(LocalDate date, String status, Long hospitalRoomId,
-                              Long medicalProcedureId, Long doctorId, Long patientId) {
+                              MedicalProcedure medicalProcedure, Long doctorId, Long patientId) {
         this.date = date;
         this.status = status;
         this.hospitalRoomId = hospitalRoomId;
-        this.medicalProcedureId = medicalProcedureId;
+        this.medicalProcedure = medicalProcedure;
         this.doctorId = doctorId;
         this.patientId = patientId;
     }
@@ -66,11 +76,11 @@ public class ScheduledProcedure {
         this.hospitalRoomId = hospitalRoomId;
     }
 
-    public Long getMedicalProcedureId() {
-        return medicalProcedureId;
+    public MedicalProcedure getMedicalProcedure() {
+        return medicalProcedure;
     }
-    public void setMedicalProcedureId(Long medicalProcedureId) {
-        this.medicalProcedureId = medicalProcedureId;
+    public void setMedicalProcedure(MedicalProcedure medicalProcedure) {
+        this.medicalProcedure = medicalProcedure;
     }
 
     public Long getDoctorId() {

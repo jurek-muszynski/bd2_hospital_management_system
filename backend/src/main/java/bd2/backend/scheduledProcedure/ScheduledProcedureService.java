@@ -37,7 +37,7 @@ public class ScheduledProcedureService {
         sp.setDate(details.getDate());
         sp.setStatus(details.getStatus());
         sp.setHospitalRoomId(details.getHospitalRoomId());
-        sp.setMedicalProcedureId(details.getMedicalProcedureId());
+        sp.setMedicalProcedure(details.getMedicalProcedure());
         sp.setDoctorId(details.getDoctorId());
         sp.setPatientId(details.getPatientId());
 

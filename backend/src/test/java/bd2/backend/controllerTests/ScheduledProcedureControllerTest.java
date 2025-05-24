@@ -1,5 +1,6 @@
 package bd2.backend.controllerTests;
 
+import bd2.backend.medicalProcedure.MedicalProcedure;
 import bd2.backend.scheduledProcedure.ScheduledProcedure;
 import bd2.backend.scheduledProcedure.ScheduledProcedureController;
 import bd2.backend.scheduledProcedure.ScheduledProcedureService;
@@ -40,15 +41,21 @@ class ScheduledProcedureControllerTest {
     private ObjectMapper objectMapper;
 
     private ScheduledProcedure testSP;
+    private MedicalProcedure testMP;
 
     @BeforeEach
     void setUp() {
+        // prepare MedicalProcedure
+        testMP = new MedicalProcedure();
+        ReflectionTestUtils.setField(testMP, "id", 7L);
+
+        // prepare ScheduledProcedure
         testSP = new ScheduledProcedure();
         ReflectionTestUtils.setField(testSP, "id", 1L);
         testSP.setDate(LocalDate.of(2025, 6, 1));
         testSP.setStatus("S");
         testSP.setHospitalRoomId(5L);
-        testSP.setMedicalProcedureId(7L);
+        testSP.setMedicalProcedure(testMP);
         testSP.setDoctorId(3L);
         testSP.setPatientId(4L);
     }
@@ -57,12 +64,16 @@ class ScheduledProcedureControllerTest {
     @WithMockUser(roles = "ADMIN")
     @DisplayName("GET /api/scheduledProcedures/all → return all procedures")
     void getAll_ShouldReturnAll() throws Exception {
+        // another procedure with different MedicalProcedure
+        MedicalProcedure otherMP = new MedicalProcedure();
+        ReflectionTestUtils.setField(otherMP, "id", 8L);
+
         ScheduledProcedure other = new ScheduledProcedure();
         ReflectionTestUtils.setField(other, "id", 2L);
         other.setDate(LocalDate.of(2025, 6, 2));
         other.setStatus("C");
         other.setHospitalRoomId(6L);
-        other.setMedicalProcedureId(8L);
+        other.setMedicalProcedure(otherMP);
         other.setDoctorId(3L);
         other.setPatientId(4L);
 
@@ -82,6 +93,7 @@ class ScheduledProcedureControllerTest {
         mockMvc.perform(get("/api/scheduledProcedures/get/{id}", 1L))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.medicalProcedure.id").value(7))
                 .andExpect(jsonPath("$.status").value("S"))
                 .andExpect(jsonPath("$.hospitalRoomId").value(5))
                 .andExpect(jsonPath("$.patientId").value(4));
@@ -99,19 +111,23 @@ class ScheduledProcedureControllerTest {
                         .content(objectMapper.writeValueAsString(testSP)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(1))
-                .andExpect(jsonPath("$.medicalProcedureId").value(7));
+                .andExpect(jsonPath("$.medicalProcedure.id").value(7))
+                .andExpect(jsonPath("$.hospitalRoomId").value(5));
     }
 
     @Test
     @WithMockUser(roles = "ADMIN")
     @DisplayName("PUT /api/scheduledProcedures/update/{id} → update procedure")
     void update_ShouldReturnUpdated() throws Exception {
+        MedicalProcedure updatedMP = new MedicalProcedure();
+        ReflectionTestUtils.setField(updatedMP, "id", 9L);
+
         ScheduledProcedure updated = new ScheduledProcedure();
         ReflectionTestUtils.setField(updated, "id", 1L);
         updated.setDate(LocalDate.of(2025, 6, 3));
         updated.setStatus("C");
         updated.setHospitalRoomId(5L);
-        updated.setMedicalProcedureId(7L);
+        updated.setMedicalProcedure(updatedMP);
         updated.setDoctorId(3L);
         updated.setPatientId(4L);
 
@@ -123,6 +139,7 @@ class ScheduledProcedureControllerTest {
                         .content(objectMapper.writeValueAsString(updated)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.date").value("2025-06-03"))
+                .andExpect(jsonPath("$.medicalProcedure.id").value(9))
                 .andExpect(jsonPath("$.status").value("C"));
     }
 

@@ -7,7 +7,15 @@ import jakarta.persistence.*;
 public class Location {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @SequenceGenerator(
+            name = "location_sequence",
+            sequenceName = "location_sequence",
+            allocationSize = 1
+    )
+    @GeneratedValue(
+            strategy = GenerationType.SEQUENCE,
+            generator = "location_sequence"
+    )
     private Long id;
 
     @Column(name = "name", nullable = false)
