@@ -36,7 +36,7 @@ public class DepartmentService {
 
         dept.setName(details.getName());
         dept.setPhoneNumber(details.getPhoneNumber());
-        dept.setLocationId(details.getLocationId());
+        dept.setLocation(details.getLocation());
         dept.setHeadDoctor(details.getHeadDoctor());
 
         return repo.save(dept);

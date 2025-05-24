@@ -1,5 +1,6 @@
 package bd2.backend.department;
 
+import bd2.backend.location.Location;
 import bd2.backend.doctor.Doctor;
 import jakarta.persistence.*;
 
@@ -17,8 +18,10 @@ public class Department {
     @Column(name = "phone_number")
     private String phoneNumber;
 
-    @Column(name = "location_id", nullable = false)
-    private Long locationId;
+    // relacja wiele-do-jednego: wiele departamentów może być w tej samej lokalizacji
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "location_id", nullable = false)
+    private Location location;
 
     // relacja jeden-do-jednego: każdy departament ma swojego lekarza-kierownika
     @OneToOne(fetch = FetchType.LAZY, optional = false)
@@ -27,17 +30,17 @@ public class Department {
 
     public Department() {}
 
-    public Department(String name, String phoneNumber, Long locationId, Doctor headDoctor) {
+    public Department(String name, String phoneNumber, Location location, Doctor headDoctor) {
         this.name = name;
         this.phoneNumber = phoneNumber;
-        this.locationId = locationId;
+        this.location = location;
         this.headDoctor = headDoctor;
     }
 
     public Long getId() {
         return id;
     }
-    // setter dla id zbędny (zarządzany przez JPA)
+    // no setter for id
 
     public String getName() {
         return name;
@@ -53,11 +56,11 @@ public class Department {
         this.phoneNumber = phoneNumber;
     }
 
-    public Long getLocationId() {
-        return locationId;
+    public Location getLocation() {
+        return location;
     }
-    public void setLocationId(Long locationId) {
-        this.locationId = locationId;
+    public void setLocation(Location location) {
+        this.location = location;
     }
 
     public Doctor getHeadDoctor() {

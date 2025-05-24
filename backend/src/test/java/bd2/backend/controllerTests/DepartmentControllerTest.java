@@ -4,6 +4,7 @@ import bd2.backend.department.Department;
 import bd2.backend.department.DepartmentController;
 import bd2.backend.department.DepartmentService;
 import bd2.backend.doctor.Doctor;
+import bd2.backend.location.Location;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -12,7 +13,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.security.test.context.support.WithMockUser;
-import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -27,7 +27,6 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@ContextConfiguration(classes = bd2.backend.BackendApplication.class)
 @WebMvcTest(DepartmentController.class)
 @DisplayName("DepartmentController HTTP endpoints")
 class DepartmentControllerTest {
@@ -43,19 +42,25 @@ class DepartmentControllerTest {
 
     private Department testDepartment;
     private Doctor testDoctor;
+    private Location testLocation;
 
     @BeforeEach
     void setUp() {
-        // przygotuj mockowanego doktora jako headDoctor
+        // prepare doctor
         testDoctor = new Doctor();
         ReflectionTestUtils.setField(testDoctor, "id", 10L);
 
-        // przygotuj przykładowy departament
+        // prepare location
+        testLocation = new Location();
+        ReflectionTestUtils.setField(testLocation, "id", 2L);
+        testLocation.setName("Main Hospital");
+
+        // prepare department
         testDepartment = new Department();
         ReflectionTestUtils.setField(testDepartment, "id", 1L);
         testDepartment.setName("Cardiology");
         testDepartment.setPhoneNumber("123-456");
-        testDepartment.setLocationId(2L);
+        testDepartment.setLocation(testLocation);
         testDepartment.setHeadDoctor(testDoctor);
     }
 
@@ -67,7 +72,8 @@ class DepartmentControllerTest {
         ReflectionTestUtils.setField(another, "id", 2L);
         another.setName("Neurology");
         another.setPhoneNumber("654-321");
-        another.setLocationId(3L);
+        ReflectionTestUtils.setField(testLocation, "id", 3L);  // reuse testLocation or create new
+        another.setLocation(testLocation);
         another.setHeadDoctor(testDoctor);
 
         when(departmentService.getAllDepartments())
@@ -89,6 +95,8 @@ class DepartmentControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.name").value("Cardiology"))
+                .andExpect(jsonPath("$.location.id").value(2))
+                .andExpect(jsonPath("$.location.name").value("Main Hospital"))
                 .andExpect(jsonPath("$.headDoctor.id").value(10));
     }
 
@@ -105,18 +113,23 @@ class DepartmentControllerTest {
                         .content(objectMapper.writeValueAsString(testDepartment)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(1))
-                .andExpect(jsonPath("$.name").value("Cardiology"));
+                .andExpect(jsonPath("$.name").value("Cardiology"))
+                .andExpect(jsonPath("$.location.id").value(2));
     }
 
     @Test
     @WithMockUser(roles = "ADMIN")
     @DisplayName("PUT /api/departments/update/{id} → update department")
     void updateDepartment_ShouldReturnUpdatedDepartment() throws Exception {
+        Location updatedLocation = new Location();
+        ReflectionTestUtils.setField(updatedLocation, "id", 4L);
+        updatedLocation.setName("East Wing");
+
         Department updated = new Department();
         ReflectionTestUtils.setField(updated, "id", 1L);
         updated.setName("Oncology");
         updated.setPhoneNumber("999-888");
-        updated.setLocationId(4L);
+        updated.setLocation(updatedLocation);
         updated.setHeadDoctor(testDoctor);
 
         when(departmentService.updateDepartment(eq(1L), any(Department.class)))
@@ -128,7 +141,8 @@ class DepartmentControllerTest {
                         .content(objectMapper.writeValueAsString(updated)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Oncology"))
-                .andExpect(jsonPath("$.locationId").value(4));
+                .andExpect(jsonPath("$.location.id").value(4))
+                .andExpect(jsonPath("$.location.name").value("East Wing"));
     }
 
     @Test
