@@ -1,4 +1,4 @@
-package bd2.backend.contollerTests;
+package bd2.backend.controllerTests;
 
 import bd2.backend.doctor.Doctor;
 import bd2.backend.doctor.DoctorController;
@@ -12,7 +12,6 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
-import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -22,12 +21,12 @@ import java.util.Optional;
 
 import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@ContextConfiguration(classes = bd2.backend.BackendApplication.class)
 @WebMvcTest(DoctorController.class)
 @DisplayName("DoctorController HTTP endpoints")
 class DoctorControllerTest {
@@ -45,7 +44,6 @@ class DoctorControllerTest {
 
     @BeforeEach
     void setUp() {
-        // Create a fully-populated Doctor instance
         testDoctor = new Doctor(
                 "Alice",
                 "Smith",
@@ -58,30 +56,27 @@ class DoctorControllerTest {
                 "Cardiology",
                 42L
         );
-        // set private id field via reflection
         ReflectionTestUtils.setField(testDoctor, "id", 1L);
     }
 
     @Test
     @WithMockUser(roles = "ADMIN")
-    @DisplayName("GET /api/doctors → return all doctors")
+    @DisplayName("GET /api/doctors/all → return all doctors")
     void getAllDoctors_ShouldReturnAll() throws Exception {
-        when(doctorService.getAllDoctors())
-                .thenReturn(Arrays.asList(testDoctor, new Doctor()));
+        when(doctorService.getAllDoctors()).thenReturn(Arrays.asList(testDoctor, new Doctor()));
 
-        mockMvc.perform(get("/api/doctors"))
+        mockMvc.perform(get("/api/doctors/all"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(2)));
     }
 
     @Test
     @WithMockUser(roles = "ADMIN")
-    @DisplayName("GET /api/doctors/{id} → return doctor by id")
+    @DisplayName("GET /api/doctors/get/{id} → return doctor by id")
     void getDoctorById_ShouldReturnDoctor() throws Exception {
-        when(doctorService.getDoctorById(1L))
-                .thenReturn(Optional.of(testDoctor));
+        when(doctorService.getDoctorById(1L)).thenReturn(Optional.of(testDoctor));
 
-        mockMvc.perform(get("/api/doctors/{id}", 1L))
+        mockMvc.perform(get("/api/doctors/get/{id}", 1L))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.firstName").value("Alice"))
@@ -90,11 +85,11 @@ class DoctorControllerTest {
 
     @Test
     @WithMockUser(roles = "ADMIN")
-    @DisplayName("POST /api/doctors → create new doctor")
+    @DisplayName("POST /api/doctors/add → create new doctor")
     void createDoctor_ShouldReturnCreatedDoctor() throws Exception {
         when(doctorService.createDoctor(any(Doctor.class))).thenReturn(testDoctor);
 
-        mockMvc.perform(post("/api/doctors")
+        mockMvc.perform(post("/api/doctors/add")
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(testDoctor)))
@@ -105,7 +100,7 @@ class DoctorControllerTest {
 
     @Test
     @WithMockUser(roles = "ADMIN")
-    @DisplayName("PUT /api/doctors/{id} → update doctor")
+    @DisplayName("PUT /api/doctors/update/{id} → update doctor")
     void updateDoctor_ShouldReturnUpdatedDoctor() throws Exception {
         Doctor updated = new Doctor(
                 "Alice",
@@ -122,7 +117,7 @@ class DoctorControllerTest {
         ReflectionTestUtils.setField(updated, "id", 1L);
         when(doctorService.updateDoctor(eq(1L), any(Doctor.class))).thenReturn(updated);
 
-        mockMvc.perform(put("/api/doctors/{id}", 1L)
+        mockMvc.perform(put("/api/doctors/update/{id}", 1L)
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(updated)))
@@ -133,13 +128,14 @@ class DoctorControllerTest {
 
     @Test
     @WithMockUser(roles = "ADMIN")
-    @DisplayName("DELETE /api/doctors/{id} → delete doctor")
+    @DisplayName("DELETE /api/doctors/delete/{id} → delete doctor")
     void deleteDoctor_ShouldReturnNoContent() throws Exception {
         doNothing().when(doctorService).deleteDoctor(1L);
 
-        mockMvc.perform(delete("/api/doctors/{id}", 1L)
+        mockMvc.perform(delete("/api/doctors/delete/{id}", 1L)
                         .with(csrf()))
                 .andExpect(status().isNoContent());
+
         verify(doctorService).deleteDoctor(1L);
     }
 }
