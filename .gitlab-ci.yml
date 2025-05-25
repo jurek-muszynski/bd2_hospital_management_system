@@ -18,7 +18,6 @@ variables:
   POSTGRES_DB:      "$POSTGRES_DB"                   
 
   GKE_CLUSTER: "bd2-gke-cluster"
-  GKE_ZONE:   "europe-central2-a"
 
 stages:
   # - lint
@@ -40,13 +39,14 @@ default:
     - $MAVEN_CMD
 
 .delivery-template:
-  image: google/cloud-sdk:slim
+  image: $DELIVERY_IMAGE
   before_script:
     - echo "$GCP_SA_KEY" | base64 -d > /tmp/gcp-key.json
     - gcloud auth activate-service-account --key-file=/tmp/gcp-key.json
     - gcloud config set project $GCP_PROJECT
   after_script:
     - rm -f /tmp/gcp-key.json
+    - gcloud auth revoke $GCP_SA_NAME
 
 # lint-backend:
 #   stage: lint
@@ -80,23 +80,22 @@ docker-build-push:
   script:
     - gcloud auth configure-docker $GCP_REGION-docker.pkg.dev
     - |
-      until docker info; do
+      until docker info > /dev/null; do
         echo "Waiting for Docker daemon to be ready..."
         sleep 5
       done
-    - docker build -t hospital-backend:$CI_COMMIT_SHA $BACKEND_DIRECTORY
+    - docker build -t hospital-backend:$CI_COMMIT_SHA $BACKEND_DIRECTORY --quiet
     - docker tag hospital-backend:$CI_COMMIT_SHA $GCP_REGION-docker.pkg.dev/$GCP_PROJECT/$GCP_ARTIFACT_REGISTRY_REPO/hospital/backend:$CI_COMMIT_SHA
     - docker push $GCP_REGION-docker.pkg.dev/$GCP_PROJECT/$GCP_ARTIFACT_REGISTRY_REPO/hospital/backend:$CI_COMMIT_SHA
 
-# ─────────────── CD: Helm deploy ───────────────
+# ─────────────── CD: Helm → Google Kubernetes Engine ───────────────
 helm-deploy:
   extends: .delivery-template
   stage: deploy
-  image: google/cloud-sdk:slim
   dependencies:
   script:
     # 1) Deploy/Postgres (namespace: postgres)
-    - gcloud container clusters get-credentials $GKE_CLUSTER --zone $GKE_ZONE --project $GCP_PROJECT
+    - gcloud container clusters get-credentials $GKE_CLUSTER --region $GCP_REGION --project $GCP_PROJECT
     - helm upgrade --install hospital-postgres helm/db \
         --namespace postgres --create-namespace \
         --set config.username=$POSTGRES_USER \
@@ -105,9 +104,10 @@ helm-deploy:
         --wait --timeout 3m
     # 2) Deploy/Backend (namespace: hospital)
     - helm upgrade --install hospital-backend helm/backend \
-        --namespace hospital --create-namespace \
+        --namespace backend --create-namespace \
         --set backend.image.repository=$GCP_REGION-docker.pkg.dev/$GCP_PROJECT/$GCP_ARTIFACT_REGISTRY_REPO/hospital/backend \
         --set backend.image.tag=$CI_COMMIT_SHA \
         --set backend.springDatasourceUser=$POSTGRES_USER \
+        --set backend.springDatasourcePassword=$POSTGRES_Password \
         --set spring.database.name=$POSTGRES_DB \
         --wait --timeout 3m
