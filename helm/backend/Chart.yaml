@@ -1,0 +1,4 @@
+apiVersion: v2
+name: hospital-backend
+description: A spring boot backend Helm chart for Kubernetes
+version: 1.0.0
