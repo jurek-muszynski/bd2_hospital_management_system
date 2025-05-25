@@ -79,6 +79,7 @@ docker-build-push:
   stage: docker
   script:
     - gcloud auth configure-docker $GCP_REGION-docker.pkg.dev
+    - until docker info; do sleep 1; done
     # Budujemy obraz z Dockerfile w katalogu backend
     - docker build -t hospital-backend:$CI_COMMIT_SHA $BACKEND_DIRECTORY
     # Tagujemy go zgodnie z pełną ścieżką AR
