@@ -33,14 +33,21 @@ default:
 
 # ─────────────── CI  ───────────────
 .backend-template:
-  image: $DELIVERY_IMAGE
+  image: $BACKEND_IMAGE
   before_script:
     - cd $BACKEND_DIRECTORY
   script:
     - $MAVEN_CMD
 
 .delivery-template:
-  image: $BACKEND_IMAGE
+  image: $DELIVERY_IMAGE
+  variables:
+    DOCKER_HOST: "tcp://docker:2375"
+    DOCKER_TLS_CERTDIR: ""
+  services:
+    - name: docker:dind
+      variables:
+        HEALTHCHECK_TCP_PORT: "2375"
   before_script:
     - echo "$GCP_SA_KEY" | base64 -d > /tmp/gcp-key.json
     - gcloud auth activate-service-account --key-file=/tmp/gcp-key.json
@@ -71,16 +78,10 @@ default:
 
 # ─────────────── CD: Docker → Artifact Registry ───────────────
 docker-build-push:
+  extends: .delivery-template
   stage: docker
-  image: google/cloud-sdk:slim
-  before_script:
-    # 1. Autoryzacja w GCP
-    - echo "$GCP_SA_KEY" | base64 -d > /tmp/gcp-key.json
-    - gcloud auth activate-service-account --key-file="/tmp/gcp-key.json"
-    - gcloud config set project $GCP_PROJECT
-    # 2. Docker ←→ Artifact Registry
-    - gcloud auth configure-docker $GCP_REGION-docker.pkg.dev
   script:
+    - gcloud auth configure-docker $GCP_REGION-docker.pkg.dev
     # Budujemy obraz z Dockerfile w katalogu backend
     - docker build -t hospital-backend:$CI_COMMIT_SHA $BACKEND_DIRECTORY
     # Tagujemy go zgodnie z pełną ścieżką AR
@@ -91,19 +92,13 @@ docker-build-push:
 
 # ─────────────── CD: Helm deploy ───────────────
 helm-deploy:
+  extends: .delivery-template
   stage: deploy
   image: google/cloud-sdk:slim
   dependencies:
-    - docker-build-push
-  before_script:
-    # Autoryzacja i konfiguracja kubectl
-    - echo "$GCP_SA_KEY" | base64 -d > /tmp/gcp-key.json
-    - gcloud auth activate-service-account --key-file=/tmp/gcp-key.json
-    - gcloud config set project $GCP_PROJECT
-    - gcloud container clusters get-credentials $GKE_CLUSTER --zone $GKE_ZONE --project $GCP_PROJECT
-    - helm version
   script:
     # 1) Deploy/Postgres (namespace: postgres)
+    - gcloud container clusters get-credentials $GKE_CLUSTER --zone $GKE_ZONE --project $GCP_PROJECT
     - helm upgrade --install hospital-postgres helm/db \
         --namespace postgres --create-namespace \
         --set config.username=$POSTGRES_USER \
