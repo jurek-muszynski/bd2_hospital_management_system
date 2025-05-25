@@ -4,6 +4,7 @@ package bd2.backend.controllerTests;
 import bd2.backend.hospitalEquipment.HospitalEquipment;
 import bd2.backend.hospitalEquipment.HospitalEquipmentController;
 import bd2.backend.hospitalEquipment.HospitalEquipmentService;
+import bd2.backend.hospitalRoom.HospitalRoom;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -36,16 +37,20 @@ class HospitalEquipmentControllerTest {
     @Autowired private ObjectMapper objectMapper;
 
     private HospitalEquipment testEq;
+    private HospitalRoom testRoom;
 
     @BeforeEach
     void setUp() {
+        testRoom = new HospitalRoom();
+        ReflectionTestUtils.setField(testRoom, "id", 10L);
+
         testEq = new HospitalEquipment(
                 "X-Ray Machine",
                 "Imaging",
                 "Y",
                 "High-res X-ray scanner",
                 LocalDate.of(2025, 5, 1),
-                10L
+                testRoom
         );
         ReflectionTestUtils.setField(testEq, "id", 1L);
     }
@@ -55,6 +60,7 @@ class HospitalEquipmentControllerTest {
     void getAll_ShouldReturnAll() throws Exception {
         HospitalEquipment other = new HospitalEquipment();
         ReflectionTestUtils.setField(other, "id", 2L);
+        other.setHospitalRoom(testRoom);
 
         when(service.getAll()).thenReturn(Arrays.asList(testEq, other));
 
@@ -72,6 +78,7 @@ class HospitalEquipmentControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.name").value("X-Ray Machine"))
+                .andExpect(jsonPath("$.hospitalRoom.id").value(10))
                 .andExpect(jsonPath("$.isUsed").value("Y"));
     }
 
@@ -86,6 +93,7 @@ class HospitalEquipmentControllerTest {
                         .content(objectMapper.writeValueAsString(testEq)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.hospitalRoom.id").value(10))
                 .andExpect(jsonPath("$.type").value("Imaging"));
     }
 
@@ -98,7 +106,7 @@ class HospitalEquipmentControllerTest {
                 "N",
                 "High-res X-ray scanner",
                 LocalDate.of(2025, 5, 1),
-                10L
+                testRoom
         );
         ReflectionTestUtils.setField(updated, "id", 1L);
         when(service.update(eq(1L), any(HospitalEquipment.class))).thenReturn(updated);
@@ -108,7 +116,8 @@ class HospitalEquipmentControllerTest {
                         .contentType("application/json")
                         .content(objectMapper.writeValueAsString(updated)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.isUsed").value("N"));
+                .andExpect(jsonPath("$.isUsed").value("N"))
+                .andExpect(jsonPath("$.hospitalRoom.id").value(10));
     }
 
     @Test @WithMockUser(roles = "ADMIN")

@@ -1,5 +1,8 @@
 package bd2.backend.scheduledProcedure;
 
+import bd2.backend.doctor.Doctor;
+import bd2.backend.patient.Patient;
+import bd2.backend.hospitalRoom.HospitalRoom;
 import bd2.backend.medicalProcedure.MedicalProcedure;
 import jakarta.persistence.*;
 import java.time.LocalDate;
@@ -20,35 +23,42 @@ public class ScheduledProcedure {
     )
     private Long id;
 
-    @Column(name = "date")
+    @Column(name = "date", nullable = false)
     private LocalDate date;
 
-    @Column(name = "status", length = 1)
+    @Column(name = "status", length = 1, nullable = false)
     private String status;
 
-    @Column(name = "hospital_room_id", nullable = false)
-    private Long hospitalRoomId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "hospital_room_id", nullable = false)
+    private HospitalRoom hospitalRoom;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "medical_procedure_id", nullable = false)
     private MedicalProcedure medicalProcedure;
 
-    @Column(name = "doctor_id", nullable = false)
-    private Long doctorId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "doctor_id", nullable = false)
+    private Doctor doctor;
 
-    @Column(name = "patient_id", nullable = false)
-    private Long patientId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "patient_id", nullable = false)
+    private Patient patient;
 
     public ScheduledProcedure() {}
 
-    public ScheduledProcedure(LocalDate date, String status, Long hospitalRoomId,
-                              MedicalProcedure medicalProcedure, Long doctorId, Long patientId) {
+    public ScheduledProcedure(LocalDate date,
+                              String status,
+                              HospitalRoom hospitalRoom,
+                              MedicalProcedure medicalProcedure,
+                              Doctor doctor,
+                              Patient patient) {
         this.date = date;
         this.status = status;
-        this.hospitalRoomId = hospitalRoomId;
+        this.hospitalRoom = hospitalRoom;
         this.medicalProcedure = medicalProcedure;
-        this.doctorId = doctorId;
-        this.patientId = patientId;
+        this.doctor = doctor;
+        this.patient = patient;
     }
 
     public Long getId() {
@@ -69,11 +79,11 @@ public class ScheduledProcedure {
         this.status = status;
     }
 
-    public Long getHospitalRoomId() {
-        return hospitalRoomId;
+    public HospitalRoom getHospitalRoom() {
+        return hospitalRoom;
     }
-    public void setHospitalRoomId(Long hospitalRoomId) {
-        this.hospitalRoomId = hospitalRoomId;
+    public void setHospitalRoom(HospitalRoom hospitalRoom) {
+        this.hospitalRoom = hospitalRoom;
     }
 
     public MedicalProcedure getMedicalProcedure() {
@@ -83,17 +93,17 @@ public class ScheduledProcedure {
         this.medicalProcedure = medicalProcedure;
     }
 
-    public Long getDoctorId() {
-        return doctorId;
+    public Doctor getDoctor() {
+        return doctor;
     }
-    public void setDoctorId(Long doctorId) {
-        this.doctorId = doctorId;
+    public void setDoctor(Doctor doctor) {
+        this.doctor = doctor;
     }
 
-    public Long getPatientId() {
-        return patientId;
+    public Patient getPatient() {
+        return patient;
     }
-    public void setPatientId(Long patientId) {
-        this.patientId = patientId;
+    public void setPatient(Patient patient) {
+        this.patient = patient;
     }
 }
