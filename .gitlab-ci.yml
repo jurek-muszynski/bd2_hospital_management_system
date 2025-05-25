@@ -73,8 +73,6 @@ default:
 docker-build-push:
   stage: docker
   image: google/cloud-sdk:slim
-  services:
-    - docker:dind
   before_script:
     # 1. Autoryzacja w GCP
     - echo "$GCP_SA_KEY" | base64 -d > /tmp/gcp-key.json
