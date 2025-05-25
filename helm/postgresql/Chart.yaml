@@ -1,0 +1,4 @@
+apiVersion: v2
+name: postgresql
+description: A postgresql Helm chart for Kubernetes
+version: 1.0.0
