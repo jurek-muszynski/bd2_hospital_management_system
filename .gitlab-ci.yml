@@ -79,9 +79,9 @@ docker-build-push:
         echo "Waiting for Docker daemon to be ready..."
         sleep 5
       done
-    - docker build -t hospital-backend:$CI_COMMIT_SHA $BACKEND_DIRECTORY --quiet
-    - docker tag hospital-backend:$CI_COMMIT_SHA $GCP_REGION-docker.pkg.dev/$GCP_PROJECT/$GCP_ARTIFACT_REGISTRY_REPO/hospital/backend:$CI_COMMIT_SHA
-    - docker push $GCP_REGION-docker.pkg.dev/$GCP_PROJECT/$GCP_ARTIFACT_REGISTRY_REPO/hospital/backend:$CI_COMMIT_SHA
+    - docker build -t hospital-backend:$CI_COMMIT_TAG $BACKEND_DIRECTORY --quiet
+    - docker tag hospital-backend:$CI_COMMIT_TAG $GCP_REGION-docker.pkg.dev/$GCP_PROJECT/$GCP_ARTIFACT_REGISTRY_REPO/hospital/backend:$CI_COMMIT_TAG
+    - docker push $GCP_REGION-docker.pkg.dev/$GCP_PROJECT/$GCP_ARTIFACT_REGISTRY_REPO/hospital/backend:$CI_COMMIT_TAG
 
 # ─────────────── CD: Helm → Google Kubernetes Engine ───────────────
 helm-deploy:
