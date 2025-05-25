@@ -1,33 +1,55 @@
 variables:
   BACKEND_IMAGE:
-    description: "Docker image for the backend"
+    description: "Docker image for the backend (Maven)"
     value: "maven:3.8.4-openjdk-17"
+  DELIVERY_IMAGE:
+    description: "Docker image for the delivery step (if needed)"
+    value: "google/cloud-sdk:slim"
   BACKEND_DIRECTORY:
     description: "Backend directory"
     value: "backend"
+
+  GCP_PROJECT: "$GCP_PROJECT"                  
+  GCP_REGION: "$GCP_REGION"                      
+  GCP_ARTIFACT_REGISTRY_REPO: "$GCP_ARTIFACT_REGISTRY_REPO"
+  GCP_SA_KEY: "$GCP_SA_KEY"                          
+  POSTGRES_USER:    "$POSTGRES_USER"                 
+  POSTGRES_PASSWORD: "$POSTGRES_PASSWORD"             
+  POSTGRES_DB:      "$POSTGRES_DB"                   
+
+  GKE_CLUSTER: "bd2-gke-cluster"
+  GKE_ZONE:   "europe-central2-a"
 
 stages:
   - lint
   - build
   - test
-
+  - docker
+  - deploy
 
 default:
   tags:
     - hospital-runner
 
-# <------- TEMPLATE FOR BACKEND JOBS -------->
-
+# ─────────────── CI  ───────────────
 .backend-template:
-  image: $BACKEND_IMAGE
+  image: $DELIVERY_IMAGE
   before_script:
     - cd $BACKEND_DIRECTORY
   script:
-    - $MAVEN_CMD 
+    - $MAVEN_CMD
 
-# <------- END OF TEMPLATE -------->
-
-# <------- BACKEND JOBS -------->
+.delivery-template:
+  image: $BACKEND_IMAGE
+  before_script:
+    - echo "$GCP_SA_KEY" | base64 -d > /tmp/gcp-key.json
+    - gcloud auth activate-service-account --key-file=/tmp/gcp-key.json
+    - gcloud config set project $GCP_PROJECT
+  after_script:
+    - rm -f /tmp/gcp-key.json
+    - gcloud auth revoke --all
+  script:
+    - echo "No delivery step defined"
 
 lint-backend:
   stage: lint
@@ -47,4 +69,54 @@ test-backend:
   variables:
     MAVEN_CMD: "mvn test"
 
-# <------- END OF BACKEND JOBS -------->
+# ─────────────── CD: Docker → Artifact Registry ───────────────
+docker-build-push:
+  stage: docker
+  image: google/cloud-sdk:slim
+  services:
+    - docker:dind
+  before_script:
+    # 1. Autoryzacja w GCP
+    - echo "$GCP_SA_KEY" | base64 -d > /tmp/gcp-key.json
+    - gcloud auth activate-service-account --key-file=/tmp/gcp-key.json
+    - gcloud config set project $GCP_PROJECT
+    # 2. Docker ←→ Artifact Registry
+    - gcloud auth configure-docker $GCP_REGION-docker.pkg.dev
+  script:
+    # Budujemy obraz z Dockerfile w katalogu backend
+    - docker build -t hospital-backend:$CI_COMMIT_SHA $BACKEND_DIRECTORY
+    # Tagujemy go zgodnie z pełną ścieżką AR
+    - docker tag hospital-backend:$CI_COMMIT_SHA \
+        $GCP_REGION-docker.pkg.dev/$GCP_PROJECT/$GCP_ARTIFACT_REGISTRY_REPO/hospital/backend:$CI_COMMIT_SHA
+    # Wypychanie
+    - docker push $GCP_REGION-docker.pkg.dev/$GCP_PROJECT/$GCP_ARTIFACT_REGISTRY_REPO/hospital/backend:$CI_COMMIT_SHA
+
+# ─────────────── CD: Helm deploy ───────────────
+helm-deploy:
+  stage: deploy
+  image: google/cloud-sdk:slim
+  dependencies:
+    - docker-build-push
+  before_script:
+    # Autoryzacja i konfiguracja kubectl
+    - echo "$GCP_SA_KEY" | base64 -d > /tmp/gcp-key.json
+    - gcloud auth activate-service-account --key-file=/tmp/gcp-key.json
+    - gcloud config set project $GCP_PROJECT
+    - gcloud container clusters get-credentials $GKE_CLUSTER --zone $GKE_ZONE --project $GCP_PROJECT
+    - helm version
+  script:
+    # 1) Deploy/Postgres (namespace: postgres)
+    - helm upgrade --install hospital-postgres helm/db \
+        --namespace postgres --create-namespace \
+        --set config.username=$POSTGRES_USER \
+        --set config.password=$POSTGRES_PASSWORD \
+        --set config.database=$POSTGRES_DB \
+        --wait --timeout 3m
+    # 2) Deploy/Backend (namespace: hospital)
+    - helm upgrade --install hospital-backend helm/backend \
+        --namespace hospital --create-namespace \
+        --set backend.image.repository=$GCP_REGION-docker.pkg.dev/$GCP_PROJECT/$GCP_ARTIFACT_REGISTRY_REPO/hospital/backend \
+        --set backend.image.tag=$CI_COMMIT_SHA \
+        --set backend.springDatasourceUser=$POSTGRES_USER \
+        --set spring.database.name=$POSTGRES_DB \
+        --wait --timeout 3m
