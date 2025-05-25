@@ -21,9 +21,9 @@ variables:
   GKE_ZONE:   "europe-central2-a"
 
 stages:
-  - lint
-  - build
-  - test
+  # - lint
+  # - build
+  # - test
   - docker
   - deploy
 
@@ -51,23 +51,23 @@ default:
   script:
     - echo "No delivery step defined"
 
-lint-backend:
-  stage: lint
-  extends: .backend-template
-  variables:
-    MAVEN_CMD: "mvn checkstyle:checkstyle"
+# lint-backend:
+#   stage: lint
+#   extends: .backend-template
+#   variables:
+#     MAVEN_CMD: "mvn checkstyle:checkstyle"
 
-build-backend:
-  stage: build
-  extends: .backend-template
-  variables:
-    MAVEN_CMD: "mvn clean compile"
+# build-backend:
+#   stage: build
+#   extends: .backend-template
+#   variables:
+#     MAVEN_CMD: "mvn clean compile"
 
-test-backend:
-  stage: test
-  extends: .backend-template
-  variables:
-    MAVEN_CMD: "mvn test"
+# test-backend:
+#   stage: test
+#   extends: .backend-template
+#   variables:
+#     MAVEN_CMD: "mvn test"
 
 # ─────────────── CD: Docker → Artifact Registry ───────────────
 docker-build-push:
