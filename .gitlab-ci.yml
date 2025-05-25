@@ -104,7 +104,7 @@ helm-deploy:
       helm upgrade --install hospital helm/backend \
         --namespace backend --create-namespace \
         --set backend.image.repository="$GCP_REGION-docker.pkg.dev/$GCP_PROJECT/$GCP_ARTIFACT_REGISTRY_REPO/hospital/backend" \
-        --set backend.image.tag="$CI_COMMIT_SHA" \
+        --set backend.image.tag="$CI_COMMIT_TAG" \
         --set backend.springDatasourceUser="$POSTGRES_USER" \
         --set backend.springDatasourcePassword="$POSTGRES_PASSWORD" \
         --set spring.database.name="$POSTGRES_DB"
