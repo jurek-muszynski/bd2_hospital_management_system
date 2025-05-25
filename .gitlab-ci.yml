@@ -78,7 +78,7 @@ docker-build-push:
   before_script:
     # 1. Autoryzacja w GCP
     - echo "$GCP_SA_KEY" | base64 -d > /tmp/gcp-key.json
-    - gcloud auth activate-service-account --key-file=/tmp/gcp-key.json
+    - gcloud auth activate-service-account --key-file="/tmp/gcp-key.json"
     - gcloud config set project $GCP_PROJECT
     # 2. Docker ←→ Artifact Registry
     - gcloud auth configure-docker $GCP_REGION-docker.pkg.dev
