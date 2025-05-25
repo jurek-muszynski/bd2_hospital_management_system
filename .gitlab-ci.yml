@@ -40,12 +40,12 @@ default:
     - $MAVEN_CMD
 
 .delivery-template:
-  image: $DELIVERY_IMAGE
+  image: docker:24.0.5-dind
   variables:
     DOCKER_HOST: "tcp://docker:2375"
     DOCKER_TLS_CERTDIR: ""
   services:
-    - name: docker:dind
+    - name: docker:24.0.5-dind
       variables:
         HEALTHCHECK_TCP_PORT: "2375"
   before_script:
