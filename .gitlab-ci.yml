@@ -95,17 +95,18 @@ helm-deploy:
   stage: deploy
   dependencies:
   script:
-    # 1) Deploy/Postgres (namespace: postgres)
-    - helm upgrade --install postgresql helm/postgresql \
+    - |
+      helm upgrade --install postgresql helm/postgresql \
         --namespace postgres --create-namespace \
-        --set config.username=$POSTGRES_USER \
-        --set config.password=$POSTGRES_PASSWORD \
-        --set config.database=$POSTGRES_DB \
-    # 2) Deploy/Backend (namespace: hospital)
-    - helm upgrade --install hospital helm/backend \
+        --set config.username="$POSTGRES_USER" \
+        --set config.password="$POSTGRES_PASSWORD" \
+        --set config.database="$POSTGRES_DB"
+
+    - |
+      helm upgrade --install hospital helm/backend \
         --namespace backend --create-namespace \
-        --set backend.image.repository=$GCP_REGION-docker.pkg.dev/$GCP_PROJECT/$GCP_ARTIFACT_REGISTRY_REPO/hospital/backend \
-        --set backend.image.tag=$CI_COMMIT_SHA \
-        --set backend.springDatasourceUser=$POSTGRES_USER \
-        --set backend.springDatasourcePassword=$POSTGRES_Password \
-        --set spring.database.name=$POSTGRES_DB \
+        --set backend.image.repository="$GCP_REGION-docker.pkg.dev/$GCP_PROJECT/$GCP_ARTIFACT_REGISTRY_REPO/hospital/backend" \
+        --set backend.image.tag="$CI_COMMIT_SHA" \
+        --set backend.springDatasourceUser="$POSTGRES_USER" \
+        --set backend.springDatasourcePassword="$POSTGRES_PASSWORD" \
+        --set spring.database.name="$POSTGRES_DB"
