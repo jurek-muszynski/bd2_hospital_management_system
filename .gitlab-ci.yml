@@ -41,13 +41,6 @@ default:
 
 .delivery-template:
   image: google/cloud-sdk:slim
-  variables:
-    DOCKER_HOST: "tcp://docker:2375"
-    DOCKER_TLS_CERTDIR: ""
-  services:
-    - name: docker:24.0.5-dind
-      variables:
-        HEALTHCHECK_TCP_PORT: "2375"
   before_script:
     - echo "$GCP_SA_KEY" | base64 -d > /tmp/gcp-key.json
     - gcloud auth activate-service-account --key-file=/tmp/gcp-key.json
@@ -77,15 +70,22 @@ default:
 docker-build-push:
   extends: .delivery-template
   stage: docker
+  variables:
+    DOCKER_HOST: "tcp://docker:2375"
+    DOCKER_TLS_CERTDIR: ""
+  services:
+    - name: docker:24.0.5-dind
+      variables:
+        HEALTHCHECK_TCP_PORT: "2375"
   script:
     - gcloud auth configure-docker $GCP_REGION-docker.pkg.dev
-    - until docker info; do sleep 1; done
-    # Budujemy obraz z Dockerfile w katalogu backend
+    - |
+      until docker info; do
+        echo "Waiting for Docker daemon to be ready..."
+        sleep 5
+      done
     - docker build -t hospital-backend:$CI_COMMIT_SHA $BACKEND_DIRECTORY
-    # Tagujemy go zgodnie z pełną ścieżką AR
-    - docker tag hospital-backend:$CI_COMMIT_SHA \
-        $GCP_REGION-docker.pkg.dev/$GCP_PROJECT/$GCP_ARTIFACT_REGISTRY_REPO/hospital/backend:$CI_COMMIT_SHA
-    # Wypychanie
+    - docker tag hospital-backend:$CI_COMMIT_SHA $GCP_REGION-docker.pkg.dev/$GCP_PROJECT/$GCP_ARTIFACT_REGISTRY_REPO/hospital/backend:$CI_COMMIT_SHA
     - docker push $GCP_REGION-docker.pkg.dev/$GCP_PROJECT/$GCP_ARTIFACT_REGISTRY_REPO/hospital/backend:$CI_COMMIT_SHA
 
 # ─────────────── CD: Helm deploy ───────────────
