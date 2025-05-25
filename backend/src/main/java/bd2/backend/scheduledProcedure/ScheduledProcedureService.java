@@ -36,10 +36,10 @@ public class ScheduledProcedureService {
 
         sp.setDate(details.getDate());
         sp.setStatus(details.getStatus());
-        sp.setHospitalRoomId(details.getHospitalRoomId());
+        sp.setHospitalRoom(details.getHospitalRoom());
         sp.setMedicalProcedure(details.getMedicalProcedure());
-        sp.setDoctorId(details.getDoctorId());
-        sp.setPatientId(details.getPatientId());
+        sp.setDoctor(details.getDoctor());
+        sp.setPatient(details.getPatient());
 
         return repo.save(sp);
     }

@@ -1,6 +1,7 @@
 // src/main/java/bd2/backend/hospitalequipment/HospitalEquipment.java
 package bd2.backend.hospitalEquipment;
 
+import bd2.backend.hospitalRoom.HospitalRoom;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 
@@ -35,8 +36,9 @@ public class HospitalEquipment {
     @Column(name = "last_maintenance_date")
     private LocalDate lastMaintenanceDate;
 
-    @Column(name = "hospital_room_id", nullable = false)
-    private Long hospitalRoomId;
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "hospital_room_id", nullable = false)
+    private HospitalRoom hospitalRoom;
 
     public HospitalEquipment() {}
 
@@ -45,13 +47,13 @@ public class HospitalEquipment {
                              String isUsed,
                              String description,
                              LocalDate lastMaintenanceDate,
-                             Long hospitalRoomId) {
+                             HospitalRoom hospitalRoom) {
         this.name = name;
         this.type = type;
         this.isUsed = isUsed;
         this.description = description;
         this.lastMaintenanceDate = lastMaintenanceDate;
-        this.hospitalRoomId = hospitalRoomId;
+        this.hospitalRoom = hospitalRoom;
     }
 
     public Long getId() {
@@ -95,10 +97,10 @@ public class HospitalEquipment {
         this.lastMaintenanceDate = lastMaintenanceDate;
     }
 
-    public Long getHospitalRoomId() {
-        return hospitalRoomId;
+    public HospitalRoom getHospitalRoom() {
+        return hospitalRoom;
     }
-    public void setHospitalRoomId(Long hospitalRoomId) {
-        this.hospitalRoomId = hospitalRoomId;
+    public void setHospitalRoom(HospitalRoom hospitalRoom) {
+        this.hospitalRoom = hospitalRoom;
     }
 }

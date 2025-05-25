@@ -1,5 +1,8 @@
 package bd2.backend.controllerTests;
 
+import bd2.backend.doctor.Doctor;
+import bd2.backend.hospitalRoom.HospitalRoom;
+import bd2.backend.patient.Patient;
 import bd2.backend.medicalProcedure.MedicalProcedure;
 import bd2.backend.scheduledProcedure.ScheduledProcedure;
 import bd2.backend.scheduledProcedure.ScheduledProcedureController;
@@ -42,22 +45,34 @@ class ScheduledProcedureControllerTest {
 
     private ScheduledProcedure testSP;
     private MedicalProcedure testMP;
+    private HospitalRoom testRoom;
+    private Doctor testDoctor;
+    private Patient testPatient;
 
     @BeforeEach
     void setUp() {
-        // prepare MedicalProcedure
+        // prepare dependencies
+        testRoom = new HospitalRoom();
+        ReflectionTestUtils.setField(testRoom, "id", 5L);
+
         testMP = new MedicalProcedure();
         ReflectionTestUtils.setField(testMP, "id", 7L);
+
+        testDoctor = new Doctor();
+        ReflectionTestUtils.setField(testDoctor, "id", 3L);
+
+        testPatient = new Patient();
+        ReflectionTestUtils.setField(testPatient, "id", 4L);
 
         // prepare ScheduledProcedure
         testSP = new ScheduledProcedure();
         ReflectionTestUtils.setField(testSP, "id", 1L);
         testSP.setDate(LocalDate.of(2025, 6, 1));
         testSP.setStatus("S");
-        testSP.setHospitalRoomId(5L);
+        testSP.setHospitalRoom(testRoom);
         testSP.setMedicalProcedure(testMP);
-        testSP.setDoctorId(3L);
-        testSP.setPatientId(4L);
+        testSP.setDoctor(testDoctor);
+        testSP.setPatient(testPatient);
     }
 
     @Test
@@ -65,17 +80,23 @@ class ScheduledProcedureControllerTest {
     @DisplayName("GET /api/scheduledProcedures/all → return all procedures")
     void getAll_ShouldReturnAll() throws Exception {
         // another procedure with different MedicalProcedure
+        HospitalRoom otherRoom = new HospitalRoom();
+        ReflectionTestUtils.setField(otherRoom, "id", 6L);
         MedicalProcedure otherMP = new MedicalProcedure();
         ReflectionTestUtils.setField(otherMP, "id", 8L);
+        Doctor otherDoctor = new Doctor();
+        ReflectionTestUtils.setField(otherDoctor, "id", 3L);
+        Patient otherPatient = new Patient();
+        ReflectionTestUtils.setField(otherPatient, "id", 4L);
 
         ScheduledProcedure other = new ScheduledProcedure();
         ReflectionTestUtils.setField(other, "id", 2L);
         other.setDate(LocalDate.of(2025, 6, 2));
         other.setStatus("C");
-        other.setHospitalRoomId(6L);
+        other.setHospitalRoom(otherRoom);
         other.setMedicalProcedure(otherMP);
-        other.setDoctorId(3L);
-        other.setPatientId(4L);
+        other.setDoctor(otherDoctor);
+        other.setPatient(otherPatient);
 
         when(service.getAll()).thenReturn(Arrays.asList(testSP, other));
 
@@ -95,8 +116,9 @@ class ScheduledProcedureControllerTest {
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.medicalProcedure.id").value(7))
                 .andExpect(jsonPath("$.status").value("S"))
-                .andExpect(jsonPath("$.hospitalRoomId").value(5))
-                .andExpect(jsonPath("$.patientId").value(4));
+                .andExpect(jsonPath("$.hospitalRoom.id").value(5))
+                .andExpect(jsonPath("$.doctor.id").value(3))
+                .andExpect(jsonPath("$.patient.id").value(4));
     }
 
     @Test
@@ -112,24 +134,32 @@ class ScheduledProcedureControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.medicalProcedure.id").value(7))
-                .andExpect(jsonPath("$.hospitalRoomId").value(5));
+                .andExpect(jsonPath("$.hospitalRoom.id").value(5))
+                .andExpect(jsonPath("$.doctor.id").value(3))
+                .andExpect(jsonPath("$.patient.id").value(4));
     }
 
     @Test
     @WithMockUser(roles = "ADMIN")
     @DisplayName("PUT /api/scheduledProcedures/update/{id} → update procedure")
     void update_ShouldReturnUpdated() throws Exception {
+        HospitalRoom updatedRoom = new HospitalRoom();
+        ReflectionTestUtils.setField(updatedRoom, "id", 5L);
         MedicalProcedure updatedMP = new MedicalProcedure();
         ReflectionTestUtils.setField(updatedMP, "id", 9L);
+        Doctor updatedDoctor = new Doctor();
+        ReflectionTestUtils.setField(updatedDoctor, "id", 3L);
+        Patient updatedPatient = new Patient();
+        ReflectionTestUtils.setField(updatedPatient, "id", 4L);
 
         ScheduledProcedure updated = new ScheduledProcedure();
         ReflectionTestUtils.setField(updated, "id", 1L);
         updated.setDate(LocalDate.of(2025, 6, 3));
         updated.setStatus("C");
-        updated.setHospitalRoomId(5L);
+        updated.setHospitalRoom(updatedRoom);
         updated.setMedicalProcedure(updatedMP);
-        updated.setDoctorId(3L);
-        updated.setPatientId(4L);
+        updated.setDoctor(updatedDoctor);
+        updated.setPatient(updatedPatient);
 
         when(service.update(eq(1L), any(ScheduledProcedure.class))).thenReturn(updated);
 
@@ -140,7 +170,10 @@ class ScheduledProcedureControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.date").value("2025-06-03"))
                 .andExpect(jsonPath("$.medicalProcedure.id").value(9))
-                .andExpect(jsonPath("$.status").value("C"));
+                .andExpect(jsonPath("$.status").value("C"))
+                .andExpect(jsonPath("$.hospitalRoom.id").value(5))
+                .andExpect(jsonPath("$.doctor.id").value(3))
+                .andExpect(jsonPath("$.patient.id").value(4));
     }
 
     @Test

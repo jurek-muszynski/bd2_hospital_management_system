@@ -39,7 +39,7 @@ public class HospitalEquipmentService {
         eq.setIsUsed(details.getIsUsed());
         eq.setDescription(details.getDescription());
         eq.setLastMaintenanceDate(details.getLastMaintenanceDate());
-        eq.setHospitalRoomId(details.getHospitalRoomId());
+        eq.setHospitalRoom(details.getHospitalRoom());
         return repo.save(eq);
     }
 
