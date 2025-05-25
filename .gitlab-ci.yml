@@ -40,7 +40,7 @@ default:
     - $MAVEN_CMD
 
 .delivery-template:
-  image: docker:24.0.5-dind
+  image: google/cloud-sdk:slim
   variables:
     DOCKER_HOST: "tcp://docker:2375"
     DOCKER_TLS_CERTDIR: ""
@@ -54,9 +54,6 @@ default:
     - gcloud config set project $GCP_PROJECT
   after_script:
     - rm -f /tmp/gcp-key.json
-    - gcloud auth revoke --all
-  script:
-    - echo "No delivery step defined"
 
 # lint-backend:
 #   stage: lint
