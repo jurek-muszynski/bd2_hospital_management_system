@@ -7,22 +7,13 @@ variables:
     value: "google/cloud-sdk:slim"
   BACKEND_DIRECTORY:
     description: "Backend directory"
-    value: "backend"
-
-  GCP_PROJECT: "$GCP_PROJECT"                  
-  GCP_REGION: "$GCP_REGION"                      
-  GCP_ARTIFACT_REGISTRY_REPO: "$GCP_ARTIFACT_REGISTRY_REPO"
-  GCP_SA_KEY: "$GCP_SA_KEY"                          
-  POSTGRES_USER:    "$POSTGRES_USER"                 
-  POSTGRES_PASSWORD: "$POSTGRES_PASSWORD"             
-  POSTGRES_DB:      "$POSTGRES_DB"                   
-
+    value: "backend"                   
   GKE_CLUSTER: "bd2-gke-cluster"
 
 stages:
-  # - lint
-  # - build
-  # - test
+  - lint
+  - build
+  - test
   - docker
   - deploy
 
@@ -47,24 +38,28 @@ default:
   after_script:
     - rm -f /tmp/gcp-key.json
     - gcloud auth revoke $GCP_SA_NAME
+  rules:
+    - if: $CI_COMMIT_TAG
+      when: on_success
+    - when: never
 
-# lint-backend:
-#   stage: lint
-#   extends: .backend-template
-#   variables:
-#     MAVEN_CMD: "mvn checkstyle:checkstyle"
+lint-backend:
+  stage: lint
+  extends: .backend-template
+  variables:
+    MAVEN_CMD: "mvn checkstyle:checkstyle"
 
-# build-backend:
-#   stage: build
-#   extends: .backend-template
-#   variables:
-#     MAVEN_CMD: "mvn clean compile"
+build-backend:
+  stage: build
+  extends: .backend-template
+  variables:
+    MAVEN_CMD: "mvn clean compile"
 
-# test-backend:
-#   stage: test
-#   extends: .backend-template
-#   variables:
-#     MAVEN_CMD: "mvn test"
+test-backend:
+  stage: test
+  extends: .backend-template
+  variables:
+    MAVEN_CMD: "mvn test"
 
 # ─────────────── CD: Docker → Artifact Registry ───────────────
 docker-build-push:
@@ -90,10 +85,13 @@ docker-build-push:
 
 # ─────────────── CD: Helm → Google Kubernetes Engine ───────────────
 helm-deploy:
-  # extends: .delivery-template
+  extends: .delivery-template
   image: alpine/helm:3.18.0
   stage: deploy
-  dependencies:
+  dependencies: 
+    - docker-build-push
+  before_script: []
+  after_script: []
   script:
     - |
       helm upgrade --install postgresql helm/postgresql \
