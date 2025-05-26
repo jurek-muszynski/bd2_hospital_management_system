@@ -1,6 +1,8 @@
 package bd2.backend.controllerTests;
 
+import bd2.backend.department.Department;
 import bd2.backend.doctor.Doctor;
+import bd2.backend.location.Location;
 import bd2.backend.medicalDocument.MedicalDocument;
 import bd2.backend.medicalDocument.MedicalDocumentController;
 import bd2.backend.medicalDocument.MedicalDocumentService;
@@ -47,16 +49,50 @@ public class MedicalDocumentControllerTest {
 
     @BeforeEach
     void setUp() {
-        Doctor doctor = new Doctor("House", "Gregory", LocalDate.of(1970, 1, 1), "M",
-                "house@example.com", "123456789", "Princeton Street", "Doctor", "diagnostician", 10000L);
+        // Lokacja
+        Location location = new Location();
+        ReflectionTestUtils.setField(location, "id", 10L);
+
+
+        // Head Doctor
+        Doctor headDoctor = new Doctor();
+        ReflectionTestUtils.setField(headDoctor, "id", 999L);
+        headDoctor.setFirstName("Head");
+        headDoctor.setLastName("Doctor");
+        headDoctor.setDateOfBirth(LocalDate.of(1970, 1, 1));
+        headDoctor.setGender("M");
+        headDoctor.setEmail("head.doctor@example.com");
+        headDoctor.setMobile("000111222");
+        headDoctor.setAddress("HQ");
+        headDoctor.setRole("Doctor");
+        headDoctor.setSpecialization("management");
+
+        // Departament
+        Department department = new Department("Oncology", "123456789", location, headDoctor);
+        ReflectionTestUtils.setField(department, "id", 3L);
+
+        // Lekarz
+        Doctor doctor = new Doctor("John", "Doe", LocalDate.of(1980, 1, 1), "M",
+                "john.doe@example.com", "123456789", "Street 1", "Doctor", "oncologist", department);
         ReflectionTestUtils.setField(doctor, "id", 1L);
 
-        Patient patient = new Patient("Wilson", "James", LocalDate.of(1980, 5, 5), "M",
-                "wilson@example.com", "987654321", "Hospital Rd", "Patient", 5000L);
+        // Pacjent
+        Patient patient = new Patient();
         ReflectionTestUtils.setField(patient, "id", 2L);
+        patient.setFirstName("Jane");
+        patient.setLastName("Smith");
+        patient.setDateOfBirth(LocalDate.of(1990, 2, 2));
+        patient.setGender("F");
+        patient.setEmail("jane.smith@example.com");
+        patient.setMobile("987654321");
+        patient.setAddress("Street 2");
+        patient.setRole("Patient");
 
-        MedicalHistory history = new MedicalHistory(LocalDate.of(2023, 1, 1), LocalDate.of(2023, 12, 31), doctor, patient);
-        ReflectionTestUtils.setField(history, "id", 3L);
+        // Historia medyczna
+        MedicalHistory history = new MedicalHistory(LocalDate.of(2024, 1, 1), LocalDate.of(2024, 12, 31), doctor, patient);
+        ReflectionTestUtils.setField(history, "id", 100L);
+        patient.setMedicalHistory(history);
+
 
         testDocument = new MedicalDocument("MRI", "MRI scan content", LocalDate.now(),
                 LocalDate.now().plusDays(30), patient, history, doctor);
@@ -84,9 +120,9 @@ public class MedicalDocumentControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(300))
                 .andExpect(jsonPath("$.type").value("MRI"))
-                .andExpect(jsonPath("$.doctor.id").value(1))
+                .andExpect(jsonPath("$.doctor").value(1))
                 .andExpect(jsonPath("$.patient.id").value(2))
-                .andExpect(jsonPath("$.medicalHistory.id").value(3));
+                .andExpect(jsonPath("$.medicalHistory").value(100L));
     }
 
     @Test

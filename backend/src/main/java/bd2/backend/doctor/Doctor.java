@@ -2,10 +2,16 @@ package bd2.backend.doctor;
 
 import bd2.backend.common.Person;
 import bd2.backend.department.Department;
+import com.fasterxml.jackson.annotation.JsonIdentityInfo;
+import com.fasterxml.jackson.annotation.ObjectIdGenerators;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
 
+@JsonIdentityInfo(
+        generator = ObjectIdGenerators.PropertyGenerator.class,
+        property = "id"
+)
 @Entity
 @Table(name = "doctor")
 public class Doctor extends Person {

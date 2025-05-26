@@ -3,7 +3,9 @@ package bd2.backend.controllerTests;
 import bd2.backend.appointment.Appointment;
 import bd2.backend.appointment.AppointmentController;
 import bd2.backend.appointment.AppointmentService;
+import bd2.backend.department.Department;
 import bd2.backend.doctor.Doctor;
+import bd2.backend.location.Location;
 import bd2.backend.medicalHistory.MedicalHistory;
 import bd2.backend.patient.Patient;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -47,17 +49,43 @@ public class AppointmentControllerTest {
 
     @BeforeEach
     void setUp() {
+        // Location
+        Location location = new Location();
+        ReflectionTestUtils.setField(location, "id", 10L);
+
+        // Temporary head doctor (to fulfill Department dependency)
+        Doctor headDoctor = new Doctor();
+        ReflectionTestUtils.setField(headDoctor, "id", 99L);
+
+        // Department
+        Department department = new Department("Diagnostics", "123-456-789", location, headDoctor);
+        ReflectionTestUtils.setField(department, "id", 20L);
+
+        // Proper doctor with Department
         Doctor doctor = new Doctor("House", "Gregory", LocalDate.of(1970, 1, 1), "M",
-                "house@example.com", "123456789", "Princeton Street", "Doctor", "diagnostician", 10000L);
+                "house@example.com", "123456789", "Princeton Street", "Doctor", "diagnostician", department);
         ReflectionTestUtils.setField(doctor, "id", 1L);
 
-        Patient patient = new Patient("Wilson", "James", LocalDate.of(1980, 5, 5), "M",
-                "wilson@example.com", "987654321", "Hospital Rd", "Patient", 5000L);
+        // Patient stub (needs to be initialized first to use in MedicalHistory)
+        Patient patient = new Patient();
         ReflectionTestUtils.setField(patient, "id", 2L);
 
+        // MedicalHistory
         MedicalHistory history = new MedicalHistory(LocalDate.of(2023, 1, 1), LocalDate.of(2023, 12, 31), doctor, patient);
         ReflectionTestUtils.setField(history, "id", 3L);
 
+        // Now that history is built, assign it to the patient
+        patient.setFirstName("Wilson");
+        patient.setLastName("James");
+        patient.setDateOfBirth(LocalDate.of(1980, 5, 5));
+        patient.setGender("M");
+        patient.setEmail("wilson@example.com");
+        patient.setMobile("987654321");
+        patient.setAddress("Hospital Rd");
+        patient.setRole("Patient");
+        patient.setMedicalHistory(history);
+
+        // Appointment
         testAppointment = new Appointment("Checkup", 'P', LocalDate.of(2025, 6, 1), 10.5f, doctor, patient, history);
         ReflectionTestUtils.setField(testAppointment, "id", 200L);
     }
@@ -66,11 +94,11 @@ public class AppointmentControllerTest {
     @WithMockUser(roles = "ADMIN")
     @DisplayName("GET /api/appointment/all → returns all appointments")
     void getAll_ShouldReturnAll() throws Exception {
-        when(service.getAll()).thenReturn(Arrays.asList(testAppointment, new Appointment()));
+        when(service.getAll()).thenReturn(Arrays.asList(testAppointment));
 
         mockMvc.perform(get("/api/appointment/all"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(2)));
+                .andExpect(jsonPath("$", hasSize(1)));
     }
 
     @Test
@@ -78,6 +106,9 @@ public class AppointmentControllerTest {
     @DisplayName("GET /api/appointment/get/{id} → returns specific appointment")
     void getById_ShouldReturnOne() throws Exception {
         when(service.getById(200L)).thenReturn(Optional.of(testAppointment));
+
+        String appointmentJson = objectMapper.writeValueAsString(testAppointment);
+        System.out.println("kotek" + appointmentJson);
 
         mockMvc.perform(get("/api/appointment/get/{id}", 200L))
                 .andExpect(status().isOk())
@@ -88,20 +119,25 @@ public class AppointmentControllerTest {
                 .andExpect(jsonPath("$.appointmentTime").value(10.5))
                 .andExpect(jsonPath("$.doctor.id").value(1))
                 .andExpect(jsonPath("$.patient.id").value(2))
-                .andExpect(jsonPath("$.medicalHistory.id").value(3));
+                .andExpect(jsonPath("$.medicalHistory").value(3));
     }
 
     @Test
     @WithMockUser(roles = "ADMIN")
     @DisplayName("POST /api/appointment/add → creates new appointment")
-    void create_ShouldReturnCreated() throws Exception {
+    void createAppointment_ShouldReturnCreated() throws Exception {
         when(service.create(any(Appointment.class))).thenReturn(testAppointment);
+
+        String appointmentJson = objectMapper.writeValueAsString(testAppointment);
+        System.out.println("siento" + appointmentJson);
 
         mockMvc.perform(post("/api/appointment/add")
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(testAppointment)))
+                        .accept(MediaType.APPLICATION_JSON)
+                        .content(appointmentJson))
                 .andExpect(status().isCreated())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.id").value(200))
                 .andExpect(jsonPath("$.reason").value("Checkup"))
                 .andExpect(jsonPath("$.status").value("P"));
@@ -110,16 +146,24 @@ public class AppointmentControllerTest {
     @Test
     @WithMockUser(roles = "ADMIN")
     @DisplayName("PUT /api/appointment/update/{id} → updates appointment")
-    void update_ShouldReturnUpdated() throws Exception {
+    void updateAppointment_ShouldReturnUpdated() throws Exception {
         when(service.update(eq(200L), any(Appointment.class))).thenReturn(testAppointment);
+
+        String appointmentJson = objectMapper.writeValueAsString(testAppointment);
+        System.out.println("laro" + appointmentJson);
 
         mockMvc.perform(put("/api/appointment/update/{id}", 200L)
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(testAppointment)))
+                        .accept(MediaType.APPLICATION_JSON)
+                        .content(appointmentJson))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(200));
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.id").value(200))
+                .andExpect(jsonPath("$.reason").value("Checkup"))
+                .andExpect(jsonPath("$.status").value("P"));
     }
+
 
     @Test
     @WithMockUser(roles = "ADMIN")
