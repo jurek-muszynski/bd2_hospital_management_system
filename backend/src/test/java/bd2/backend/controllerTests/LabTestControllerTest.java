@@ -1,9 +1,11 @@
 package bd2.backend.controllerTests;
 
+import bd2.backend.department.Department;
 import bd2.backend.doctor.Doctor;
 import bd2.backend.labTest.LabTest;
 import bd2.backend.labTest.LabTestController;
 import bd2.backend.labTest.LabTestService;
+import bd2.backend.location.Location;
 import bd2.backend.medicalHistory.MedicalHistory;
 import bd2.backend.patient.Patient;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -47,16 +49,46 @@ public class LabTestControllerTest {
 
     @BeforeEach
     void setUp() {
+        Location location = new Location();
+        ReflectionTestUtils.setField(location, "id", 10L);
+
+        // Head Doctor
+        Doctor headDoctor = new Doctor();
+        ReflectionTestUtils.setField(headDoctor, "id", 999L);
+        headDoctor.setFirstName("Head");
+        headDoctor.setLastName("Doctor");
+        headDoctor.setDateOfBirth(LocalDate.of(1970, 1, 1));
+        headDoctor.setGender("M");
+        headDoctor.setEmail("head.doctor@example.com");
+        headDoctor.setMobile("000111222");
+        headDoctor.setAddress("HQ");
+        headDoctor.setRole("Doctor");
+        headDoctor.setSpecialization("management");
+
+        // Departament
+        Department department = new Department("Oncology", "123456789", location, headDoctor);
+        ReflectionTestUtils.setField(department, "id", 3L);
+
         Doctor doctor = new Doctor("House", "Gregory", LocalDate.of(1970, 1, 1), "M",
-                "house@example.com", "123456789", "Princeton Street", "Doctor", "diagnostician", 10000L);
+                "house@example.com", "123456789", "Princeton Street", "Doctor", "diagnostician", department);
         ReflectionTestUtils.setField(doctor, "id", 1L);
 
-        Patient patient = new Patient("Wilson", "James", LocalDate.of(1980, 5, 5), "M",
-                "wilson@example.com", "987654321", "Hospital Rd", "Patient", 5000L);
+        // Pacjent
+        Patient patient = new Patient();
         ReflectionTestUtils.setField(patient, "id", 2L);
+        patient.setFirstName("Jane");
+        patient.setLastName("Smith");
+        patient.setDateOfBirth(LocalDate.of(1990, 2, 2));
+        patient.setGender("F");
+        patient.setEmail("jane.smith@example.com");
+        patient.setMobile("987654321");
+        patient.setAddress("Street 2");
+        patient.setRole("Patient");
 
         MedicalHistory history = new MedicalHistory(LocalDate.of(2023, 1, 1), LocalDate.of(2023, 12, 31), doctor, patient);
         ReflectionTestUtils.setField(history, "id", 3L);
+
+        patient.setMedicalHistory(history);
 
         testLab = new LabTest("Blood", LocalDate.now(), LocalDate.now().plusDays(1), "All normal", 'A', doctor, patient, history);
         ReflectionTestUtils.setField(testLab, "id", 100L);
@@ -85,7 +117,7 @@ public class LabTestControllerTest {
                 .andExpect(jsonPath("$.testType").value("Blood"))
                 .andExpect(jsonPath("$.doctor.id").value(1))
                 .andExpect(jsonPath("$.patient.id").value(2))
-                .andExpect(jsonPath("$.medicalHistory.id").value(3));
+                .andExpect(jsonPath("$.medicalHistory").value(3));
     }
 
     @Test
@@ -93,6 +125,12 @@ public class LabTestControllerTest {
     @DisplayName("POST /api/lab-test/add → creates new lab test")
     void create_ShouldReturnCreated() throws Exception {
         when(service.create(any(LabTest.class))).thenReturn(testLab);
+
+        testLab.getPatient().setMedicalHistory(null);
+        ReflectionTestUtils.setField(testLab, "id", 100L);
+        testLab.setMedicalHistory(null);
+
+        System.out.println("Final JSON:\n" + objectMapper.writeValueAsString(testLab));
 
         mockMvc.perform(post("/api/lab-test/add")
                         .with(csrf())
@@ -108,6 +146,10 @@ public class LabTestControllerTest {
     @DisplayName("PUT /api/lab-test/update/{id} → updates lab test")
     void update_ShouldReturnUpdated() throws Exception {
         when(service.update(eq(100L), any(LabTest.class))).thenReturn(testLab);
+
+        testLab.getPatient().setMedicalHistory(null);
+        ReflectionTestUtils.setField(testLab, "id", 100L);
+        testLab.setMedicalHistory(null);
 
         mockMvc.perform(put("/api/lab-test/update/{id}", 100L)
                         .with(csrf())

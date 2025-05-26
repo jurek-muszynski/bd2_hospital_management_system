@@ -3,6 +3,8 @@ package bd2.backend.controllerTests;
 import bd2.backend.billing.Billing;
 import bd2.backend.billing.BillingController;
 import bd2.backend.billing.BillingService;
+import bd2.backend.doctor.Doctor;
+import bd2.backend.medicalHistory.MedicalHistory;
 import bd2.backend.patient.Patient;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
@@ -45,13 +47,35 @@ public class BillingControllerTest {
 
     @BeforeEach
     void setUp() {
-        Patient patient = new Patient(
-                "Alice", "Smith",
-                LocalDate.of(1985, 1, 15), "F",
-                "alice@example.com", "+48123456789", "Main St 1", "Patient", 2002L
-        );
+        // Lekarz (może być pusty, tylko do MedicalHistory)
+        Doctor doctor = new Doctor();
+        ReflectionTestUtils.setField(doctor, "id", 10L);
+
+        // Pacjent tymczasowy (potrzebny do utworzenia MedicalHistory)
+        Patient patient = new Patient();
         ReflectionTestUtils.setField(patient, "id", 1L);
 
+        // Historia medyczna
+        MedicalHistory history = new MedicalHistory(
+                LocalDate.of(2023, 1, 1),
+                LocalDate.of(2024, 1, 1),
+                doctor,
+                patient
+        );
+        ReflectionTestUtils.setField(history, "id", 2002L);
+
+        // Ustawienie historii w pacjencie
+        patient.setFirstName("Alice");
+        patient.setLastName("Smith");
+        patient.setDateOfBirth(LocalDate.of(1985, 1, 15));
+        patient.setGender("F");
+        patient.setEmail("alice@example.com");
+        patient.setMobile("+48123456789");
+        patient.setAddress("Main St 1");
+        patient.setRole("Patient");
+        patient.setMedicalHistory(history);
+
+        // Faktura
         testBilling = new Billing(
                 1500, 'P', LocalDate.of(2024, 4, 20), patient
         );

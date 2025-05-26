@@ -1,6 +1,9 @@
 package bd2.backend.controllerTests;
 
+import bd2.backend.department.Department;
 import bd2.backend.doctor.Doctor;
+import bd2.backend.location.Location;
+import bd2.backend.medicalHistory.MedicalHistory;
 import bd2.backend.patient.Patient;
 import bd2.backend.prescription.Prescription;
 import bd2.backend.prescription.PrescriptionController;
@@ -46,13 +49,49 @@ public class PrescriptionControllerTest {
 
     @BeforeEach
     void setUp() {
+        // Lokacja
+        Location location = new Location();
+        ReflectionTestUtils.setField(location, "id", 10L);
+
+
+        // Head Doctor
+        Doctor headDoctor = new Doctor();
+        ReflectionTestUtils.setField(headDoctor, "id", 999L);
+        headDoctor.setFirstName("Head");
+        headDoctor.setLastName("Doctor");
+        headDoctor.setDateOfBirth(LocalDate.of(1970, 1, 1));
+        headDoctor.setGender("M");
+        headDoctor.setEmail("head.doctor@example.com");
+        headDoctor.setMobile("000111222");
+        headDoctor.setAddress("HQ");
+        headDoctor.setRole("Doctor");
+        headDoctor.setSpecialization("management");
+
+        // Departament
+        Department department = new Department("Oncology", "123456789", location, headDoctor);
+        ReflectionTestUtils.setField(department, "id", 3L);
+
+        // Lekarz
         Doctor doctor = new Doctor("John", "Doe", LocalDate.of(1980, 1, 1), "M",
-                "john.doe@example.com", "123456789", "Street 1", "Doctor", "oncologist", 3L);
+                "john.doe@example.com", "123456789", "Street 1", "Doctor", "oncologist", department);
         ReflectionTestUtils.setField(doctor, "id", 1L);
 
-        Patient patient = new Patient("Jane", "Smith", LocalDate.of(1990, 2, 2), "F",
-                "jane.smith@example.com", "987654321", "Street 2", "Patient", 3000L);
+        // Pacjent
+        Patient patient = new Patient();
         ReflectionTestUtils.setField(patient, "id", 2L);
+        patient.setFirstName("Jane");
+        patient.setLastName("Smith");
+        patient.setDateOfBirth(LocalDate.of(1990, 2, 2));
+        patient.setGender("F");
+        patient.setEmail("jane.smith@example.com");
+        patient.setMobile("987654321");
+        patient.setAddress("Street 2");
+        patient.setRole("Patient");
+
+        // Historia medyczna
+        MedicalHistory history = new MedicalHistory(LocalDate.of(2024, 1, 1), LocalDate.of(2024, 12, 31), doctor, patient);
+        ReflectionTestUtils.setField(history, "id", 100L);
+        patient.setMedicalHistory(history);
 
         testPrescription = new Prescription("Ibuprofen", "2x dziennie",
                 LocalDate.of(2024, 5, 1), LocalDate.of(2024, 5, 10), doctor, patient);
