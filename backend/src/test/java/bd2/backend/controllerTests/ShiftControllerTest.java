@@ -1,6 +1,8 @@
 package bd2.backend.controllerTests;
 
+import bd2.backend.department.Department;
 import bd2.backend.doctor.Doctor;
+import bd2.backend.location.Location;
 import bd2.backend.shift.Shift;
 import bd2.backend.shift.ShiftController;
 import bd2.backend.shift.ShiftService;
@@ -48,10 +50,18 @@ public class ShiftControllerTest {
         ReflectionTestUtils.setField(doctor, "id", 1L);
         // ustaw inne wymagane pola doctor jeśli potrzebujesz
 
+        Location location = new Location();
+        ReflectionTestUtils.setField(location, "id", 10L);
+
+
+        // Department
+        Department department = new Department("Diagnostics", "123-456-789", location, doctor);
+        ReflectionTestUtils.setField(department, "id", 20L);
+
         testShift = new Shift(
                 LocalDate.of(2025, 5, 1),
                 LocalDate.of(2025, 5, 2),
-                10,
+                department,
                 doctor
         );
         ReflectionTestUtils.setField(testShift, "id", 100L);
@@ -77,8 +87,8 @@ public class ShiftControllerTest {
         mockMvc.perform(get("/api/shifts/get/{id}", 100L))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(100))
-                .andExpect(jsonPath("$.departmentId").value(10))
-                .andExpect(jsonPath("$.doctor.id").value(1)); // tu zmiana z patient na doctor
+                .andExpect(jsonPath("$.department.id").value(20))
+                .andExpect(jsonPath("$.doctor").value(1)); // tu zmiana z patient na doctor
     }
 
     @Test
@@ -93,8 +103,8 @@ public class ShiftControllerTest {
                         .content(objectMapper.writeValueAsString(testShift)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(100))
-                .andExpect(jsonPath("$.departmentId").value(10))
-                .andExpect(jsonPath("$.doctor.id").value(1)); // tu też
+                .andExpect(jsonPath("$.department.id").value(20))
+                .andExpect(jsonPath("$.doctor").value(1)); // tu też
     }
 
     @Test
