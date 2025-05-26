@@ -38,6 +38,7 @@ default:
 #     - $MAVEN_CMD
 
 test_auth:
+  image: $DELIVERY_IMAGE
   stage: test_auth
   extends: .gcp_auth
   script:
