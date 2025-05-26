@@ -11,7 +11,7 @@ variables:
   GKE_CLUSTER: "bd2-gke-cluster"
   GCP_PROJECT_ID: "bd2-hospital-mgmt" 
   GCP_PROJECT_NUMBER: "28221682852"
-  GCP_WIF_PROVIDER_ID: "gitlab-stud-elka-pw-edu-pl"
+  GCP_WIF_PROVIDER_ID: "gitlab-studia-elka-provider-id"
   GCP_WIF_POOL_ID: "gitlab-identity-provider"
   GCP_SA_EMAIL: gitlab-iac-service-account@$GCP_PROJECT_ID.iam.gserviceaccount.com
 
