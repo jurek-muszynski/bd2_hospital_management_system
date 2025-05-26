@@ -1,8 +1,8 @@
 package bd2.backend.shift;
 
 
+import bd2.backend.department.Department;
 import bd2.backend.doctor.Doctor;
-import bd2.backend.patient.Patient;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
@@ -27,7 +27,9 @@ public class Shift {
 
     private LocalDate endTime;
 
-    private Integer departmentId;
+    @ManyToOne
+    @JoinColumn(name = "department_id")
+    private Department department;
 
     @ManyToOne
     @JoinColumn(name = "doctor_id")
@@ -36,10 +38,10 @@ public class Shift {
     public Shift() {
     }
 
-    public Shift(LocalDate startTime, LocalDate endTime, Integer departmentId, Doctor doctor) {
+    public Shift(LocalDate startTime, LocalDate endTime, Department department, Doctor doctor) {
         this.startTime = startTime;
         this.endTime = endTime;
-        this.departmentId = departmentId;
+        this.department = department;
         this.doctor = doctor;
     }
 
@@ -67,12 +69,12 @@ public class Shift {
         this.endTime = endTime;
     }
 
-    public Integer getDepartmentId() {
-        return departmentId;
+    public Department getDepartment() {
+        return department;
     }
 
-    public void setDepartmentId(Integer departmentId) {
-        this.departmentId = departmentId;
+    public void setDepartment(Department department) {
+        this.department = department;
     }
 
     public Doctor getDoctor() {
@@ -89,7 +91,7 @@ public class Shift {
                 "id=" + id +
                 ", startTime=" + startTime +
                 ", endTime=" + endTime +
-                ", departmentId=" + departmentId +
+                ", department=" + department +
                 ", doctor=" + doctor +
                 '}';
     }

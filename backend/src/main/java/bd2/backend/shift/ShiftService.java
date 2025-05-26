@@ -32,7 +32,7 @@ public class ShiftService {
         return repository.findById(id).map(shift -> {
             shift.setStartTime(updatedData.getStartTime());
             shift.setEndTime(updatedData.getEndTime());
-            shift.setDepartmentId(updatedData.getDepartmentId());
+            shift.setDepartment(updatedData.getDepartment());
             shift.setDoctor(updatedData.getDoctor()); //
             return repository.save(shift);
         }).orElseThrow(() -> new RuntimeException("Shift not found with id " + id));
