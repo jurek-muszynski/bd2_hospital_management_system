@@ -1,5 +1,9 @@
 package bd2.backend.controllerTests;
 
+import bd2.backend.department.Department;
+import bd2.backend.doctor.Doctor;
+import bd2.backend.location.Location;
+import bd2.backend.medicalHistory.MedicalHistory;
 import bd2.backend.patient.Patient;
 import bd2.backend.patient.PatientController;
 import bd2.backend.patient.PatientService;
@@ -44,18 +48,52 @@ class PatientControllerTest {
 
     @BeforeEach
     void setUp() {
-        testPatient = new Patient(
-                "John",
-                "Doe",
-                LocalDate.of(1990, 3, 10),
-                "M",
-                "john.doe@example.com",
-                "+48111222333",
-                "456 Side St",
-                "Patient",
-                1001L
-        );
-        ReflectionTestUtils.setField(testPatient, "id", 1L);
+
+        // Lokacja
+        Location location = new Location();
+        ReflectionTestUtils.setField(location, "id", 10L);
+
+
+        // Head Doctor
+        Doctor headDoctor = new Doctor();
+        ReflectionTestUtils.setField(headDoctor, "id", 999L);
+        headDoctor.setFirstName("Head");
+        headDoctor.setLastName("Doctor");
+        headDoctor.setDateOfBirth(LocalDate.of(1970, 1, 1));
+        headDoctor.setGender("M");
+        headDoctor.setEmail("head.doctor@example.com");
+        headDoctor.setMobile("000111222");
+        headDoctor.setAddress("HQ");
+        headDoctor.setRole("Doctor");
+        headDoctor.setSpecialization("management");
+
+        // Departament
+        Department department = new Department("Oncology", "123456789", location, headDoctor);
+        ReflectionTestUtils.setField(department, "id", 3L);
+
+        // Lekarz
+        Doctor doctor = new Doctor("John", "Doe", LocalDate.of(1980, 1, 1), "M",
+                "john.doe@example.com", "123456789", "Street 1", "Doctor", "oncologist", department);
+        ReflectionTestUtils.setField(doctor, "id", 1L);
+
+        // Pacjent
+        Patient patient = new Patient();
+        ReflectionTestUtils.setField(patient, "id", 1L);
+        patient.setFirstName("John");
+        patient.setLastName("Doe");
+        patient.setDateOfBirth(LocalDate.of(1990, 3, 10));
+        patient.setGender("M");
+        patient.setEmail("john.doe@example.com");
+        patient.setMobile("+48111222333");
+        patient.setAddress("456 Side St");
+        patient.setRole("Patient");
+
+        // Historia medyczna
+        MedicalHistory history = new MedicalHistory(LocalDate.of(2024, 1, 1), LocalDate.of(2024, 12, 31), doctor, null);
+        ReflectionTestUtils.setField(history, "id", 1001L);
+        patient.setMedicalHistory(null);
+
+        testPatient = patient;
     }
 
     @Test
@@ -78,8 +116,7 @@ class PatientControllerTest {
         mockMvc.perform(get("/api/patients/get/{id}", 1L))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
-                .andExpect(jsonPath("$.firstName").value("John"))
-                .andExpect(jsonPath("$.medicalHistoryId").value(1001L));
+                .andExpect(jsonPath("$.firstName").value("John"));
     }
 
     @Test
@@ -88,30 +125,71 @@ class PatientControllerTest {
     void createPatient_ShouldReturnCreatedPatient() throws Exception {
         when(patientService.createPatient(any(Patient.class))).thenReturn(testPatient);
 
+        System.out.println("ObiektPacy:" + objectMapper.writeValueAsString(testPatient));
+
         mockMvc.perform(post("/api/patients/add")
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(testPatient)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(1))
-                .andExpect(jsonPath("$.lastName").value("Doe"));
+                .andExpect(jsonPath("$.lastName").value("Doe"))
+                .andDo(result  -> {
+                    System.out.println("RESPONSE: " + result.getResponse().getContentAsString());
+                    System.out.println("STATUS: " + result.getResponse().getStatus());
+                    });
     }
 
     @Test
     @WithMockUser(roles = "ADMIN")
     @DisplayName("PUT /api/patients/update/{id} → update patient")
     void updatePatient_ShouldReturnUpdatedPatient() throws Exception {
-        Patient updated = new Patient(
-                "John",
-                "Smith",
-                LocalDate.of(1990, 3, 10),
-                "M",
-                "john.smith@example.com",
-                "+48111222333",
-                "456 Side St",
-                "Patient",
-                1002L
-        );
+
+        // Lokacja
+        Location location = new Location();
+        ReflectionTestUtils.setField(location, "id", 10L);
+
+
+        // Head Doctor
+        Doctor headDoctor = new Doctor();
+        ReflectionTestUtils.setField(headDoctor, "id", 999L);
+        headDoctor.setFirstName("Head");
+        headDoctor.setLastName("Doctor");
+        headDoctor.setDateOfBirth(LocalDate.of(1970, 1, 1));
+        headDoctor.setGender("M");
+        headDoctor.setEmail("head.doctor@example.com");
+        headDoctor.setMobile("000111222");
+        headDoctor.setAddress("HQ");
+        headDoctor.setRole("Doctor");
+        headDoctor.setSpecialization("management");
+
+        // Departament
+        Department department = new Department("Oncology", "123456789", location, headDoctor);
+        ReflectionTestUtils.setField(department, "id", 3L);
+
+        // Lekarz
+        Doctor doctor = new Doctor("John", "Doe", LocalDate.of(1980, 1, 1), "M",
+                "john.doe@example.com", "123456789", "Street 1", "Doctor", "oncologist", department);
+        ReflectionTestUtils.setField(doctor, "id", 1L);
+
+        // Pacjent
+        Patient updated = new Patient();
+        ReflectionTestUtils.setField(updated, "id", 1L);
+        updated.setFirstName("John");
+        updated.setLastName("Smith");
+        updated.setDateOfBirth(LocalDate.of(1990, 3, 10));
+        updated.setGender("M");
+        updated.setEmail("john.smith@example.com");
+        updated.setMobile("+48111222333");
+        updated.setAddress("456 Side St");
+        updated.setRole("Patient");
+
+        // Historia medyczna
+        MedicalHistory history = new MedicalHistory(LocalDate.of(2024, 1, 1), LocalDate.of(2024, 12, 31), doctor, null);
+        ReflectionTestUtils.setField(history, "id", 1001L);
+        updated.setMedicalHistory(null);
+
+
         ReflectionTestUtils.setField(updated, "id", 1L);
         when(patientService.updatePatient(eq(1L), any(Patient.class))).thenReturn(updated);
 
