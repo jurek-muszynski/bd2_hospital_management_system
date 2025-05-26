@@ -14,13 +14,13 @@ public class LabTest {
 
     @Id
     @SequenceGenerator(
-            name = "diagnosis_sequence",
-            sequenceName = "diagnosis_sequence",
+            name = "lab_test_sequence",
+            sequenceName = "lab_test_sequence",
             allocationSize = 1
     )
     @GeneratedValue(
             strategy = GenerationType.SEQUENCE,
-            generator = "diagnosis_sequence"
+            generator = "lab_test_sequence"
     )
     private Long id;
 

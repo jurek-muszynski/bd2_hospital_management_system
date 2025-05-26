@@ -1,0 +1,136 @@
+package bd2.backend.controllerTests;
+
+import bd2.backend.appointment.Appointment;
+import bd2.backend.appointment.AppointmentController;
+import bd2.backend.appointment.AppointmentService;
+import bd2.backend.doctor.Doctor;
+import bd2.backend.medicalHistory.MedicalHistory;
+import bd2.backend.patient.Patient;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.http.MediaType;
+import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.time.LocalDate;
+import java.util.Arrays;
+import java.util.Optional;
+
+import static org.hamcrest.Matchers.hasSize;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@WebMvcTest(AppointmentController.class)
+@DisplayName("AppointmentController HTTP endpoints")
+public class AppointmentControllerTest {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockBean
+    private AppointmentService service;
+
+    @Autowired
+    private ObjectMapper objectMapper;
+
+    private Appointment testAppointment;
+
+    @BeforeEach
+    void setUp() {
+        Doctor doctor = new Doctor("House", "Gregory", LocalDate.of(1970, 1, 1), "M",
+                "house@example.com", "123456789", "Princeton Street", "Doctor", "diagnostician", 10000L);
+        ReflectionTestUtils.setField(doctor, "id", 1L);
+
+        Patient patient = new Patient("Wilson", "James", LocalDate.of(1980, 5, 5), "M",
+                "wilson@example.com", "987654321", "Hospital Rd", "Patient", 5000L);
+        ReflectionTestUtils.setField(patient, "id", 2L);
+
+        MedicalHistory history = new MedicalHistory(LocalDate.of(2023, 1, 1), LocalDate.of(2023, 12, 31), doctor, patient);
+        ReflectionTestUtils.setField(history, "id", 3L);
+
+        testAppointment = new Appointment("Checkup", 'P', LocalDate.of(2025, 6, 1), 10.5f, doctor, patient, history);
+        ReflectionTestUtils.setField(testAppointment, "id", 200L);
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    @DisplayName("GET /api/appointment/all → returns all appointments")
+    void getAll_ShouldReturnAll() throws Exception {
+        when(service.getAll()).thenReturn(Arrays.asList(testAppointment, new Appointment()));
+
+        mockMvc.perform(get("/api/appointment/all"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(2)));
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    @DisplayName("GET /api/appointment/get/{id} → returns specific appointment")
+    void getById_ShouldReturnOne() throws Exception {
+        when(service.getById(200L)).thenReturn(Optional.of(testAppointment));
+
+        mockMvc.perform(get("/api/appointment/get/{id}", 200L))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(200))
+                .andExpect(jsonPath("$.reason").value("Checkup"))
+                .andExpect(jsonPath("$.status").value("P"))
+                .andExpect(jsonPath("$.appointmentDate").value("2025-06-01"))
+                .andExpect(jsonPath("$.appointmentTime").value(10.5))
+                .andExpect(jsonPath("$.doctor.id").value(1))
+                .andExpect(jsonPath("$.patient.id").value(2))
+                .andExpect(jsonPath("$.medicalHistory.id").value(3));
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    @DisplayName("POST /api/appointment/add → creates new appointment")
+    void create_ShouldReturnCreated() throws Exception {
+        when(service.create(any(Appointment.class))).thenReturn(testAppointment);
+
+        mockMvc.perform(post("/api/appointment/add")
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(testAppointment)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value(200))
+                .andExpect(jsonPath("$.reason").value("Checkup"))
+                .andExpect(jsonPath("$.status").value("P"));
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    @DisplayName("PUT /api/appointment/update/{id} → updates appointment")
+    void update_ShouldReturnUpdated() throws Exception {
+        when(service.update(eq(200L), any(Appointment.class))).thenReturn(testAppointment);
+
+        mockMvc.perform(put("/api/appointment/update/{id}", 200L)
+                        .with(csrf())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(testAppointment)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(200));
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    @DisplayName("DELETE /api/appointment/delete/{id} → deletes appointment")
+    void delete_ShouldReturnNoContent() throws Exception {
+        doNothing().when(service).delete(200L);
+
+        mockMvc.perform(delete("/api/appointment/delete/{id}", 200L)
+                        .with(csrf()))
+                .andExpect(status().isNoContent());
+
+        verify(service).delete(200L);
+    }
+}
