@@ -1,8 +1,9 @@
 package bd2.backend.doctor;
 
 import bd2.backend.common.Person;
-
+import bd2.backend.department.Department;
 import jakarta.persistence.*;
+
 import java.time.LocalDate;
 
 @Entity
@@ -12,8 +13,10 @@ public class Doctor extends Person {
     @Column(name = "specialization")
     private String specialization;
 
-    @Column(name = "department_id", nullable = false)
-    private Long departmentId;
+    // relacja wiele-do-jednego: wielu lekarzy może być w jednym departamencie
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "department_id", nullable = false)
+    private Department department;
 
     public Doctor() {
         super();
@@ -21,10 +24,10 @@ public class Doctor extends Person {
 
     public Doctor(String firstName, String lastName, LocalDate dateOfBirth, String gender,
                   String email, String mobile, String address, String role,
-                  String specialization, Long departmentId) {
+                  String specialization, Department department) {
         super(firstName, lastName, dateOfBirth, gender, email, mobile, address, role);
         this.specialization = specialization;
-        this.departmentId = departmentId;
+        this.department = department;
     }
 
     public String getSpecialization() {
@@ -35,11 +38,11 @@ public class Doctor extends Person {
         this.specialization = specialization;
     }
 
-    public Long getDepartmentId() {
-        return departmentId;
+    public Department getDepartment() {
+        return department;
     }
 
-    public void setDepartmentId(Long departmentId) {
-        this.departmentId = departmentId;
+    public void setDepartment(Department department) {
+        this.department = department;
     }
 }
