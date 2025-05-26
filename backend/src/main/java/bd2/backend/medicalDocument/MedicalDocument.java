@@ -14,13 +14,13 @@ public class MedicalDocument {
 
     @Id
     @SequenceGenerator(
-            name = "medical_history_sequence",
-            sequenceName = "medical_history_sequence",
+            name = "medical_document_sequence",
+            sequenceName = "medical_document_sequence",
             allocationSize = 1
     )
     @GeneratedValue(
             strategy = GenerationType.SEQUENCE,
-            generator = "medical_history_sequence"
+            generator = "medical_document_sequence"
     )
     private Long id;
 
