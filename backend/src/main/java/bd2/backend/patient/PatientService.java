@@ -42,7 +42,7 @@ public class PatientService {
         patient.setMobile(details.getMobile());
         patient.setAddress(details.getAddress());
         patient.setRole(details.getRole());
-        patient.setMedicalHistoryId(details.getMedicalHistoryId());
+        patient.setMedicalHistory(details.getMedicalHistory());
 
         return repo.save(patient);
     }

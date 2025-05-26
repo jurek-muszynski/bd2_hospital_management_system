@@ -2,8 +2,15 @@ package bd2.backend.department;
 
 import bd2.backend.location.Location;
 import bd2.backend.doctor.Doctor;
+import com.fasterxml.jackson.annotation.JsonIdentityInfo;
+import com.fasterxml.jackson.annotation.ObjectIdGenerators;
 import jakarta.persistence.*;
 
+
+@JsonIdentityInfo(
+        generator = ObjectIdGenerators.PropertyGenerator.class,
+        property = "id"
+)
 @Entity
 @Table(name = "department")
 public class Department {
