@@ -43,7 +43,7 @@ public class DoctorService {
         doc.setAddress(details.getAddress());
         doc.setRole(details.getRole());
         doc.setSpecialization(details.getSpecialization());
-        doc.setDepartmentId(details.getDepartmentId());
+        doc.setDepartment(details.getDepartment());
 
         return repo.save(doc);
     }

@@ -54,16 +54,20 @@ class DoctorControllerTest {
                 "123 Main St",
                 "Doctor",
                 "Cardiology",
-                42L
+                null  // headDepartment will be set below
         );
+        // use ReflectionTestUtils to set id and department reference
         ReflectionTestUtils.setField(testDoctor, "id", 1L);
+        // Simulate linked department
+        // you can create a fake Department if needed, here we'll skip department fields
     }
 
     @Test
     @WithMockUser(roles = "ADMIN")
     @DisplayName("GET /api/doctors/all → return all doctors")
     void getAllDoctors_ShouldReturnAll() throws Exception {
-        when(doctorService.getAllDoctors()).thenReturn(Arrays.asList(testDoctor, new Doctor()));
+        when(doctorService.getAllDoctors())
+                .thenReturn(Arrays.asList(testDoctor, new Doctor()));
 
         mockMvc.perform(get("/api/doctors/all"))
                 .andExpect(status().isOk())
@@ -112,9 +116,10 @@ class DoctorControllerTest {
                 "123 Main St",
                 "Doctor",
                 "Cardiology",
-                42L
+                null
         );
         ReflectionTestUtils.setField(updated, "id", 1L);
+
         when(doctorService.updateDoctor(eq(1L), any(Doctor.class))).thenReturn(updated);
 
         mockMvc.perform(put("/api/doctors/update/{id}", 1L)
