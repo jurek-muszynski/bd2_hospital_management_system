@@ -1,0 +1,21 @@
+# This file is used to configure the PostgreSQL Helm chart.
+  
+# PV & PVC configuration
+pv:
+  name: "postgres-pv"
+  size: "10Gi"
+  
+# Deployment configuration
+postgres:
+  replicas: 3
+  image:
+    repository: "postgres"
+    tag: "latest"
+  port: 5432
+  volumeMountName: "postgres-data"
+  containerName: "postgres"
+
+# Service configuration
+service:
+  type: "ClusterIP"  # Options: ClusterIP, NodePort, LoadBalancer
+  port: 5432

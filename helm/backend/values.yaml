@@ -1,0 +1,20 @@
+
+backend:
+  replicas: 2
+  containerName: hospital-backend
+  containerPort: 8080
+  image:
+    repository: "europe-central2-docker.pkg.dev/bd2-hospital-mgmt/bd2-hospital-mgmt-docker-repo/hospital/backend"
+    tag: "v1"
+
+spring:
+  service:
+    host: postgresql-postgres-svc.postgres.svc.cluster.local
+    port: 5432
+  database:
+    name: hospital
+
+service:
+  serviceType: ClusterIP
+  containerPort: 8080
+  targetPort: 8080
