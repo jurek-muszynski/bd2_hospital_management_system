@@ -1,10 +1,5 @@
 # This file is used to configure the PostgreSQL Helm chart.
-
-# PostgreSQL configuration
-config:
-  database: "hospital"
-  username: "postgres"
-
+  
 # PV & PVC configuration
 pv:
   name: "postgres-pv"
@@ -22,6 +17,5 @@ postgres:
 
 # Service configuration
 service:
-  type: "NodePort"  # Options: ClusterIP, NodePort, LoadBalancer
+  type: "ClusterIP"  # Options: ClusterIP, NodePort, LoadBalancer
   port: 5432
-  nodePort: 30000  # Only used if service.type is NodePort
