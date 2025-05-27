@@ -14,9 +14,9 @@ variables:
 include: ".gitlab/.auth-template.yml"
 
 stages:
-  # - lint
-  # - build
-  # - test
+  - lint
+  - build
+  - test
   - docker
   - deploy
 
@@ -35,29 +35,29 @@ default:
 .delivery-template:
   image: $DELIVERY_IMAGE
   extends: .gcp_auth
-  # rules:
-  #   - if: $CI_COMMIT_TAG
-  #     when: on_success
-  #   - when: never
+  rules:
+    - if: $CI_COMMIT_TAG
+      when: on_success
+    - when: never
 
-# # ─────────────── CI: Lint, Build, Test ───────────────
-# lint-backend:
-#   stage: lint
-#   extends: .backend-template
-#   variables:
-#     MAVEN_CMD: "mvn checkstyle:checkstyle"
+# ─────────────── CI: Lint, Build, Test ───────────────
+lint-backend:
+  stage: lint
+  extends: .backend-template
+  variables:
+    MAVEN_CMD: "mvn checkstyle:checkstyle"
 
-# build-backend:
-#   stage: build
-#   extends: .backend-template
-#   variables:
-#     MAVEN_CMD: "mvn clean compile"
+build-backend:
+  stage: build
+  extends: .backend-template
+  variables:
+    MAVEN_CMD: "mvn clean compile"
 
-# test-backend:
-#   stage: test
-#   extends: .backend-template
-#   variables:
-#     MAVEN_CMD: "mvn test"
+test-backend:
+  stage: test
+  extends: .backend-template
+  variables:
+    MAVEN_CMD: "mvn test"
 
 # ─────────────── CD: Docker → Artifact Registry ───────────────
 docker-build-push:
