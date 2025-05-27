@@ -3,127 +3,103 @@ variables:
     description: "Docker image for the backend (Maven)"
     value: "maven:3.8.4-openjdk-17"
   DELIVERY_IMAGE:
-    description: "Docker image for the delivery step (if needed)"
+    description: "Docker image for the delivery step"
     value: "bd2docker/bd2-hospital-mgmt:gitlab-delivery"
   BACKEND_DIRECTORY:
     description: "Backend directory"
     value: "backend"                   
   GKE_CLUSTER: "bd2-gke-cluster"
-  GCP_PROJECT_ID: "bd2-hospital-mgmt" 
-  GCP_PROJECT_NUMBER: "28221682852"
-  GCP_WIF_PROVIDER_ID: "gitlab-studia-elka-provider-id"
-  GCP_WIF_POOL_ID: "gitlab-identity-provider"
   GCP_SA_EMAIL: gitlab-iac-service-account@$GCP_PROJECT_ID.iam.gserviceaccount.com
 
 include: ".gitlab/.auth-template.yml"
 
 stages:
-  # - lint
-  # - build
-  # - test
-  # - docker
-  # - deploy
-  - test_auth
+  - lint
+  - build
+  - test
+  - docker
+  - deploy
 
 default:
   tags:
     - hospital-runner
 
-# ─────────────── CI  ───────────────
-# .backend-template:
-#   image: $BACKEND_IMAGE
-#   before_script:
-#     - cd $BACKEND_DIRECTORY
-#   script:
-#     - $MAVEN_CMD
-
-test_auth:
-  image: $DELIVERY_IMAGE
-  stage: test_auth
-  extends: .gcp_auth
+# ─────────────── CI/CD TEMPLATE JOBS  ───────────────
+.backend-template:
+  image: $BACKEND_IMAGE
+  before_script:
+    - cd $BACKEND_DIRECTORY
   script:
-    - gcloud auth list
-    - gcloud config list
-    - kubectl version
-    - helm version
+    - $MAVEN_CMD
 
-# .delivery-template:
-#   image: $DELIVERY_IMAGE
-#   extends: .gcp_auth
-#   before_script:
-#     - echo "$GCP_SA_KEY" | base64 -d > /tmp/gcp-key.json
-#     - gcloud auth activate-service-account --key-file=/tmp/gcp-key.json
-#     - gcloud config set project $GCP_PROJECT
-#   after_script:
-#     - rm -f /tmp/gcp-key.json
-#     - gcloud auth revoke $GCP_SA_NAME
-#   rules:
-#     - if: $CI_COMMIT_TAG
-#       when: on_success
-#     - when: never
+.delivery-template:
+  image: $DELIVERY_IMAGE
+  extends: .gcp_auth
+  rules:
+    - if: $CI_COMMIT_TAG
+      when: on_success
+    - when: never
 
-# lint-backend:
-#   stage: lint
-#   extends: .backend-template
-#   variables:
-#     MAVEN_CMD: "mvn checkstyle:checkstyle"
+# ─────────────── CI: Lint, Build, Test ───────────────
+lint-backend:
+  stage: lint
+  extends: .backend-template
+  variables:
+    MAVEN_CMD: "mvn checkstyle:checkstyle"
 
-# build-backend:
-#   stage: build
-#   extends: .backend-template
-#   variables:
-#     MAVEN_CMD: "mvn clean compile"
+build-backend:
+  stage: build
+  extends: .backend-template
+  variables:
+    MAVEN_CMD: "mvn clean compile"
 
-# test-backend:
-#   stage: test
-#   extends: .backend-template
-#   variables:
-#     MAVEN_CMD: "mvn test"
+test-backend:
+  stage: test
+  extends: .backend-template
+  variables:
+    MAVEN_CMD: "mvn test"
 
-# # ─────────────── CD: Docker → Artifact Registry ───────────────
-# docker-build-push:
-#   extends: .delivery-template
-#   stage: docker
-#   variables:
-#     DOCKER_HOST: "tcp://docker:2375"
-#     DOCKER_TLS_CERTDIR: ""
-#   services:
-#     - name: docker:24.0.5-dind
-#       variables:
-#         HEALTHCHECK_TCP_PORT: "2375"
-#   script:
-#     - gcloud auth configure-docker $GCP_REGION-docker.pkg.dev
-#     - |
-#       until docker info > /dev/null; do
-#         echo "Waiting for Docker daemon to be ready..."
-#         sleep 5
-#       done
-#     - docker build -t hospital-backend:$CI_COMMIT_TAG $BACKEND_DIRECTORY --quiet
-#     - docker tag hospital-backend:$CI_COMMIT_TAG $GCP_REGION-docker.pkg.dev/$GCP_PROJECT/$GCP_ARTIFACT_REGISTRY_REPO/hospital/backend:$CI_COMMIT_TAG
-#     - docker push $GCP_REGION-docker.pkg.dev/$GCP_PROJECT/$GCP_ARTIFACT_REGISTRY_REPO/hospital/backend:$CI_COMMIT_TAG
+# ─────────────── CD: Docker → Artifact Registry ───────────────
+docker-build-push:
+  extends: .delivery-template
+  stage: docker
+  variables:
+    DOCKER_HOST: "tcp://docker:2375"
+    DOCKER_TLS_CERTDIR: ""
+  services:
+    - name: docker:24.0.5-dind
+      variables:
+        HEALTHCHECK_TCP_PORT: "2375"
+  script:
+    - gcloud auth configure-docker $GCP_REGION-docker.pkg.dev
+    - |
+      until docker info > /dev/null; do
+        echo "Waiting for Docker daemon to be ready..."
+        sleep 5
+      done
+    - docker build -t hospital-backend:$CI_COMMIT_TAG $BACKEND_DIRECTORY --quiet
+    - docker tag hospital-backend:$CI_COMMIT_TAG $GCP_REGION-docker.pkg.dev/$GCP_PROJECT_ID/$GCP_ARTIFACT_REGISTRY_REPO/hospital/backend:$CI_COMMIT_TAG
+    - docker push $GCP_REGION-docker.pkg.dev/$GCP_PROJECT_ID/$GCP_ARTIFACT_REGISTRY_REPO/hospital/backend:$CI_COMMIT_TAG
 
-# # ─────────────── CD: Helm → Google Kubernetes Engine ───────────────
-# helm-deploy:
-#   extends: .delivery-template
-#   image: alpine/helm:3.18.0
-#   stage: deploy
-#   dependencies: 
-#     - docker-build-push
-#   before_script: []
-#   after_script: []
-#   script:
-#     - |
-#       helm upgrade --install postgresql helm/postgresql \
-#         --namespace postgres --create-namespace \
-#         --set config.username="$POSTGRES_USER" \
-#         --set config.password="$POSTGRES_PASSWORD" \
-#         --set config.database="$POSTGRES_DB"
+# ─────────────── CD: Helm → Google Kubernetes Engine ───────────────
+helm-deploy:
+  extends: .delivery-template
+  stage: deploy
+  dependencies: 
+    - docker-build-push
+  script:
+    - |
+      helm upgrade --install postgresql helm/postgresql \
+        --namespace postgres --create-namespace \
+        --set config.username="$POSTGRES_USER" \
+        --set config.password="$POSTGRES_PASSWORD" \
+        --set config.database="$POSTGRES_DB"
 
-#     - |
-#       helm upgrade --install hospital helm/backend \
-#         --namespace backend --create-namespace \
-#         --set backend.image.repository="$GCP_REGION-docker.pkg.dev/$GCP_PROJECT/$GCP_ARTIFACT_REGISTRY_REPO/hospital/backend" \
-#         --set backend.image.tag="$CI_COMMIT_TAG" \
-#         --set backend.springDatasourceUser="$POSTGRES_USER" \
-#         --set backend.springDatasourcePassword="$POSTGRES_PASSWORD" \
-#         --set spring.database.name="$POSTGRES_DB"
+    - |
+      helm upgrade --install hospital helm/backend \
+        --namespace backend --create-namespace \
+        --set backend.image.repository="$GCP_REGION-docker.pkg.dev/$GCP_PROJECT_ID/$GCP_ARTIFACT_REGISTRY_REPO/hospital/backend" \
+        --set backend.image.tag="$CI_COMMIT_TAG" \
+        --set backend.springDatasourceUser="$POSTGRES_USER" \
+        --set backend.springDatasourcePassword="$POSTGRES_PASSWORD" \
+        --set spring.database.name="$POSTGRES_DB"

@@ -4,7 +4,6 @@ variables:
   GITLAB_TOKEN_AUDIENCE: https://gitlab-stud.elka.pw.edu.pl/
 
 .gcp_auth:
-  stage: auth
   id_tokens:
     GITLAB_TOKEN:
       aud: $GITLAB_TOKEN_AUDIENCE
