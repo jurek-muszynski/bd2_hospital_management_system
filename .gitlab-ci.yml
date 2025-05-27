@@ -44,6 +44,8 @@ test_auth:
   script:
     - gcloud auth list
     - gcloud config list
+    - kubectl version
+    - helm version
 
 # .delivery-template:
 #   image: $DELIVERY_IMAGE
