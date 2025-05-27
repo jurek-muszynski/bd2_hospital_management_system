@@ -4,7 +4,7 @@ variables:
     value: "maven:3.8.4-openjdk-17"
   DELIVERY_IMAGE:
     description: "Docker image for the delivery step (if needed)"
-    value: "google/cloud-sdk:slim"
+    value: "bd2docker/bd2-hospital-mgmt:gitlab-delivery"
   BACKEND_DIRECTORY:
     description: "Backend directory"
     value: "backend"                   
