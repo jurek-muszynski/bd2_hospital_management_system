@@ -1,0 +1,23 @@
+# auth template for GitLab CI/CD to authenticate with GCP using Workload Identity Federation
+variables:
+  GCP_WORKLOAD_IDENTITY_PROVIDER: projects/$GCP_PROJECT_NUMBER/locations/global/workloadIdentityPools/$GCP_WIF_POOL_ID/providers/$GCP_WIF_PROVIDER_ID
+  GITLAB_TOKEN_AUDIENCE: https://gitlab-stud.elka.pw.edu.pl/
+
+.gcp_auth:
+  id_tokens:
+    GITLAB_TOKEN:
+      aud: $GITLAB_TOKEN_AUDIENCE
+  before_script:
+    - echo ${GITLAB_TOKEN} > ${CI_PROJECT_DIR}/.ci_job_jwt_file
+    - gcloud iam workload-identity-pools create-cred-config ${GCP_WORKLOAD_IDENTITY_PROVIDER}
+      --service-account="${GCP_SA_EMAIL}"
+      --output-file=${CI_PROJECT_DIR}/.gcp_temp_cred.json
+      --credential-source-file=${CI_PROJECT_DIR}/.ci_job_jwt_file
+    - gcloud auth login --cred-file=${CI_PROJECT_DIR}/.gcp_temp_cred.json
+    - gcloud auth list
+    - gcloud config set project $GCP_PROJECT_ID
+  after_script:
+    - rm -f ${CI_PROJECT_DIR}/.gcp_temp_cred.json
+    - rm -f ${CI_PROJECT_DIR}/.ci_job_jwt_file
+    - gcloud auth revoke $GCP_SA_EMAIL
+    - gcloud config unset project
