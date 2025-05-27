@@ -1,10 +1,13 @@
 package bd2.backend.appointment;
 
 
-import bd2.backend.labTest.LabTest;
+import bd2.backend.DTO.AppointmentReportDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -46,4 +49,24 @@ public class AppointmentService {
     public void delete(Long id) {
         repository.deleteById(id);
     }
+
+    public List<AppointmentReportDTO> getAppointmentsByPatientAndMonth(Long patientId, int year, int month) {
+        List<Object[]> rawResults = repository.getAppointmentsByPatientAndMonthRaw(patientId, year, month);
+
+        return rawResults.stream().map(row -> {
+            AppointmentReportDTO dto = new AppointmentReportDTO();
+            dto.setAppointmentId(((Number) row[0]).longValue());
+            Date sqlDate = (Date) row[1];
+            LocalDate appointmentDate = sqlDate.toInstant()
+                    .atZone(ZoneId.systemDefault())
+                    .toLocalDate();
+            dto.setAppointmentDate(appointmentDate);
+            dto.setAppointmentTime(((Number) row[2]).floatValue());
+            dto.setReason((String) row[3]);
+            dto.setStatus(((String) row[4]).charAt(0));
+            dto.setDoctorId(((Number) row[5]).longValue());
+            return dto;
+        }).toList();
+    }
+
 }

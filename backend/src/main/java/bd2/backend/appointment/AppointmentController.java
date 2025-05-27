@@ -2,6 +2,7 @@ package bd2.backend.appointment;
 
 
 
+import bd2.backend.DTO.AppointmentReportDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -48,4 +49,13 @@ public class AppointmentController {
         service.delete(id);
         return ResponseEntity.noContent().build();
     }
+
+    @GetMapping("/report")
+    public List<AppointmentReportDTO> getAppointmentsByPatientAndMonth(
+            @RequestParam Long patientId,
+            @RequestParam int year,
+            @RequestParam int month) {
+        return service.getAppointmentsByPatientAndMonth(patientId, year, month);
+    }
+
 }
