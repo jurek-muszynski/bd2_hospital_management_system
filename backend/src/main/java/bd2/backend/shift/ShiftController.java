@@ -61,4 +61,10 @@ public class ShiftController {
         List<ShiftReportDTO> reports = service.getShiftReportsByDate(date);
         return ResponseEntity.ok(reports);
     }
+
+    @GetMapping("/available-shifts/{doctorId}")
+    public ResponseEntity<List<AvailableShiftDTO>> getAvailableShifts(@PathVariable Long doctorId) {
+        List<AvailableShiftDTO> shifts = service.getAvailableShiftsForDoctor(doctorId);
+        return ResponseEntity.ok(shifts);
+    }
 }
