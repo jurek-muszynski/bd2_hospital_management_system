@@ -1,7 +1,6 @@
 package bd2.backend.appointment;
 
 
-import bd2.backend.DTO.AppointmentReportDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

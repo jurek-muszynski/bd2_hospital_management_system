@@ -60,7 +60,7 @@ public class ShiftControllerTest {
 
         testShift = new Shift(
                 LocalDate.of(2025, 5, 1),
-                LocalDate.of(2025, 5, 2),
+                8f,
                 department,
                 doctor
         );

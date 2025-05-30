@@ -30,8 +30,8 @@ public class ShiftService {
 
     public Shift update(Long id, Shift updatedData) {
         return repository.findById(id).map(shift -> {
-            shift.setStartTime(updatedData.getStartTime());
-            shift.setEndTime(updatedData.getEndTime());
+            shift.setDate(updatedData.getDate());
+            shift.setTimeLeft(updatedData.getTimeLeft());
             shift.setDepartment(updatedData.getDepartment());
             shift.setDoctor(updatedData.getDoctor()); //
             return repository.save(shift);

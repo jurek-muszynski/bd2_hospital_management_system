@@ -1,4 +1,4 @@
-package bd2.backend.DTO;
+package bd2.backend.appointment;
 
 import java.time.LocalDate;
 
