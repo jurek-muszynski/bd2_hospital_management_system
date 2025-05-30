@@ -78,6 +78,7 @@ public class MedicalDocumentService {
             existing.setUploadDate(updatedData.getUploadDate());
             existing.setExpiryDate(updatedData.getExpiryDate());
 
+            // Pacjent jest wymagany
             if (updatedData.getPatient() == null || updatedData.getPatient().getId() == null) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Patient ID is required");
             }
@@ -85,25 +86,34 @@ public class MedicalDocumentService {
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient not found"));
             existing.setPatient(patient);
 
-            if (updatedData.getMedicalHistory() != null && updatedData.getMedicalHistory().getId() != null) {
-                MedicalHistory medicalHistory = medicalHistoryRepository.findById(updatedData.getMedicalHistory().getId())
-                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "MedicalHistory not found"));
-                existing.setMedicalHistory(medicalHistory);
-            } else {
-                existing.setMedicalHistory(null);
+            // MedicalHistory - update lub null (jeśli jawnie podano)
+            if (updatedData.getMedicalHistory() != null) {
+                if (updatedData.getMedicalHistory().getId() != null) {
+                    MedicalHistory medicalHistory = medicalHistoryRepository.findById(updatedData.getMedicalHistory().getId())
+                            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "MedicalHistory not found"));
+                    existing.setMedicalHistory(medicalHistory);
+                } else {
+                    existing.setMedicalHistory(null);
+                }
             }
+            // jeśli updatedData.getMedicalHistory() == null, to zostawiamy jak jest
 
-            if (updatedData.getDoctor() != null && updatedData.getDoctor().getId() != null) {
-                Doctor doctor = doctorRepository.findById(updatedData.getDoctor().getId())
-                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Doctor not found"));
-                existing.setDoctor(doctor);
-            } else {
-                existing.setDoctor(null);
+            // Doctor - update lub null
+            if (updatedData.getDoctor() != null) {
+                if (updatedData.getDoctor().getId() != null) {
+                    Doctor doctor = doctorRepository.findById(updatedData.getDoctor().getId())
+                            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Doctor not found"));
+                    existing.setDoctor(doctor);
+                } else {
+                    existing.setDoctor(null);
+                }
             }
+            // jeśli updatedData.getDoctor() == null, to zostawiamy jak jest
 
             return repository.save(existing);
         }).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "MedicalDocument not found with id " + id));
     }
+
 
     public void delete(Long id) {
         if (!repository.existsById(id)) {

@@ -62,30 +62,45 @@ public class PrescriptionService {
 
     public Prescription update(Long id, Prescription updatedData) {
         return repository.findById(id).map(existing -> {
-            existing.setDrugName(updatedData.getDrugName());
-            existing.setDosage(updatedData.getDosage());
-            existing.setStartDate(updatedData.getStartDate());
-            existing.setEndDate(updatedData.getEndDate());
-
-            Long doctorId = updatedData.getDoctor() != null ? updatedData.getDoctor().getId() : null;
-            if (doctorId == null) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Doctor ID must be provided");
+            if (updatedData.getDrugName() != null) {
+                existing.setDrugName(updatedData.getDrugName());
             }
-            Doctor doctor = doctorService.getDoctorById(doctorId)
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Doctor not found"));
-            existing.setDoctor(doctor);
-
-            Long patientId = updatedData.getPatient() != null ? updatedData.getPatient().getId() : null;
-            if (patientId == null) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Patient ID must be provided");
+            if (updatedData.getDosage() != null) {
+                existing.setDosage(updatedData.getDosage());
             }
-            Patient patient = patientService.getPatientById(patientId)
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient not found"));
-            existing.setPatient(patient);
+            if (updatedData.getStartDate() != null) {
+                existing.setStartDate(updatedData.getStartDate());
+            }
+            if (updatedData.getEndDate() != null) {
+                existing.setEndDate(updatedData.getEndDate());
+            }
+
+            // Aktualizacja doctor tylko jeśli podano i ma ID
+            if (updatedData.getDoctor() != null) {
+                Long doctorId = updatedData.getDoctor().getId();
+                if (doctorId == null) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Doctor ID must be provided");
+                }
+                Doctor doctor = doctorService.getDoctorById(doctorId)
+                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Doctor not found"));
+                existing.setDoctor(doctor);
+            }
+
+            // Aktualizacja patient tylko jeśli podano i ma ID
+            if (updatedData.getPatient() != null) {
+                Long patientId = updatedData.getPatient().getId();
+                if (patientId == null) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Patient ID must be provided");
+                }
+                Patient patient = patientService.getPatientById(patientId)
+                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient not found"));
+                existing.setPatient(patient);
+            }
 
             return repository.save(existing);
         }).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Prescription not found with id " + id));
     }
+
 
     public void delete(Long id) {
         if (!repository.existsById(id)) {

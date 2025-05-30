@@ -40,9 +40,15 @@ public class BillingService {
     public Billing update(Long id, Billing updatedBilling) {
         return repository.findById(id)
                 .map(existingBilling -> {
-                    existingBilling.setTotalAmount(updatedBilling.getTotalAmount());
-                    existingBilling.setPaymentStatus(updatedBilling.getPaymentStatus());
-                    existingBilling.setDateIssued(updatedBilling.getDateIssued());
+                    if (updatedBilling.getTotalAmount() != null) {
+                        existingBilling.setTotalAmount(updatedBilling.getTotalAmount());
+                    }
+                    if (updatedBilling.getPaymentStatus() != null) {
+                        existingBilling.setPaymentStatus(updatedBilling.getPaymentStatus());
+                    }
+                    if (updatedBilling.getDateIssued() != null) {
+                        existingBilling.setDateIssued(updatedBilling.getDateIssued());
+                    }
 
                     if (updatedBilling.getPatient() != null && updatedBilling.getPatient().getId() != null) {
                         Patient patient = patientRepository.findById(updatedBilling.getPatient().getId())
@@ -54,6 +60,7 @@ public class BillingService {
                 })
                 .orElseThrow(() -> new RuntimeException("Billing with id " + id + " not found"));
     }
+
 
     public void delete(Long id) {
         repository.deleteById(id);

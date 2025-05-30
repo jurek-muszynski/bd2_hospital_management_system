@@ -90,48 +90,63 @@ public class ScheduledProcedureService {
         ScheduledProcedure sp = repo.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "ScheduledProcedure not found"));
 
-        sp.setDate(details.getDate());
-        sp.setStatus(details.getStatus());
-        sp.setProcedureTime(details.getProcedureTime());
+        if (details.getDate() != null) {
+            sp.setDate(details.getDate());
+        }
+        if (details.getStatus() != null) {
+            sp.setStatus(details.getStatus());
+        }
+        if (details.getProcedureTime() != null) {
+            sp.setProcedureTime(details.getProcedureTime());
+        }
 
         // HospitalRoom
-        Long roomId = details.getHospitalRoom() != null ? details.getHospitalRoom().getId() : null;
-        if (roomId == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "HospitalRoom ID must be provided");
+        if (details.getHospitalRoom() != null) {
+            Long roomId = details.getHospitalRoom().getId();
+            if (roomId == null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "HospitalRoom ID must be provided");
+            }
+            HospitalRoom room = hospitalRoomService.getById(roomId)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "HospitalRoom not found"));
+            sp.setHospitalRoom(room);
         }
-        HospitalRoom room = hospitalRoomService.getById(roomId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "HospitalRoom not found"));
-        sp.setHospitalRoom(room);
 
         // MedicalProcedure
-        Long procedureId = details.getMedicalProcedure() != null ? details.getMedicalProcedure().getId() : null;
-        if (procedureId == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "MedicalProcedure ID must be provided");
+        if (details.getMedicalProcedure() != null) {
+            Long procedureId = details.getMedicalProcedure().getId();
+            if (procedureId == null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "MedicalProcedure ID must be provided");
+            }
+            MedicalProcedure procedure = medicalProcedureService.getById(procedureId)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "MedicalProcedure not found"));
+            sp.setMedicalProcedure(procedure);
         }
-        MedicalProcedure procedure = medicalProcedureService.getById(procedureId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "MedicalProcedure not found"));
-        sp.setMedicalProcedure(procedure);
 
         // Doctor
-        Long doctorId = details.getDoctor() != null ? details.getDoctor().getId() : null;
-        if (doctorId == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Doctor ID must be provided");
+        if (details.getDoctor() != null) {
+            Long doctorId = details.getDoctor().getId();
+            if (doctorId == null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Doctor ID must be provided");
+            }
+            Doctor doctor = doctorService.getDoctorById(doctorId)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Doctor not found"));
+            sp.setDoctor(doctor);
         }
-        Doctor doctor = doctorService.getDoctorById(doctorId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Doctor not found"));
-        sp.setDoctor(doctor);
 
         // Patient
-        Long patientId = details.getPatient() != null ? details.getPatient().getId() : null;
-        if (patientId == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Patient ID must be provided");
+        if (details.getPatient() != null) {
+            Long patientId = details.getPatient().getId();
+            if (patientId == null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Patient ID must be provided");
+            }
+            Patient patient = patientService.getPatientById(patientId)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient not found"));
+            sp.setPatient(patient);
         }
-        Patient patient = patientService.getPatientById(patientId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient not found"));
-        sp.setPatient(patient);
 
         return repo.save(sp);
     }
+
 
     public void delete(Long id) {
         if (!repo.existsById(id)) {

@@ -67,17 +67,21 @@ public class MedicalHistoryService {
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient not found"));
             existing.setPatient(patient);
 
-            if (updatedData.getDoctor() != null && updatedData.getDoctor().getId() != null) {
-                Doctor doctor = doctorRepository.findById(updatedData.getDoctor().getId())
-                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Doctor not found"));
-                existing.setDoctor(doctor);
-            } else {
-                existing.setDoctor(null);
+            if (updatedData.getDoctor() != null) {
+                if (updatedData.getDoctor().getId() != null) {
+                    Doctor doctor = doctorRepository.findById(updatedData.getDoctor().getId())
+                            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Doctor not found"));
+                    existing.setDoctor(doctor);
+                } else {
+                    existing.setDoctor(null);
+                }
             }
+            // jeśli updatedData.getDoctor() == null, to zostawiamy powiązanie jak jest
 
             return repository.save(existing);
         }).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Medical history not found with id " + id));
     }
+
 
     public void delete(Long id) {
         if (!repository.existsById(id)) {

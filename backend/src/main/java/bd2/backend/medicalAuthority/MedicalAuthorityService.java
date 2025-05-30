@@ -58,25 +58,36 @@ public class MedicalAuthorityService {
 
     public MedicalAuthority update(Long id, MedicalAuthority updatedData) {
         return repository.findById(id).map(existing -> {
-            // Pobierz i ustaw patient
-            if (updatedData.getPatient() == null || updatedData.getPatient().getId() == null) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Patient ID is required");
+            // Patient update
+            if (updatedData.getPatient() != null) {
+                if (updatedData.getPatient().getId() != null) {
+                    Patient patient = patientRepository.findById(updatedData.getPatient().getId())
+                            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient not found"));
+                    existing.setPatient(patient);
+                } else {
+                    // klient jawnie chce usunąć powiązanie
+                    existing.setPatient(null);
+                }
             }
-            Patient patient = patientRepository.findById(updatedData.getPatient().getId())
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient not found"));
-            existing.setPatient(patient);
+            // jeśli updatedData.getPatient() == null, pozostaw istniejącą wartość
 
-            // Pobierz i ustaw authority
-            if (updatedData.getAuthority() == null || updatedData.getAuthority().getId() == null) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Authority ID is required");
+            // Authority update
+            if (updatedData.getAuthority() != null) {
+                if (updatedData.getAuthority().getId() != null) {
+                    Authority authority = authorityRepository.findById(updatedData.getAuthority().getId())
+                            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Authority not found"));
+                    existing.setAuthority(authority);
+                } else {
+                    existing.setAuthority(null);
+                }
             }
-            Authority authority = authorityRepository.findById(updatedData.getAuthority().getId())
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Authority not found"));
-            existing.setAuthority(authority);
+            // jeśli updatedData.getAuthority() == null, pozostaw istniejącą wartość
 
             return repository.save(existing);
         }).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "MedicalAuthority with id " + id + " not found"));
     }
+
+
 
     public void delete(Long id) {
         if (!repository.existsById(id)) {
