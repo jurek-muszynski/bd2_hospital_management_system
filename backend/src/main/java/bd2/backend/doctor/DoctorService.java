@@ -1,5 +1,7 @@
 package bd2.backend.doctor;
 
+import bd2.backend.department.Department;
+import bd2.backend.department.DepartmentRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -12,10 +14,12 @@ import java.util.Optional;
 public class DoctorService {
 
     private final DoctorRepository repo;
+    private final DepartmentRepository departmentRepository;
 
     @Autowired
-    public DoctorService(DoctorRepository repo) {
+    public DoctorService(DoctorRepository repo, DepartmentRepository departmentRepository) {
         this.repo = repo;
+        this.departmentRepository = departmentRepository;
     }
 
     public List<Doctor> getAllDoctors() {
@@ -27,6 +31,14 @@ public class DoctorService {
     }
 
     public Doctor createDoctor(Doctor doctor) {
+        if (doctor.getDepartment() != null && doctor.getDepartment().getId() != null) {
+            Department dept = departmentRepository.findById(doctor.getDepartment().getId())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Department not found"));
+            doctor.setDepartment(dept);
+        } else {
+            doctor.setDepartment(null);
+        }
+
         return repo.save(doctor);
     }
 
@@ -43,7 +55,14 @@ public class DoctorService {
         doc.setAddress(details.getAddress());
         doc.setRole(details.getRole());
         doc.setSpecialization(details.getSpecialization());
-        doc.setDepartment(details.getDepartment());
+
+        if (details.getDepartment() != null && details.getDepartment().getId() != null) {
+            Department dept = departmentRepository.findById(details.getDepartment().getId())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Department not found"));
+            doc.setDepartment(dept);
+        } else {
+            doc.setDepartment(null);
+        }
 
         return repo.save(doc);
     }

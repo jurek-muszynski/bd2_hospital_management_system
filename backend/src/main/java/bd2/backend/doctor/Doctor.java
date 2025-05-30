@@ -20,8 +20,8 @@ public class Doctor extends Person {
     private String specialization;
 
     // relacja wiele-do-jednego: wielu lekarzy może być w jednym departamencie
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "department_id", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "department_id")
     private Department department;
 
     public Doctor() {

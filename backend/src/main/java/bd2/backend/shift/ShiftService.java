@@ -3,6 +3,7 @@ package bd2.backend.shift;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
@@ -40,5 +41,17 @@ public class ShiftService {
 
     public void delete(Long id) {
         repository.deleteById(id);
+    }
+
+    public List<ShiftReportDTO> getShiftReportsByDate(LocalDate date) {
+        List<Shift> shifts = repository.findAllByDate(date);
+
+        return shifts.stream().map(shift -> {
+            String firstName = shift.getDoctor().getFirstName();
+            String lastName = shift.getDoctor().getLastName();
+            Float timeLeft = shift.getTimeLeft();
+
+            return new ShiftReportDTO(firstName, lastName, timeLeft);
+        }).toList();
     }
 }
