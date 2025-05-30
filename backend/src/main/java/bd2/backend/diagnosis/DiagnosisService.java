@@ -68,14 +68,18 @@ public class DiagnosisService {
 
     public Diagnosis update(Long id, Diagnosis updatedData) {
         return diagnosisRepository.findById(id).map(existing -> {
-            existing.setDescription(updatedData.getDescription());
+            if (updatedData.getDescription() != null) {
+                existing.setDescription(updatedData.getDescription());
+            }
 
-            if (updatedData.getDoctor() != null && updatedData.getDoctor().getId() != null) {
-                Doctor doctor = doctorRepository.findById(updatedData.getDoctor().getId())
-                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Doctor not found"));
-                existing.setDoctor(doctor);
-            } else {
-                existing.setDoctor(null);
+            if (updatedData.getDoctor() != null) {
+                if (updatedData.getDoctor().getId() != null) {
+                    Doctor doctor = doctorRepository.findById(updatedData.getDoctor().getId())
+                            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Doctor not found"));
+                    existing.setDoctor(doctor);
+                } else {
+                    existing.setDoctor(null);
+                }
             }
 
             if (updatedData.getPatient() != null && updatedData.getPatient().getId() != null) {
@@ -84,17 +88,20 @@ public class DiagnosisService {
                 existing.setPatient(patient);
             }
 
-            if (updatedData.getMedicalHistory() != null && updatedData.getMedicalHistory().getId() != null) {
-                MedicalHistory history = medicalHistoryRepository.findById(updatedData.getMedicalHistory().getId())
-                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "MedicalHistory not found"));
-                existing.setMedicalHistory(history);
-            } else {
-                existing.setMedicalHistory(null);
+            if (updatedData.getMedicalHistory() != null) {
+                if (updatedData.getMedicalHistory().getId() != null) {
+                    MedicalHistory history = medicalHistoryRepository.findById(updatedData.getMedicalHistory().getId())
+                            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "MedicalHistory not found"));
+                    existing.setMedicalHistory(history);
+                } else {
+                    existing.setMedicalHistory(null);
+                }
             }
 
             return diagnosisRepository.save(existing);
         }).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Diagnosis not found with id " + id));
     }
+
 
     public void delete(Long id) {
         diagnosisRepository.deleteById(id);

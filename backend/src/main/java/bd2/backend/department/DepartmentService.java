@@ -58,8 +58,13 @@ public class DepartmentService {
         Department dept = repo.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Department not found"));
 
-        dept.setName(details.getName());
-        dept.setPhoneNumber(details.getPhoneNumber());
+        if (details.getName() != null) {
+            dept.setName(details.getName());
+        }
+
+        if (details.getPhoneNumber() != null) {
+            dept.setPhoneNumber(details.getPhoneNumber());
+        }
 
         if (details.getLocation() != null && details.getLocation().getId() != null) {
             Location location = locationRepository.findById(details.getLocation().getId())
@@ -75,6 +80,7 @@ public class DepartmentService {
 
         return repo.save(dept);
     }
+
 
     public void deleteDepartment(Long id) {
         if (!repo.existsById(id)) {

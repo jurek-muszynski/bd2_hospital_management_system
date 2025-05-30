@@ -61,30 +61,39 @@ public class ShiftService {
 
     public Shift update(Long id, Shift updatedData) {
         return repository.findById(id).map(shift -> {
-            shift.setDate(updatedData.getDate());
-            shift.setTimeLeft(updatedData.getTimeLeft());
+            if (updatedData.getDate() != null) {
+                shift.setDate(updatedData.getDate());
+            }
+            if (updatedData.getTimeLeft() != null) {
+                shift.setTimeLeft(updatedData.getTimeLeft());
+            }
 
             // Department
-            Long departmentId = updatedData.getDepartment() != null ? updatedData.getDepartment().getId() : null;
-            if (departmentId == null) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Department ID must be provided");
+            if (updatedData.getDepartment() != null) {
+                Long departmentId = updatedData.getDepartment().getId();
+                if (departmentId == null) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Department ID must be provided");
+                }
+                Department department = departmentService.getDepartmentById(departmentId)
+                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Department not found"));
+                shift.setDepartment(department);
             }
-            Department department = departmentService.getDepartmentById(departmentId)
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Department not found"));
-            shift.setDepartment(department);
 
             // Doctor
-            Long doctorId = updatedData.getDoctor() != null ? updatedData.getDoctor().getId() : null;
-            if (doctorId == null) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Doctor ID must be provided");
+            if (updatedData.getDoctor() != null) {
+                Long doctorId = updatedData.getDoctor().getId();
+                if (doctorId == null) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Doctor ID must be provided");
+                }
+                Doctor doctor = doctorService.getDoctorById(doctorId)
+                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Doctor not found"));
+                shift.setDoctor(doctor);
             }
-            Doctor doctor = doctorService.getDoctorById(doctorId)
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Doctor not found"));
-            shift.setDoctor(doctor);
 
             return repository.save(shift);
         }).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Shift not found with id " + id));
     }
+
 
     public void delete(Long id) {
         if (!repository.existsById(id)) {

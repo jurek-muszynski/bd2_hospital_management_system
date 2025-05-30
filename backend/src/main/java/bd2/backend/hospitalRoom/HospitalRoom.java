@@ -32,7 +32,7 @@ public class HospitalRoom {
     @Column(name = "is_occupied", length = 1)
     private String isOccupied;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(optional = false)
     @JoinColumn(name = "department_id", nullable = false)
     private Department department;
 

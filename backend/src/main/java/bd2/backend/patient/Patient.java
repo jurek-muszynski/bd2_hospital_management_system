@@ -17,7 +17,7 @@ import java.time.LocalDate;
 @Table(name = "patient")
 public class Patient extends Person {
 
-    @OneToOne(fetch = FetchType.LAZY, optional = false)
+    @OneToOne(optional = false)
     @JoinColumn(name = "medical_history_id", nullable = false)
     private MedicalHistory medicalHistory;
 

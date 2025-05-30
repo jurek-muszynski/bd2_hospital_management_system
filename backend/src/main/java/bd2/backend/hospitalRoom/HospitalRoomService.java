@@ -43,10 +43,18 @@ public class HospitalRoomService {
         HospitalRoom room = repo.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "HospitalRoom not found"));
 
-        room.setType(details.getType());
-        room.setCapacity(details.getCapacity());
-        room.setFloor(details.getFloor());
-        room.setIsOccupied(details.getIsOccupied());
+        if (details.getType() != null) {
+            room.setType(details.getType());
+        }
+        if (details.getCapacity() != null) {
+            room.setCapacity(details.getCapacity());
+        }
+        if (details.getFloor() != null) {
+            room.setFloor(details.getFloor());
+        }
+        if (details.getIsOccupied() != null) {
+            room.setIsOccupied(details.getIsOccupied());
+        }
 
         if (details.getDepartment() != null && details.getDepartment().getId() != null) {
             Department dept = departmentRepo.findById(details.getDepartment().getId())
@@ -56,6 +64,7 @@ public class HospitalRoomService {
 
         return repo.save(room);
     }
+
 
     public void delete(Long id) {
         if (!repo.existsById(id)) {

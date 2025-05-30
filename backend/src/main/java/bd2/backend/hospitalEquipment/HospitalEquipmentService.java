@@ -43,11 +43,21 @@ public class HospitalEquipmentService {
         HospitalEquipment eq = repo.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Equipment not found"));
 
-        eq.setName(details.getName());
-        eq.setType(details.getType());
-        eq.setIsUsed(details.getIsUsed());
-        eq.setDescription(details.getDescription());
-        eq.setLastMaintenanceDate(details.getLastMaintenanceDate());
+        if (details.getName() != null) {
+            eq.setName(details.getName());
+        }
+        if (details.getType() != null) {
+            eq.setType(details.getType());
+        }
+        if (details.getIsUsed() != null) {
+            eq.setIsUsed(details.getIsUsed());
+        }
+        if (details.getDescription() != null) {
+            eq.setDescription(details.getDescription());
+        }
+        if (details.getLastMaintenanceDate() != null) {
+            eq.setLastMaintenanceDate(details.getLastMaintenanceDate());
+        }
 
         if (details.getHospitalRoom() != null && details.getHospitalRoom().getId() != null) {
             HospitalRoom room = roomRepo.findById(details.getHospitalRoom().getId())
@@ -57,6 +67,7 @@ public class HospitalEquipmentService {
 
         return repo.save(eq);
     }
+
 
     public void delete(Long id) {
         if (!repo.existsById(id)) {

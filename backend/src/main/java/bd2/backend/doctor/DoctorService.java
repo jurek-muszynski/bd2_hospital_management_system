@@ -46,23 +46,26 @@ public class DoctorService {
         Doctor doc = repo.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Doctor not found"));
 
-        doc.setFirstName(details.getFirstName());
-        doc.setLastName(details.getLastName());
-        doc.setDateOfBirth(details.getDateOfBirth());
-        doc.setGender(details.getGender());
-        doc.setEmail(details.getEmail());
-        doc.setMobile(details.getMobile());
-        doc.setAddress(details.getAddress());
-        doc.setRole(details.getRole());
-        doc.setSpecialization(details.getSpecialization());
+        if (details.getFirstName() != null) doc.setFirstName(details.getFirstName());
+        if (details.getLastName() != null) doc.setLastName(details.getLastName());
+        if (details.getDateOfBirth() != null) doc.setDateOfBirth(details.getDateOfBirth());
+        if (details.getGender() != null) doc.setGender(details.getGender());
+        if (details.getEmail() != null) doc.setEmail(details.getEmail());
+        if (details.getMobile() != null) doc.setMobile(details.getMobile());
+        if (details.getAddress() != null) doc.setAddress(details.getAddress());
+        if (details.getRole() != null) doc.setRole(details.getRole());
+        if (details.getSpecialization() != null) doc.setSpecialization(details.getSpecialization());
 
-        if (details.getDepartment() != null && details.getDepartment().getId() != null) {
-            Department dept = departmentRepository.findById(details.getDepartment().getId())
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Department not found"));
-            doc.setDepartment(dept);
-        } else {
-            doc.setDepartment(null);
+        if (details.getDepartment() != null) {
+            if (details.getDepartment().getId() != null) {
+                Department dept = departmentRepository.findById(details.getDepartment().getId())
+                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Department not found"));
+                doc.setDepartment(dept);
+            } else {
+                doc.setDepartment(null);
+            }
         }
+
 
         return repo.save(doc);
     }

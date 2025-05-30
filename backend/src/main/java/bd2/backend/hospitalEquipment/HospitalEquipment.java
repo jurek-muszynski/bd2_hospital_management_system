@@ -36,7 +36,7 @@ public class HospitalEquipment {
     @Column(name = "last_maintenance_date")
     private LocalDate lastMaintenanceDate;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(optional = false)
     @JoinColumn(name = "hospital_room_id", nullable = false)
     private HospitalRoom hospitalRoom;
 

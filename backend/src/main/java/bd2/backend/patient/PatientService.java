@@ -48,26 +48,45 @@ public class PatientService {
         Patient patient = repo.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient not found"));
 
-        patient.setFirstName(details.getFirstName());
-        patient.setLastName(details.getLastName());
-        patient.setDateOfBirth(details.getDateOfBirth());
-        patient.setGender(details.getGender());
-        patient.setEmail(details.getEmail());
-        patient.setMobile(details.getMobile());
-        patient.setAddress(details.getAddress());
-        patient.setRole(details.getRole());
-
-        // Analogicznie pobierz MedicalHistory po id:
-        Long medHistId = details.getMedicalHistory() != null ? details.getMedicalHistory().getId() : null;
-        if (medHistId == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "MedicalHistory ID must be provided");
+        if (details.getFirstName() != null) {
+            patient.setFirstName(details.getFirstName());
         }
-        MedicalHistory medicalHistory = medicalHistoryService.getById(medHistId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "MedicalHistory not found"));
-        patient.setMedicalHistory(medicalHistory);
+        if (details.getLastName() != null) {
+            patient.setLastName(details.getLastName());
+        }
+        if (details.getDateOfBirth() != null) {
+            patient.setDateOfBirth(details.getDateOfBirth());
+        }
+        if (details.getGender() != null) {
+            patient.setGender(details.getGender());
+        }
+        if (details.getEmail() != null) {
+            patient.setEmail(details.getEmail());
+        }
+        if (details.getMobile() != null) {
+            patient.setMobile(details.getMobile());
+        }
+        if (details.getAddress() != null) {
+            patient.setAddress(details.getAddress());
+        }
+        if (details.getRole() != null) {
+            patient.setRole(details.getRole());
+        }
+
+        // MedicalHistory jest opcjonalny w update
+        if (details.getMedicalHistory() != null) {
+            Long medHistId = details.getMedicalHistory().getId();
+            if (medHistId == null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "MedicalHistory ID must be provided");
+            }
+            MedicalHistory medicalHistory = medicalHistoryService.getById(medHistId)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "MedicalHistory not found"));
+            patient.setMedicalHistory(medicalHistory);
+        }
 
         return repo.save(patient);
     }
+
 
     public void deletePatient(Long id) {
         if (!repo.existsById(id)) {

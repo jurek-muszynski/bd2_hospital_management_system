@@ -55,9 +55,15 @@ public class HospitalBedService {
         HospitalBed bed = bedRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "HospitalBed not found"));
 
-        bed.setIsOccupied(details.getIsOccupied());
-        bed.setOccupiedFromDate(details.getOccupiedFromDate());
-        bed.setOccupiedToDate(details.getOccupiedToDate());
+        if (details.getIsOccupied() != null) {
+            bed.setIsOccupied(details.getIsOccupied());
+        }
+        if (details.getOccupiedFromDate() != null) {
+            bed.setOccupiedFromDate(details.getOccupiedFromDate());
+        }
+        if (details.getOccupiedToDate() != null) {
+            bed.setOccupiedToDate(details.getOccupiedToDate());
+        }
 
         if (details.getHospitalRoom() != null && details.getHospitalRoom().getId() != null) {
             HospitalRoom room = roomRepository.findById(details.getHospitalRoom().getId())
@@ -73,6 +79,7 @@ public class HospitalBedService {
 
         return bedRepository.save(bed);
     }
+
 
     public void delete(Long id) {
         if (!bedRepository.existsById(id)) {

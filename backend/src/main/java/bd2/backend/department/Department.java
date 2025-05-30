@@ -34,12 +34,12 @@ public class Department {
     private String phoneNumber;
 
     // relacja wiele-do-jednego: wiele departamentów może być w tej samej lokalizacji
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(optional = false)
     @JoinColumn(name = "location_id", nullable = false)
     private Location location;
 
     // relacja jeden-do-jednego: każdy departament ma swojego lekarza-kierownika
-    @OneToOne(fetch = FetchType.LAZY, optional = false)
+    @OneToOne(optional = false)
     @JoinColumn(name = "doctor_id", nullable = false, unique = true)
     private Doctor headDoctor;
 

@@ -69,38 +69,49 @@ public class LabTestService {
 
     public LabTest update(Long id, LabTest updatedData) {
         return repository.findById(id).map(existing -> {
-            existing.setTestType(updatedData.getTestType());
-            existing.setDateRequested(updatedData.getDateRequested());
-            existing.setResultDate(updatedData.getResultDate());
-            existing.setResult(updatedData.getResult());
-            existing.setStatus(updatedData.getStatus());
+            if (updatedData.getTestType() != null) existing.setTestType(updatedData.getTestType());
+            if (updatedData.getDateRequested() != null) existing.setDateRequested(updatedData.getDateRequested());
+            if (updatedData.getResultDate() != null) existing.setResultDate(updatedData.getResultDate());
+            if (updatedData.getResult() != null) existing.setResult(updatedData.getResult());
+            if (updatedData.getStatus() != null) existing.setStatus(updatedData.getStatus());
 
-            // Set related entities by ID
-            if (updatedData.getDoctor() != null && updatedData.getDoctor().getId() != null) {
-                Doctor doctor = doctorRepository.findById(updatedData.getDoctor().getId())
-                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Doctor not found"));
-                existing.setDoctor(doctor);
-            } else {
-                existing.setDoctor(null);
+            // Doctor update:
+            if (updatedData.getDoctor() != null) {
+                if (updatedData.getDoctor().getId() != null) {
+                    Doctor doctor = doctorRepository.findById(updatedData.getDoctor().getId())
+                            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Doctor not found"));
+                    existing.setDoctor(doctor);
+                } else {
+                    // klient jawnie podał doctor=null
+                    existing.setDoctor(null);
+                }
             }
+            // jeśli updatedData.getDoctor() == null, to zostawiamy istniejącą wartość
 
+            // Patient update:
             if (updatedData.getPatient() != null && updatedData.getPatient().getId() != null) {
                 Patient patient = patientRepository.findById(updatedData.getPatient().getId())
                         .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient not found"));
                 existing.setPatient(patient);
             }
+            // jeśli klient nie poda pacjenta, zostawiamy bez zmian
 
-            if (updatedData.getMedicalHistory() != null && updatedData.getMedicalHistory().getId() != null) {
-                MedicalHistory history = medicalHistoryRepository.findById(updatedData.getMedicalHistory().getId())
-                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Medical history not found"));
-                existing.setMedicalHistory(history);
-            } else {
-                existing.setMedicalHistory(null);
+            // MedicalHistory update:
+            if (updatedData.getMedicalHistory() != null) {
+                if (updatedData.getMedicalHistory().getId() != null) {
+                    MedicalHistory history = medicalHistoryRepository.findById(updatedData.getMedicalHistory().getId())
+                            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Medical history not found"));
+                    existing.setMedicalHistory(history);
+                } else {
+                    existing.setMedicalHistory(null);
+                }
             }
+            // jeśli updatedData.getMedicalHistory() == null, zostawiamy bez zmian
 
             return repository.save(existing);
         }).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "LabTest not found with id " + id));
     }
+
 
     public void delete(Long id) {
         if (!repository.existsById(id)) {
