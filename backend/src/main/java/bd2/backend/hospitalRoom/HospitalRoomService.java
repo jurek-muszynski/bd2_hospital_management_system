@@ -1,6 +1,7 @@
-// src/main/java/bd2/backend/hospitalroom/HospitalRoomService.java
 package bd2.backend.hospitalRoom;
 
+import bd2.backend.department.Department;
+import bd2.backend.department.DepartmentRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -13,10 +14,13 @@ import java.util.Optional;
 public class HospitalRoomService {
 
     private final HospitalRoomRepository repo;
+    private final DepartmentRepository departmentRepo;
 
     @Autowired
-    public HospitalRoomService(HospitalRoomRepository repo) {
+    public HospitalRoomService(HospitalRoomRepository repo,
+                               DepartmentRepository departmentRepo) {
         this.repo = repo;
+        this.departmentRepo = departmentRepo;
     }
 
     public List<HospitalRoom> getAll() {
@@ -28,17 +32,28 @@ public class HospitalRoomService {
     }
 
     public HospitalRoom create(HospitalRoom room) {
+        Department dept = departmentRepo.findById(room.getDepartment().getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Department not found"));
+
+        room.setDepartment(dept);
         return repo.save(room);
     }
 
     public HospitalRoom update(Long id, HospitalRoom details) {
         HospitalRoom room = repo.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "HospitalRoom not found"));
+
         room.setType(details.getType());
         room.setCapacity(details.getCapacity());
         room.setFloor(details.getFloor());
         room.setIsOccupied(details.getIsOccupied());
-        room.setDepartment(details.getDepartment());
+
+        if (details.getDepartment() != null && details.getDepartment().getId() != null) {
+            Department dept = departmentRepo.findById(details.getDepartment().getId())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Department not found"));
+            room.setDepartment(dept);
+        }
+
         return repo.save(room);
     }
 

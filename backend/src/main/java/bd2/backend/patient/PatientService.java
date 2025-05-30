@@ -1,5 +1,7 @@
 package bd2.backend.patient;
 
+import bd2.backend.medicalHistory.MedicalHistory;
+import bd2.backend.medicalHistory.MedicalHistoryService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -12,10 +14,12 @@ import java.util.Optional;
 public class PatientService {
 
     private final PatientRepository repo;
+    private final MedicalHistoryService medicalHistoryService;
 
     @Autowired
-    public PatientService(PatientRepository repo) {
+    public PatientService(PatientRepository repo, MedicalHistoryService medicalHistoryService) {
         this.repo = repo;
+        this.medicalHistoryService = medicalHistoryService;
     }
 
     public List<Patient> getAllPatients() {
@@ -27,6 +31,16 @@ public class PatientService {
     }
 
     public Patient createPatient(Patient patient) {
+        // pobierz medicalHistory z bazy na podstawie id (zakładam, że patient.getMedicalHistory() ma tylko id)
+        Long medHistId = patient.getMedicalHistory() != null ? patient.getMedicalHistory().getId() : null;
+        if (medHistId == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "MedicalHistory ID must be provided");
+        }
+        MedicalHistory medicalHistory = medicalHistoryService.getById(medHistId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "MedicalHistory not found"));
+
+        patient.setMedicalHistory(medicalHistory);
+
         return repo.save(patient);
     }
 
@@ -42,7 +56,15 @@ public class PatientService {
         patient.setMobile(details.getMobile());
         patient.setAddress(details.getAddress());
         patient.setRole(details.getRole());
-        patient.setMedicalHistory(details.getMedicalHistory());
+
+        // Analogicznie pobierz MedicalHistory po id:
+        Long medHistId = details.getMedicalHistory() != null ? details.getMedicalHistory().getId() : null;
+        if (medHistId == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "MedicalHistory ID must be provided");
+        }
+        MedicalHistory medicalHistory = medicalHistoryService.getById(medHistId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "MedicalHistory not found"));
+        patient.setMedicalHistory(medicalHistory);
 
         return repo.save(patient);
     }
