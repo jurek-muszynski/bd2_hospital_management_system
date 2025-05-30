@@ -113,4 +113,13 @@ public class ShiftService {
             return new ShiftReportDTO(firstName, lastName, timeLeft);
         }).toList();
     }
+
+    public List<AvailableShiftDTO> getAvailableShiftsForDoctor(Long doctorId) {
+        List<Object[]> rawResults = repository.getAvailableShiftsRaw(doctorId);
+        return rawResults.stream().map(row -> new AvailableShiftDTO(
+                ((java.sql.Date) row[0]).toLocalDate(),
+                ((Number) row[1]).floatValue()
+        )).toList();
+    }
+
 }
