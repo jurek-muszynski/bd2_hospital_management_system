@@ -40,6 +40,7 @@ public class ScheduledProcedureService {
         sp.setMedicalProcedure(details.getMedicalProcedure());
         sp.setDoctor(details.getDoctor());
         sp.setPatient(details.getPatient());
+        sp.setProcedureTime(details.getProcedureTime());
 
         return repo.save(sp);
     }
