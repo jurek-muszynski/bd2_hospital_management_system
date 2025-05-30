@@ -29,6 +29,9 @@ public class ScheduledProcedure {
     @Column(name = "status", length = 1, nullable = false)
     private String status;
 
+    @Column(name = "procedure_time", nullable = false)
+    private Float procedureTime;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "hospital_room_id", nullable = false)
     private HospitalRoom hospitalRoom;
@@ -63,6 +66,10 @@ public class ScheduledProcedure {
 
     public Long getId() {
         return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public LocalDate getDate() {
@@ -105,5 +112,28 @@ public class ScheduledProcedure {
     }
     public void setPatient(Patient patient) {
         this.patient = patient;
+    }
+
+    public Float getProcedureTime() {
+        return procedureTime;
+    }
+
+    public void setProcedureTime(Float procedureTime) {
+        this.procedureTime = procedureTime;
+    }
+
+
+    @Override
+    public String toString() {
+        return "ScheduledProcedure{" +
+                "id=" + id +
+                ", date=" + date +
+                ", status='" + status + '\'' +
+                ", procedureTime=" + procedureTime +
+                ", hospitalRoom=" + hospitalRoom +
+                ", medicalProcedure=" + medicalProcedure +
+                ", doctor=" + doctor +
+                ", patient=" + patient +
+                '}';
     }
 }
