@@ -39,8 +39,8 @@ public class Department {
     private Location location;
 
     // relacja jeden-do-jednego: każdy departament ma swojego lekarza-kierownika
-    @OneToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "doctor_id", nullable = false, unique = true)
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "doctor_id", nullable = true, unique = false)
     private Doctor headDoctor;
 
     public Department() {}
