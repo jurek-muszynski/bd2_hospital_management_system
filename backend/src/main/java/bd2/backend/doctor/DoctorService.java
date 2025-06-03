@@ -2,24 +2,31 @@ package bd2.backend.doctor;
 
 import bd2.backend.department.Department;
 import bd2.backend.department.DepartmentRepository;
+import bd2.backend.shift.AvailableShiftDTO;
+import bd2.backend.shift.Shift;
+import bd2.backend.shift.ShiftRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class DoctorService {
 
     private final DoctorRepository repo;
     private final DepartmentRepository departmentRepository;
+    private final ShiftRepository shiftRepository;
 
     @Autowired
-    public DoctorService(DoctorRepository repo, DepartmentRepository departmentRepository) {
+    public DoctorService(DoctorRepository repo, DepartmentRepository departmentRepository, ShiftRepository shiftRepository) {
         this.repo = repo;
         this.departmentRepository = departmentRepository;
+        this.shiftRepository = shiftRepository;
     }
 
     public List<Doctor> getAllDoctors() {
@@ -66,7 +73,6 @@ public class DoctorService {
             }
         }
 
-
         return repo.save(doc);
     }
 
@@ -75,5 +81,40 @@ public class DoctorService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Doctor not found");
         }
         repo.deleteById(id);
+    }
+
+    public List<DoctorWithShiftDTO> getAvailableDoctorsForToday() {
+        return getAvailableDoctorsForDate(LocalDate.now());
+    }
+
+    public List<DoctorWithShiftDTO> getAvailableDoctorsForDate(LocalDate date) {
+        List<Shift> shifts = shiftRepository.findAllByDate(date);
+        return shifts.stream()
+                .filter(shift -> shift.getTimeLeft() > 0)
+                .map(shift -> new DoctorWithShiftDTO(
+                        shift.getDoctor(),
+                        new AvailableShiftDTO(shift.getDate(), shift.getTimeLeft())
+                ))
+                .collect(Collectors.toList());
+    }
+
+    public Shift setDoctorAvailability(Long doctorId, LocalDate date, boolean isAvailable) {
+        Doctor doctor = repo.findById(doctorId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Doctor not found"));
+
+        List<Shift> existingShifts = shiftRepository.findAllByDate(date).stream()
+                .filter(shift -> shift.getDoctor().getId().equals(doctorId))
+                .collect(Collectors.toList());
+
+        Shift shift;
+        if (existingShifts.isEmpty()) {
+            // Create new shift with default timeLeft (8 hours for a full day)
+            shift = new Shift(date, isAvailable ? 8.0f : 0.0f, doctor.getDepartment(), doctor);
+        } else {
+            shift = existingShifts.get(0);
+            shift.setTimeLeft(isAvailable ? 8.0f : 0.0f);
+        }
+
+        return shiftRepository.save(shift);
     }
 }
