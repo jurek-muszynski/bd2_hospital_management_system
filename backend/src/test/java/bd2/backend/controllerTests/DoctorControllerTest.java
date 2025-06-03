@@ -174,6 +174,7 @@ class DoctorControllerTest {
                 .andExpect(jsonPath("$.firstName", is("Alice")))
                 .andExpect(jsonPath("$.lastName", is("Smith")))
                 .andExpect(jsonPath("$.specialization", is("Cardiology")))
+                .andExpect(jsonPath("$.dateOfBirth", is("1980-05-15")))
                 .andExpect(jsonPath("$.departmentInfo.id", is(5)))
                 .andExpect(jsonPath("$.departmentInfo.name", is("Cardiology")))
                 .andExpect(jsonPath("$.departmentInfo.headDoctorInfo.doctorId", is(99)))

@@ -1,32 +1,20 @@
 package bd2.backend.doctor;
 
-public class DoctorResponseDTO {
-    private Long id;
-    private String firstName;
-    private String lastName;
-    private String specialization;
+import java.time.LocalDate;
 
+public class DoctorResponseDTO extends bd2.backend.dto.PersonDTO {
+
+    private String specialization;
     private DoctorDepartmentInfo departmentInfo;
 
-    public DoctorResponseDTO(Long id, String firstName, String lastName, String specialization, DoctorDepartmentInfo departmentInfo) {
-        this.id = id;
-        this.firstName = firstName;
-        this.lastName = lastName;
+    public DoctorResponseDTO(Long id, String firstName, String lastName, LocalDate dateOfBirth,
+                             String gender, String email, String mobile, String address, String role,
+                             String specialization, DoctorDepartmentInfo departmentInfo) {
+        super(id, firstName, lastName, dateOfBirth, gender, email, mobile, address, role);
         this.specialization = specialization;
         this.departmentInfo = departmentInfo;
     }
 
-    public Long getId() {
-        return id;
-    }
-
-    public String getFirstName() {
-        return firstName;
-    }
-
-    public String getLastName() {
-        return lastName;
-    }
 
     public String getSpecialization() {
         return specialization;

@@ -31,6 +31,12 @@ public class DoctorController {
                         doctor.getId(),
                         doctor.getFirstName(),
                         doctor.getLastName(),
+                        doctor.getDateOfBirth(),
+                        doctor.getGender(),
+                        doctor.getEmail(),
+                        doctor.getMobile(),
+                        doctor.getAddress(),
+                        doctor.getRole(),
                         doctor.getSpecialization(),
                         new DoctorDepartmentInfo(
                                 doctor.getDepartment().getId(),
@@ -58,6 +64,12 @@ public class DoctorController {
                         doctor.getId(),
                         doctor.getFirstName(),
                         doctor.getLastName(),
+                        doctor.getDateOfBirth(),
+                        doctor.getGender(),
+                        doctor.getEmail(),
+                        doctor.getMobile(),
+                        doctor.getAddress(),
+                        doctor.getRole(),
                         doctor.getSpecialization(),
                         new DoctorDepartmentInfo(
                                 doctor.getDepartment().getId(),
@@ -68,9 +80,9 @@ public class DoctorController {
                                                 doctor.getDepartment().getHeadDoctor().getFirstName(),
                                                 doctor.getDepartment().getHeadDoctor().getLastName()
                                         ) : new DepartmentDoctorInfo(
-                                                null,
-                                                null,
-                                                null)
+                                        null,
+                                        null,
+                                        null)
                         )
                 ))
                 .map(ResponseEntity::ok)
@@ -104,6 +116,12 @@ public class DoctorController {
                         created.getId(),
                         created.getFirstName(),
                         created.getLastName(),
+                        created.getDateOfBirth(),
+                        created.getGender(),
+                        created.getAddress(),
+                        created.getEmail(),
+                        created.getMobile(),
+                        created.getRole(),
                         created.getSpecialization(),
                         new DoctorDepartmentInfo(
                                 created.getDepartment().getId(),
@@ -131,6 +149,12 @@ public class DoctorController {
                         updated.getId(),
                         updated.getFirstName(),
                         updated.getLastName(),
+                        updated.getDateOfBirth(),
+                        updated.getGender(),
+                        updated.getAddress(),
+                        updated.getEmail(),
+                        updated.getMobile(),
+                        updated.getRole(),
                         updated.getSpecialization(),
                         new DoctorDepartmentInfo(
                                 doctor.getDepartment().getId(),
