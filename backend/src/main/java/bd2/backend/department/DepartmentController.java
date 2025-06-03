@@ -1,6 +1,7 @@
 package bd2.backend.department;
 
 import bd2.backend.doctor.Doctor;
+import bd2.backend.doctor.DoctorDepartmentInfo;
 import bd2.backend.doctor.DoctorService;
 import bd2.backend.location.Location;
 import bd2.backend.location.LocationService;
@@ -10,6 +11,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Optional;
+
+import static java.util.stream.Collectors.toList;
 
 @RestController
 @RequestMapping("/api/departments")
@@ -32,14 +35,18 @@ public class DepartmentController {
         List <Department> departments = departmentService.getAllDepartments();
 
         return departments.stream()
-                .map(department -> new DepartmentResponseDTO(
-                        department.getId(),
-                        department.getName(),
-                        department.getPhoneNumber(),
-                        department.getLocation(),
-                        department.getHeadDoctor() != null ? department.getHeadDoctor().getId() : null))
-                .toList();
-
+                .map(dep -> new DepartmentResponseDTO(
+                        dep.getId(),
+                        dep.getName(),
+                        dep.getPhoneNumber(),
+                        dep.getLocation(),
+                        dep.getHeadDoctor() != null ?
+                            new DepartmentDoctorInfo(
+                                dep.getHeadDoctor().getId(),
+                                dep.getHeadDoctor().getFirstName(),
+                                dep.getHeadDoctor().getLastName()) :
+                            new DepartmentDoctorInfo(null, null, null)
+                )).toList();
     }
 
     // GET /api/departments/get/{id}
@@ -54,7 +61,12 @@ public class DepartmentController {
                     dep.getName(),
                     dep.getPhoneNumber(),
                     dep.getLocation(),
-                    dep.getHeadDoctor() != null ? dep.getHeadDoctor().getId() : null);
+                    dep.getHeadDoctor() != null ?
+                        new DepartmentDoctorInfo(
+                            dep.getHeadDoctor().getId(),
+                            dep.getHeadDoctor().getFirstName(),
+                            dep.getHeadDoctor().getLastName()) :
+                        new DepartmentDoctorInfo(null, null, null));
             return ResponseEntity.ok(response);
         } else {
             return ResponseEntity.notFound().build();
@@ -83,7 +95,12 @@ public class DepartmentController {
                         newDepartment.getName(),
                         newDepartment.getPhoneNumber(),
                         newDepartment.getLocation(),
-                        headDoctor != null ? headDoctor.getId() : null)
+                        newDepartment.getHeadDoctor() != null ?
+                            new DepartmentDoctorInfo(
+                                newDepartment.getHeadDoctor().getId(),
+                                newDepartment.getHeadDoctor().getFirstName(),
+                                newDepartment.getHeadDoctor().getLastName()) :
+                            new DepartmentDoctorInfo(null, null, null))
         );
     }
 
@@ -98,7 +115,12 @@ public class DepartmentController {
                         updated.getName(),
                         updated.getPhoneNumber(),
                         updated.getLocation(),
-                        updated.getHeadDoctor() != null ? updated.getHeadDoctor().getId() : null)
+                        updated.getHeadDoctor() != null ?
+                            new DepartmentDoctorInfo(
+                                updated.getHeadDoctor().getId(),
+                                updated.getHeadDoctor().getFirstName(),
+                                updated.getHeadDoctor().getLastName()) :
+                            new DepartmentDoctorInfo(null, null, null))
         );
     }
 

@@ -8,14 +8,14 @@ public class DepartmentResponseDTO {
     private String phoneNumber;
 
     private Location location;
-    private Long headDoctorId;
+    private DepartmentDoctorInfo headDoctorInfo;
 
-    public DepartmentResponseDTO(Long id, String name, String phoneNumber, Location location, Long headDoctorId) {
+    public DepartmentResponseDTO(Long id, String name, String phoneNumber, Location location, DepartmentDoctorInfo headDoctorInfo) {
         this.id = id;
         this.name = name;
         this.phoneNumber = phoneNumber;
         this.location = location;
-        this.headDoctorId = headDoctorId;
+        this.headDoctorInfo = headDoctorInfo;
     }
 
     public Long getId() {
@@ -34,7 +34,7 @@ public class DepartmentResponseDTO {
         return location;
     }
 
-    public Long getHeadDoctorId() {
-        return headDoctorId;
+    public DepartmentDoctorInfo getHeadDoctorInfo() {
+        return headDoctorInfo;
     }
 }
