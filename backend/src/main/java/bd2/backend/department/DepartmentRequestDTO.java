@@ -7,6 +7,8 @@ public class DepartmentRequestDTO {
     private Long locationId; // Assuming Location has an ID
     private Long headDoctorId; // Assuming Doctor has an ID
 
+    public DepartmentRequestDTO() {}
+
     public DepartmentRequestDTO(Long id, String name, String phoneNumber, Long locationId, Long headDoctorId) {
         this.id = id;
         this.name = name;
