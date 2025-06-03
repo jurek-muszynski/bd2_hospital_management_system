@@ -1,7 +1,6 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import DoctorList from "../../pages/Doctor/DoctorList";
 import DoctorService from "../../api/DoctorService";
-
 
 vi.mock("../../api/DoctorService");
 
