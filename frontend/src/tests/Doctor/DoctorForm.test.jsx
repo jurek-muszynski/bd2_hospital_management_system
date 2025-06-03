@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import DoctorForm from "../../pages/Doctor/DoctorForm";
 import DoctorService from "../../api/DoctorService";
 import DepartmentService from "../../api/DepartmentService";
