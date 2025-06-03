@@ -63,11 +63,12 @@ const DoctorForm = ({ onAddSuccess }) => {
 
   return (
     <form className="doctor-form" onSubmit={handleSubmit} autoComplete="off">
-      <h2>Dodaj lekarza</h2>
+      <h2>Dodawanie lekarza</h2>
       <div className="form-grid">
         <div>
-          <label>Imię*</label>
+          <label htmlFor="firstName">Imię*</label>
           <input
+            id="firstName"
             name="firstName"
             value={form.firstName}
             onChange={handleChange}
@@ -75,8 +76,9 @@ const DoctorForm = ({ onAddSuccess }) => {
           />
         </div>
         <div>
-          <label>Nazwisko*</label>
+          <label htmlFor="lastName">Nazwisko*</label>
           <input
+            id="lastName"
             name="lastName"
             value={form.lastName}
             onChange={handleChange}
@@ -84,8 +86,9 @@ const DoctorForm = ({ onAddSuccess }) => {
           />
         </div>
         <div>
-          <label>Data urodzenia</label>
+          <label htmlFor="dateOfBirth">Data urodzenia</label>
           <input
+            id="dateOfBirth"
             name="dateOfBirth"
             type="date"
             value={form.dateOfBirth}
@@ -105,8 +108,9 @@ const DoctorForm = ({ onAddSuccess }) => {
           </select>
         </div>
         <div>
-          <label>Email</label>
+          <label htmlFor="email">Email</label>
           <input
+            id="email"
             name="email"
             type="email"
             value={form.email}
@@ -114,8 +118,9 @@ const DoctorForm = ({ onAddSuccess }) => {
           />
         </div>
         <div>
-          <label>Telefon</label>
+          <label htmlFor="mobile">Telefon</label>
           <input
+            id="mobile"
             name="mobile"
             value={form.mobile}
             onChange={handleChange}
@@ -130,8 +135,9 @@ const DoctorForm = ({ onAddSuccess }) => {
           />
         </div>
         <div>
-          <label>Specjalizacja*</label>
+          <label htmlFor="specialization">Specjalizacja*</label>
           <input
+            id="specialization"
             name="specialization"
             value={form.specialization}
             onChange={handleChange}
@@ -139,8 +145,9 @@ const DoctorForm = ({ onAddSuccess }) => {
           />
         </div>
         <div>
-          <label>Oddział*</label>
+          <label htmlFor="departmentId">Oddział*</label>
           <select
+            id="departmentId"
             name="departmentId"
             value={form.departmentId}
             onChange={handleChange}
