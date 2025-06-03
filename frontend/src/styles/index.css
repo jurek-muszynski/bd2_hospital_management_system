@@ -1,0 +1,44 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+  background: linear-gradient(120deg, #f3f7fa 0%, #e3ecf8 100%);
+  min-height: 100vh;
+  color: #1a202c;
+  transition: background 0.4s;
+}
+
+.container {
+  padding: 32px 12px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.page-title, .doctor-list-title {
+  font-size: 2rem;
+  font-weight: 800;
+  margin-bottom: 24px;
+  color: #185faf;
+  letter-spacing: 0.5px;
+}
+
+.message {
+  padding: 20px 0;
+  font-size: 1.1rem;
+}
+
+.message.error {
+  color: #e11d48;
+}
+
+.message.loading {
+  color: #2563eb;
+}
+
+.message.no-doctors {
+  color: #6b7280;
+}

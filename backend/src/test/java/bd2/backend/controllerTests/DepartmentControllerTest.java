@@ -2,9 +2,13 @@ package bd2.backend.controllerTests;
 
 import bd2.backend.department.Department;
 import bd2.backend.department.DepartmentController;
+import bd2.backend.department.DepartmentRequestDTO;
+import bd2.backend.department.DepartmentResponseDTO;
 import bd2.backend.department.DepartmentService;
 import bd2.backend.doctor.Doctor;
+import bd2.backend.doctor.DoctorService;
 import bd2.backend.location.Location;
+import bd2.backend.location.LocationService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -20,6 +24,7 @@ import java.util.Arrays;
 import java.util.Optional;
 
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.is;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
@@ -37,6 +42,12 @@ class DepartmentControllerTest {
     @MockBean
     private DepartmentService departmentService;
 
+    @MockBean
+    private LocationService locationService;
+
+    @MockBean
+    private DoctorService doctorService;
+
     @Autowired
     private ObjectMapper objectMapper;
 
@@ -46,22 +57,25 @@ class DepartmentControllerTest {
 
     @BeforeEach
     void setUp() {
-        // prepare doctor
+        // przygotowanie doktora
         testDoctor = new Doctor();
         ReflectionTestUtils.setField(testDoctor, "id", 10L);
+        testDoctor.setFirstName("House");
+        testDoctor.setLastName("Gregory");
 
-        // prepare location
+        // przygotowanie lokalizacji
         testLocation = new Location();
         ReflectionTestUtils.setField(testLocation, "id", 2L);
         testLocation.setName("Main Hospital");
 
-        // prepare department
+        // przygotowanie departamentu
         testDepartment = new Department();
-        ReflectionTestUtils.setField(testDepartment, "id", 1L);
         testDepartment.setName("Cardiology");
         testDepartment.setPhoneNumber("123-456");
         testDepartment.setLocation(testLocation);
         testDepartment.setHeadDoctor(testDoctor);
+
+        ReflectionTestUtils.setField(testDepartment, "id", 1L);
     }
 
     @Test
@@ -72,8 +86,10 @@ class DepartmentControllerTest {
         ReflectionTestUtils.setField(another, "id", 2L);
         another.setName("Neurology");
         another.setPhoneNumber("654-321");
-        ReflectionTestUtils.setField(testLocation, "id", 3L);  // reuse testLocation or create new
-        another.setLocation(testLocation);
+        Location loc2 = new Location();
+        ReflectionTestUtils.setField(loc2, "id", 3L);
+        loc2.setName("East Hospital");
+        another.setLocation(loc2);
         another.setHeadDoctor(testDoctor);
 
         when(departmentService.getAllDepartments())
@@ -81,7 +97,25 @@ class DepartmentControllerTest {
 
         mockMvc.perform(get("/api/departments/all"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(2)));
+                .andExpect(jsonPath("$", hasSize(2)))
+                // pierwszy element:
+                .andExpect(jsonPath("$[0].id", is(1)))
+                .andExpect(jsonPath("$[0].name", is("Cardiology")))
+                .andExpect(jsonPath("$[0].phoneNumber", is("123-456")))
+                .andExpect(jsonPath("$[0].location.id", is(2)))
+                .andExpect(jsonPath("$[0].location.name", is("Main Hospital")))
+                .andExpect(jsonPath("$[0].headDoctorInfo.doctorId", is(10)))
+                .andExpect(jsonPath("$[0].headDoctorInfo.firstName", is("House")))
+                .andExpect(jsonPath("$[0].headDoctorInfo.lastName", is("Gregory")))
+                // drugi element:
+                .andExpect(jsonPath("$[1].id", is(2)))
+                .andExpect(jsonPath("$[1].name", is("Neurology")))
+                .andExpect(jsonPath("$[1].phoneNumber", is("654-321")))
+                .andExpect(jsonPath("$[1].location.id", is(3)))
+                .andExpect(jsonPath("$[1].location.name", is("East Hospital")))
+                .andExpect(jsonPath("$[1].headDoctorInfo.doctorId", is(10)))
+                .andExpect(jsonPath("$[1].headDoctorInfo.firstName", is("House")))
+                .andExpect(jsonPath("$[1].headDoctorInfo.lastName", is("Gregory")));
     }
 
     @Test
@@ -93,28 +127,45 @@ class DepartmentControllerTest {
 
         mockMvc.perform(get("/api/departments/get/{id}", 1L))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(1))
-                .andExpect(jsonPath("$.name").value("Cardiology"))
-                .andExpect(jsonPath("$.location.id").value(2))
-                .andExpect(jsonPath("$.location.name").value("Main Hospital"))
-                .andExpect(jsonPath("$.headDoctor.id").value(10));
+                .andExpect(jsonPath("$.id", is(1)))
+                .andExpect(jsonPath("$.name", is("Cardiology")))
+                .andExpect(jsonPath("$.phoneNumber", is("123-456")))
+                .andExpect(jsonPath("$.location.id", is(2)))
+                .andExpect(jsonPath("$.location.name", is("Main Hospital")))
+                .andExpect(jsonPath("$.headDoctorInfo.doctorId", is(10)))
+                .andExpect(jsonPath("$.headDoctorInfo.firstName", is("House")))
+                .andExpect(jsonPath("$.headDoctorInfo.lastName", is("Gregory")));
     }
 
     @Test
     @WithMockUser(roles = "ADMIN")
     @DisplayName("POST /api/departments/add → create new department")
     void createDepartment_ShouldReturnCreatedDepartment() throws Exception {
+
+        DepartmentRequestDTO dto = new DepartmentRequestDTO();
+        dto.setName("Cardiology");
+        dto.setPhoneNumber("123-456");
+        dto.setLocationId(2L);
+        dto.setHeadDoctorId(10L);
+
+        when(locationService.getLocationById(2L)).thenReturn(Optional.of(testLocation));
+        when(doctorService.getDoctorById(10L)).thenReturn(Optional.of(testDoctor));
+
         when(departmentService.createDepartment(any(Department.class)))
                 .thenReturn(testDepartment);
 
         mockMvc.perform(post("/api/departments/add")
                         .with(csrf())
                         .contentType("application/json")
-                        .content(objectMapper.writeValueAsString(testDepartment)))
+                        .content(objectMapper.writeValueAsString(dto)))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id").value(1))
-                .andExpect(jsonPath("$.name").value("Cardiology"))
-                .andExpect(jsonPath("$.location.id").value(2));
+                .andExpect(jsonPath("$.name", is("Cardiology")))
+                .andExpect(jsonPath("$.phoneNumber", is("123-456")))
+                .andExpect(jsonPath("$.location.id", is(2)))
+                .andExpect(jsonPath("$.location.name", is("Main Hospital")))
+                .andExpect(jsonPath("$.headDoctorInfo.doctorId", is(10)))
+                .andExpect(jsonPath("$.headDoctorInfo.firstName", is("House")))
+                .andExpect(jsonPath("$.headDoctorInfo.lastName", is("Gregory")));
     }
 
     @Test
@@ -140,9 +191,14 @@ class DepartmentControllerTest {
                         .contentType("application/json")
                         .content(objectMapper.writeValueAsString(updated)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.name").value("Oncology"))
-                .andExpect(jsonPath("$.location.id").value(4))
-                .andExpect(jsonPath("$.location.name").value("East Wing"));
+                .andExpect(jsonPath("$.id", is(1)))
+                .andExpect(jsonPath("$.name", is("Oncology")))
+                .andExpect(jsonPath("$.phoneNumber", is("999-888")))
+                .andExpect(jsonPath("$.location.id", is(4)))
+                .andExpect(jsonPath("$.location.name", is("East Wing")))
+                .andExpect(jsonPath("$.headDoctorInfo.doctorId", is(10)))
+                .andExpect(jsonPath("$.headDoctorInfo.firstName", is("House")))
+                .andExpect(jsonPath("$.headDoctorInfo.lastName", is("Gregory")));
     }
 
     @Test
