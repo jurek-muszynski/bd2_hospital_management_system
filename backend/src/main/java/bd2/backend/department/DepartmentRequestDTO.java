@@ -1,13 +1,13 @@
 package bd2.backend.department;
 
-public class DepartmentDTO {
+public class DepartmentRequestDTO {
     private Long id;
     private String name;
     private String phoneNumber;
     private Long locationId; // Assuming Location has an ID
     private Long headDoctorId; // Assuming Doctor has an ID
 
-    public DepartmentDTO(Long id, String name, String phoneNumber, Long locationId, Long headDoctorId) {
+    public DepartmentRequestDTO(Long id, String name, String phoneNumber, Long locationId, Long headDoctorId) {
         this.id = id;
         this.name = name;
         this.phoneNumber = phoneNumber;

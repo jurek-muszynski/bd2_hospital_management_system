@@ -34,7 +34,7 @@ public class Department {
     private String phoneNumber;
 
     // relacja wiele-do-jednego: wiele departamentów może być w tej samej lokalizacji
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(optional = false)
     @JoinColumn(name = "location_id", nullable = false)
     private Location location;
 

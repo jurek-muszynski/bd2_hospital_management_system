@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/departments")
@@ -27,21 +28,42 @@ public class DepartmentController {
 
     // GET /api/departments/all
     @GetMapping("/all")
-    public List<Department> getAll() {
-        return departmentService.getAllDepartments();
+    public List<DepartmentResponseDTO> getAll() {
+        List <Department> departments = departmentService.getAllDepartments();
+
+        return departments.stream()
+                .map(department -> new DepartmentResponseDTO(
+                        department.getId(),
+                        department.getName(),
+                        department.getPhoneNumber(),
+                        department.getLocation(),
+                        department.getHeadDoctor() != null ? department.getHeadDoctor().getId() : null))
+                .toList();
+
     }
 
     // GET /api/departments/get/{id}
     @GetMapping("/get/{id}")
-    public ResponseEntity<Department> getById(@PathVariable Long id) {
-        return departmentService.getDepartmentById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<DepartmentResponseDTO> getById(@PathVariable Long id) {
+        Optional<Department> department = departmentService.getDepartmentById(id);
+
+        if (department.isPresent()) {
+            Department dep = department.get();
+            DepartmentResponseDTO response = new DepartmentResponseDTO(
+                    dep.getId(),
+                    dep.getName(),
+                    dep.getPhoneNumber(),
+                    dep.getLocation(),
+                    dep.getHeadDoctor() != null ? dep.getHeadDoctor().getId() : null);
+            return ResponseEntity.ok(response);
+        } else {
+            return ResponseEntity.notFound().build();
+        }
     }
 
     // POST /api/departments/add
     @PostMapping("/add")
-    public ResponseEntity<Department> create(@RequestBody DepartmentDTO department) {
+    public ResponseEntity<DepartmentResponseDTO> create(@RequestBody DepartmentRequestDTO department) {
         Location location = locationService.getLocationById(department.getLocationId())
                 .orElseThrow(() -> new IllegalArgumentException("Location not found"));
         Doctor headDoctor = department.getHeadDoctorId() != null ?
@@ -55,14 +77,29 @@ public class DepartmentController {
 
         departmentService.createDepartment(newDepartment);
 
-        return ResponseEntity.status(201).body(newDepartment);
+        return ResponseEntity.status(201).body(
+                new DepartmentResponseDTO(
+                        newDepartment.getId(),
+                        newDepartment.getName(),
+                        newDepartment.getPhoneNumber(),
+                        newDepartment.getLocation(),
+                        headDoctor != null ? headDoctor.getId() : null)
+        );
     }
 
     // PUT /api/departments/update/{id}
     @PutMapping("/update/{id}")
-    public ResponseEntity<Department> update(@PathVariable Long id, @RequestBody Department department) {
+    public ResponseEntity<DepartmentResponseDTO> update(@PathVariable Long id, @RequestBody Department department) {
         Department updated = departmentService.updateDepartment(id, department);
-        return ResponseEntity.ok(updated);
+
+        return ResponseEntity.ok(
+                new DepartmentResponseDTO(
+                        updated.getId(),
+                        updated.getName(),
+                        updated.getPhoneNumber(),
+                        updated.getLocation(),
+                        updated.getHeadDoctor() != null ? updated.getHeadDoctor().getId() : null)
+        );
     }
 
     // DELETE /api/departments/delete/{id}

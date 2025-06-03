@@ -2,8 +2,9 @@ package bd2.backend.controllerTests;
 
 import bd2.backend.department.Department;
 import bd2.backend.department.DepartmentController;
+import bd2.backend.department.DepartmentRequestDTO;
+import bd2.backend.department.DepartmentResponseDTO;
 import bd2.backend.department.DepartmentService;
-import bd2.backend.department.DepartmentDTO;
 import bd2.backend.doctor.Doctor;
 import bd2.backend.doctor.DoctorService;
 import bd2.backend.location.Location;
@@ -110,14 +111,15 @@ class DepartmentControllerTest {
                 .andExpect(jsonPath("$.name").value("Cardiology"))
                 .andExpect(jsonPath("$.location.id").value(2))
                 .andExpect(jsonPath("$.location.name").value("Main Hospital"))
-                .andExpect(jsonPath("$.headDoctor.id").value(10));
+                // headDoctor w DepartmentResponseDTO to Long (ID), a nie obiekt
+                .andExpect(jsonPath("$.headDoctorId").value(10));
     }
 
     @Test
     @WithMockUser(roles = "ADMIN")
     @DisplayName("POST /api/departments/add → create new department")
     void createDepartment_ShouldReturnCreatedDepartment() throws Exception {
-        DepartmentDTO dto = new DepartmentDTO(
+        DepartmentRequestDTO dto = new DepartmentRequestDTO(
                 1L,
                 "Cardiology",
                 "123-456",
@@ -139,7 +141,7 @@ class DepartmentControllerTest {
                 .andExpect(jsonPath("$.phoneNumber").value("123-456"))
                 .andExpect(jsonPath("$.location.id").value(2))
                 .andExpect(jsonPath("$.location.name").value("Main Hospital"))
-                .andExpect(jsonPath("$.headDoctor.id").value(10));
+                .andExpect(jsonPath("$.headDoctorId").value(10));
     }
 
     @Test
