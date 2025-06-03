@@ -1,9 +1,9 @@
 // src/pages/DoctorList.jsx
 import React, { useEffect, useState } from "react";
-import DoctorCard from "../components/DoctorCard";
-import DoctorService from "../api/DoctorService";
-import "../pages/DoctorList.css";
-import "../index.css";
+import DoctorCard from "../../components/Doctor/DoctorCard";
+import DoctorService from "../../api/DoctorService";
+import "../../styles/DoctorList.css"; // Import your CSS styles
+import "../../styles/index.css"
 
 const DoctorList = () => {
   const [doctors, setDoctors] = useState([]);
