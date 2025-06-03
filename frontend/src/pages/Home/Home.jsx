@@ -1,5 +1,5 @@
 import React from "react";
-import "./Home.css"; // Import the CSS file for styling
+import "./../../styles/Home.css"; // Import the CSS file for styling
 
 const Home = () => (
   <div className="home-page">

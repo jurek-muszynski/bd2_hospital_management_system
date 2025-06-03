@@ -1,5 +1,5 @@
 // src/components/DoctorCard.jsx
-import "./DoctorCard.css";
+import "../../styles/DoctorCard.css"; // Import your CSS styles
 
 const DoctorCard = ({ doctor }) => {
   return (
