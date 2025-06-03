@@ -6,6 +6,10 @@ variables:
     description: "Frontend directory"
     value: "frontend"
 
+default:
+  tags:
+    - hospital-runner
+
 stages:
   - lint
   - build
