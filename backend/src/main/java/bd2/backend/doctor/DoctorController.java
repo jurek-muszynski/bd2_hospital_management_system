@@ -1,9 +1,12 @@
 package bd2.backend.doctor;
 
+import bd2.backend.shift.Shift;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -50,5 +53,24 @@ public class DoctorController {
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         service.deleteDoctor(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/available/today")
+    public ResponseEntity<List<DoctorWithShiftDTO>> getAvailableDoctorsForToday() {
+        return ResponseEntity.ok(service.getAvailableDoctorsForToday());
+    }
+
+    @GetMapping("/available")
+    public ResponseEntity<List<DoctorWithShiftDTO>> getAvailableDoctorsForDate(
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+        return ResponseEntity.ok(service.getAvailableDoctorsForDate(date));
+    }
+
+    @PostMapping("/{doctorId}/availability")
+    public ResponseEntity<Shift> setDoctorAvailability(
+            @PathVariable Long doctorId,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+            @RequestParam boolean isAvailable) {
+        return ResponseEntity.ok(service.setDoctorAvailability(doctorId, date, isAvailable));
     }
 }

@@ -3,6 +3,9 @@ package bd2.backend.controllerTests;
 import bd2.backend.doctor.Doctor;
 import bd2.backend.doctor.DoctorController;
 import bd2.backend.doctor.DoctorService;
+import bd2.backend.doctor.DoctorWithShiftDTO;
+import bd2.backend.shift.AvailableShiftDTO;
+import bd2.backend.shift.Shift;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -17,6 +20,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDate;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 
 import static org.hamcrest.Matchers.hasSize;
@@ -41,6 +45,8 @@ class DoctorControllerTest {
     private ObjectMapper objectMapper;
 
     private Doctor testDoctor;
+    private Shift testShift;
+    private DoctorWithShiftDTO testDoctorWithShift;
 
     @BeforeEach
     void setUp() {
@@ -56,10 +62,15 @@ class DoctorControllerTest {
                 "Cardiology",
                 null  // headDepartment will be set below
         );
-        // use ReflectionTestUtils to set id and department reference
         ReflectionTestUtils.setField(testDoctor, "id", 1L);
-        // Simulate linked department
-        // you can create a fake Department if needed, here we'll skip department fields
+        testShift = new Shift(
+                LocalDate.now(),
+                8.0f,
+                null,
+                testDoctor
+        );
+        ReflectionTestUtils.setField(testShift, "id", 1L);
+        testDoctorWithShift = new DoctorWithShiftDTO(testDoctor, new AvailableShiftDTO(LocalDate.now(), 8.0f));
     }
 
     @Test
@@ -142,5 +153,54 @@ class DoctorControllerTest {
                 .andExpect(status().isNoContent());
 
         verify(doctorService).deleteDoctor(1L);
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    @DisplayName("GET /api/doctors/available/today → return available doctors for today")
+    void getAvailableDoctorsForToday_ShouldReturnAvailableDoctors() throws Exception {
+        when(doctorService.getAvailableDoctorsForToday())
+                .thenReturn(Arrays.asList(testDoctorWithShift));
+
+        mockMvc.perform(get("/api/doctors/available/today"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].doctor.id").value(1))
+                .andExpect(jsonPath("$[0].doctor.firstName").value("Alice"))
+                .andExpect(jsonPath("$[0].shift.timeLeft").value(8.0));
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    @DisplayName("GET /api/doctors/available → return available doctors for specific date")
+    void getAvailableDoctorsForDate_ShouldReturnAvailableDoctors() throws Exception {
+        LocalDate testDate = LocalDate.of(2024, 3, 20);
+        when(doctorService.getAvailableDoctorsForDate(testDate))
+                .thenReturn(Arrays.asList(testDoctorWithShift));
+
+        mockMvc.perform(get("/api/doctors/available")
+                        .param("date", testDate.toString()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].doctor.id").value(1))
+                .andExpect(jsonPath("$[0].doctor.firstName").value("Alice"))
+                .andExpect(jsonPath("$[0].shift.timeLeft").value(8.0));
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    @DisplayName("POST /api/doctors/{doctorId}/availability → set doctor availability")
+    void setDoctorAvailability_ShouldReturnShift() throws Exception {
+        LocalDate testDate = LocalDate.of(2024, 3, 20);
+        when(doctorService.setDoctorAvailability(eq(1L), eq(testDate), eq(true)))
+                .thenReturn(testShift);
+
+        mockMvc.perform(post("/api/doctors/{doctorId}/availability", 1L)
+                        .with(csrf())
+                        .param("date", testDate.toString())
+                        .param("isAvailable", "true"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.timeLeft").value(8.0));
     }
 }
