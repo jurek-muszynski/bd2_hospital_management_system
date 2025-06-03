@@ -6,6 +6,10 @@ variables:
     description: "Backend directory"
     value: "backend"         
 
+default:
+  tags:
+    - hospital-runner
+
 stages:
   - lint
   - build
