@@ -2,12 +2,16 @@ package bd2.backend.controllerTests;
 
 import bd2.backend.appointment.Appointment;
 import bd2.backend.appointment.AppointmentController;
+import bd2.backend.appointment.AppointmentRequestDTO;
 import bd2.backend.appointment.AppointmentService;
 import bd2.backend.department.Department;
 import bd2.backend.doctor.Doctor;
+import bd2.backend.doctor.DoctorService;
 import bd2.backend.location.Location;
 import bd2.backend.medicalHistory.MedicalHistory;
+import bd2.backend.medicalHistory.MedicalHistoryService;
 import bd2.backend.patient.Patient;
+import bd2.backend.patient.PatientService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -40,7 +44,16 @@ public class AppointmentControllerTest {
     private MockMvc mockMvc;
 
     @MockBean
-    private AppointmentService service;
+    private AppointmentService appointmentService;
+
+    @MockBean
+    private DoctorService doctorService;
+
+    @MockBean
+    private MedicalHistoryService medicalHistoryService;
+
+    @MockBean
+    private PatientService patientService;
 
     @Autowired
     private ObjectMapper objectMapper;
@@ -94,7 +107,7 @@ public class AppointmentControllerTest {
     @WithMockUser(roles = "ADMIN")
     @DisplayName("GET /api/appointment/all → returns all appointments")
     void getAll_ShouldReturnAll() throws Exception {
-        when(service.getAll()).thenReturn(Arrays.asList(testAppointment));
+        when(appointmentService.getAll()).thenReturn(Arrays.asList(testAppointment));
 
         mockMvc.perform(get("/api/appointment/all"))
                 .andExpect(status().isOk())
@@ -105,10 +118,7 @@ public class AppointmentControllerTest {
     @WithMockUser(roles = "ADMIN")
     @DisplayName("GET /api/appointment/get/{id} → returns specific appointment")
     void getById_ShouldReturnOne() throws Exception {
-        when(service.getById(200L)).thenReturn(Optional.of(testAppointment));
-
-        String appointmentJson = objectMapper.writeValueAsString(testAppointment);
-        System.out.println("kotek" + appointmentJson);
+        when(appointmentService.getById(200L)).thenReturn(Optional.of(testAppointment));
 
         mockMvc.perform(get("/api/appointment/get/{id}", 200L))
                 .andExpect(status().isOk())
@@ -126,10 +136,21 @@ public class AppointmentControllerTest {
     @WithMockUser(roles = "ADMIN")
     @DisplayName("POST /api/appointment/add → creates new appointment")
     void createAppointment_ShouldReturnCreated() throws Exception {
-        when(service.create(any(Appointment.class))).thenReturn(testAppointment);
+        when(doctorService.getDoctorById(1L)).thenReturn(Optional.of(testAppointment.getDoctor()));
+        when(patientService.getPatientById(2L)).thenReturn(Optional.of(testAppointment.getPatient()));
+        when(medicalHistoryService.getById(3L)).thenReturn(Optional.of(testAppointment.getMedicalHistory()));
+        when(appointmentService.create(any(Appointment.class))).thenReturn(testAppointment);
 
-        String appointmentJson = objectMapper.writeValueAsString(testAppointment);
-        System.out.println("siento" + appointmentJson);
+        String appointmentJson = objectMapper.writeValueAsString(
+                new AppointmentRequestDTO(
+                        testAppointment.getReason(),
+                        testAppointment.getStatus(),
+                        testAppointment.getAppointmentDate(),
+                        testAppointment.getDoctor().getId(),
+                        testAppointment.getPatient().getId(),
+                        testAppointment.getMedicalHistory() != null ? testAppointment.getMedicalHistory().getId() : null
+                )
+        );
 
         mockMvc.perform(post("/api/appointment/add")
                         .with(csrf())
@@ -147,10 +168,9 @@ public class AppointmentControllerTest {
     @WithMockUser(roles = "ADMIN")
     @DisplayName("PUT /api/appointment/update/{id} → updates appointment")
     void updateAppointment_ShouldReturnUpdated() throws Exception {
-        when(service.update(eq(200L), any(Appointment.class))).thenReturn(testAppointment);
+        when(appointmentService.update(eq(200L), any(Appointment.class))).thenReturn(testAppointment);
 
         String appointmentJson = objectMapper.writeValueAsString(testAppointment);
-        System.out.println("laro" + appointmentJson);
 
         mockMvc.perform(put("/api/appointment/update/{id}", 200L)
                         .with(csrf())
@@ -169,12 +189,12 @@ public class AppointmentControllerTest {
     @WithMockUser(roles = "ADMIN")
     @DisplayName("DELETE /api/appointment/delete/{id} → deletes appointment")
     void delete_ShouldReturnNoContent() throws Exception {
-        doNothing().when(service).delete(200L);
+        doNothing().when(appointmentService).delete(200L);
 
         mockMvc.perform(delete("/api/appointment/delete/{id}", 200L)
                         .with(csrf()))
                 .andExpect(status().isNoContent());
 
-        verify(service).delete(200L);
+        verify(appointmentService).delete(200L);
     }
 }
