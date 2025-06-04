@@ -19,9 +19,24 @@ public class PatientController {
 
     // GET /api/patients
     @GetMapping("/all")
-    public List<Patient> getAll() {
-        return service.getAllPatients();
+    public List<PatientResponseDTO> getAll() {
+        List<Patient> patients = service.getAllPatients();
+        return patients.stream()
+                .map(patient -> new PatientResponseDTO(
+                        patient.getId(),
+                        patient.getFirstName(),
+                        patient.getLastName(),
+                        patient.getDateOfBirth(),
+                        patient.getGender(),
+                        patient.getEmail(),
+                        patient.getMobile(),
+                        patient.getAddress(),
+                        patient.getRole(),
+                        patient.getMedicalHistory() != null ? patient.getMedicalHistory().getId() : null
+                ))
+                .toList();
     }
+
 
     // GET /api/patients/{id}
     @GetMapping("/get/{id}")
