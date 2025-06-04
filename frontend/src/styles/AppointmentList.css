@@ -1,0 +1,14 @@
+/* src/pages/AppointmentList.css */
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 32px;
+  margin-top: 16px;
+}
+.appointment-list-title {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #2563eb;
+  margin-bottom: 18px;
+}
