@@ -89,7 +89,6 @@ public class DiagnosisControllerTest {
         // Historia medyczna
         MedicalHistory history = new MedicalHistory(LocalDate.of(2024, 1, 1), LocalDate.of(2024, 12, 31), patient);
         ReflectionTestUtils.setField(history, "id", 100L);
-        patient.setMedicalHistory(history);
 
         // Diagnoza
         testDiagnosis = new Diagnosis("Cancer stage 2", doctor, patient, history);

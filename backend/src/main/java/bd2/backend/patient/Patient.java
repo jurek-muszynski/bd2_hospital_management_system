@@ -2,7 +2,6 @@ package bd2.backend.patient;
 
 import bd2.backend.common.Person;
 
-import bd2.backend.medicalHistory.MedicalHistory;
 import com.fasterxml.jackson.annotation.JsonIdentityInfo;
 import com.fasterxml.jackson.annotation.ObjectIdGenerators;
 import jakarta.persistence.*;
@@ -31,27 +30,14 @@ public class Patient extends Person {
     )
     private Long id;
 
-    @OneToOne
-    @JoinColumn(name = "medical_history_id")
-    private MedicalHistory medicalHistory;
 
     public Patient() {
         super();
     }
 
     public Patient(String firstName, String lastName, LocalDate dateOfBirth, String gender,
-                   String email, String mobile, String address,
-                   MedicalHistory medicalHistory) {
+                   String email, String mobile, String address) {
         super(firstName, lastName, dateOfBirth, gender, email, mobile, address);
-        this.medicalHistory = medicalHistory;
-    }
-
-    public MedicalHistory getMedicalHistory() {
-        return medicalHistory;
-    }
-
-    public void setMedicalHistory(MedicalHistory medicalHistory) {
-        this.medicalHistory = medicalHistory;
     }
 
     public Long getId() {
@@ -66,7 +52,6 @@ public class Patient extends Person {
     public String toString() {
         return "Patient{" +
                 "Id=" + id +
-                ", medicalHistory=" + medicalHistory +
                 '}';
     }
 }

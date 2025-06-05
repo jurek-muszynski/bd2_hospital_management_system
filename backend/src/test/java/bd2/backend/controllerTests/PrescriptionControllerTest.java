@@ -89,7 +89,6 @@ public class PrescriptionControllerTest {
         // Historia medyczna
         MedicalHistory history = new MedicalHistory(LocalDate.of(2024, 1, 1), LocalDate.of(2024, 12, 31), patient);
         ReflectionTestUtils.setField(history, "id", 100L);
-        patient.setMedicalHistory(history);
 
         testPrescription = new Prescription("Ibuprofen", "2x dziennie",
                 LocalDate.of(2024, 5, 1), LocalDate.of(2024, 5, 10), doctor, patient);

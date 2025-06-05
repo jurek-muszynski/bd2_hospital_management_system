@@ -89,7 +89,6 @@ class PatientControllerTest {
         // Historia medyczna
         MedicalHistory history = new MedicalHistory(LocalDate.of(2024, 1, 1), LocalDate.of(2024, 12, 31), null);
         ReflectionTestUtils.setField(history, "id", 1001L);
-        patient.setMedicalHistory(null);
 
         testPatient = patient;
     }
@@ -183,7 +182,6 @@ class PatientControllerTest {
         // Historia medyczna
         MedicalHistory history = new MedicalHistory(LocalDate.of(2024, 1, 1), LocalDate.of(2024, 12, 31), null);
         ReflectionTestUtils.setField(history, "id", 1001L);
-        updated.setMedicalHistory(null);
 
 
         ReflectionTestUtils.setField(updated, "id", 1L);
