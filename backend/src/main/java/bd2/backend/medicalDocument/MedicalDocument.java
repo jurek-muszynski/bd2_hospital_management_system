@@ -3,7 +3,6 @@ package bd2.backend.medicalDocument;
 
 import bd2.backend.doctor.Doctor;
 import bd2.backend.medicalHistory.MedicalHistory;
-import bd2.backend.patient.Patient;
 import com.fasterxml.jackson.annotation.JsonIdentityInfo;
 import com.fasterxml.jackson.annotation.ObjectIdGenerators;
 import jakarta.persistence.*;
@@ -40,10 +39,6 @@ public class MedicalDocument {
     private LocalDate expiryDate;
 
     @ManyToOne
-    @JoinColumn(name = "patient_id", nullable = false)
-    private Patient patient;
-
-    @ManyToOne
     @JoinColumn(name = "medical_history_id")
     private MedicalHistory medicalHistory;
 
@@ -54,12 +49,11 @@ public class MedicalDocument {
     public MedicalDocument() {
     }
 
-    public MedicalDocument(String type, String content, LocalDate uploadDate, LocalDate expiryDate, Patient patient, MedicalHistory medicalHistory, Doctor doctor) {
+    public MedicalDocument(String type, String content, LocalDate uploadDate, LocalDate expiryDate, MedicalHistory medicalHistory, Doctor doctor) {
         this.type = type;
         this.content = content;
         this.uploadDate = uploadDate;
         this.expiryDate = expiryDate;
-        this.patient = patient;
         this.medicalHistory = medicalHistory;
         this.doctor = doctor;
     }
@@ -104,14 +98,6 @@ public class MedicalDocument {
         this.expiryDate = expiryDate;
     }
 
-    public Patient getPatient() {
-        return patient;
-    }
-
-    public void setPatient(Patient patient) {
-        this.patient = patient;
-    }
-
     public MedicalHistory getMedicalHistory() {
         return medicalHistory;
     }
@@ -136,7 +122,6 @@ public class MedicalDocument {
                 ", content='" + content + '\'' +
                 ", uploadDate=" + uploadDate +
                 ", expiryDate=" + expiryDate +
-                ", patient=" + patient +
                 ", medicalHistory=" + medicalHistory +
                 ", doctor=" + doctor +
                 '}';

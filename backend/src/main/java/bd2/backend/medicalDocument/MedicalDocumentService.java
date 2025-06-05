@@ -4,8 +4,6 @@ import bd2.backend.doctor.Doctor;
 import bd2.backend.doctor.DoctorRepository;
 import bd2.backend.medicalHistory.MedicalHistory;
 import bd2.backend.medicalHistory.MedicalHistoryRepository;
-import bd2.backend.patient.Patient;
-import bd2.backend.patient.PatientRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -18,17 +16,14 @@ import java.util.Optional;
 public class MedicalDocumentService {
 
     private final MedicalDocumentRepository repository;
-    private final PatientRepository patientRepository;
     private final MedicalHistoryRepository medicalHistoryRepository;
     private final DoctorRepository doctorRepository;
 
     @Autowired
     public MedicalDocumentService(MedicalDocumentRepository repository,
-                                  PatientRepository patientRepository,
                                   MedicalHistoryRepository medicalHistoryRepository,
                                   DoctorRepository doctorRepository) {
         this.repository = repository;
-        this.patientRepository = patientRepository;
         this.medicalHistoryRepository = medicalHistoryRepository;
         this.doctorRepository = doctorRepository;
     }
@@ -42,13 +37,6 @@ public class MedicalDocumentService {
     }
 
     public MedicalDocument create(MedicalDocument document) {
-        // Pacjent jest wymagany
-        if (document.getPatient() == null || document.getPatient().getId() == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Patient ID is required");
-        }
-        Patient patient = patientRepository.findById(document.getPatient().getId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient not found"));
-        document.setPatient(patient);
 
         // MedicalHistory jest opcjonalny
         if (document.getMedicalHistory() != null && document.getMedicalHistory().getId() != null) {
@@ -77,14 +65,6 @@ public class MedicalDocumentService {
             existing.setContent(updatedData.getContent());
             existing.setUploadDate(updatedData.getUploadDate());
             existing.setExpiryDate(updatedData.getExpiryDate());
-
-            // Pacjent jest wymagany
-            if (updatedData.getPatient() == null || updatedData.getPatient().getId() == null) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Patient ID is required");
-            }
-            Patient patient = patientRepository.findById(updatedData.getPatient().getId())
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient not found"));
-            existing.setPatient(patient);
 
             // MedicalHistory - update lub null (jeśli jawnie podano)
             if (updatedData.getMedicalHistory() != null) {

@@ -92,7 +92,7 @@ public class MedicalDocumentControllerTest {
 
 
         testDocument = new MedicalDocument("MRI", "MRI scan content", LocalDate.now(),
-                LocalDate.now().plusDays(30), patient, history, doctor);
+                LocalDate.now().plusDays(30), history, doctor);
         ReflectionTestUtils.setField(testDocument, "id", 300L);
     }
 
@@ -118,7 +118,6 @@ public class MedicalDocumentControllerTest {
                 .andExpect(jsonPath("$.id").value(300))
                 .andExpect(jsonPath("$.type").value("MRI"))
                 .andExpect(jsonPath("$.doctor.id").value(1))
-                .andExpect(jsonPath("$.patient.id").value(2))
                 .andExpect(jsonPath("$.medicalHistory.id").value(100L));
     }
 
