@@ -1,6 +1,7 @@
 package bd2.backend.medicalHistory;
 
 
+import bd2.backend.authority.Authority;
 import bd2.backend.doctor.Doctor;
 import bd2.backend.patient.Patient;
 import com.fasterxml.jackson.annotation.JsonIdentityInfo;
@@ -12,7 +13,8 @@ import java.time.LocalDate;
 
 @JsonIdentityInfo(
         generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id"
+        property = "id",
+        scope = MedicalHistory.class
 )
 @Entity
 @Table(name = "medicalHistory")

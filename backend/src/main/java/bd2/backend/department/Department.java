@@ -1,5 +1,6 @@
 package bd2.backend.department;
 
+import bd2.backend.authority.Authority;
 import bd2.backend.location.Location;
 import bd2.backend.doctor.Doctor;
 import com.fasterxml.jackson.annotation.JsonIdentityInfo;
@@ -9,7 +10,8 @@ import jakarta.persistence.*;
 
 @JsonIdentityInfo(
         generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id"
+        property = "id",
+        scope = Department.class
 )
 @Entity
 @Table(name = "department")

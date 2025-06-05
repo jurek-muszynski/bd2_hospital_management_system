@@ -2,8 +2,15 @@
 package bd2.backend.hospitalRoom;
 
 import bd2.backend.department.Department;
+import com.fasterxml.jackson.annotation.JsonIdentityInfo;
+import com.fasterxml.jackson.annotation.ObjectIdGenerators;
 import jakarta.persistence.*;
 
+
+@JsonIdentityInfo(
+        generator = ObjectIdGenerators.PropertyGenerator.class,
+        property = "id",
+        scope = HospitalRoom.class)
 @Entity
 @Table(name = "hospital_room")
 public class HospitalRoom {

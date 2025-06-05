@@ -4,8 +4,15 @@ package bd2.backend.diagnosis;
 import bd2.backend.doctor.Doctor;
 import bd2.backend.medicalHistory.MedicalHistory;
 import bd2.backend.patient.Patient;
+import com.fasterxml.jackson.annotation.JsonIdentityInfo;
+import com.fasterxml.jackson.annotation.ObjectIdGenerators;
 import jakarta.persistence.*;
 
+
+@JsonIdentityInfo(
+        generator = ObjectIdGenerators.PropertyGenerator.class,
+        property = "id",
+        scope = Diagnosis.class)
 @Entity
 @Table(name = "diagnosis")
 public class Diagnosis {

@@ -3,9 +3,16 @@ package bd2.backend.hospitalBed;
 
 import bd2.backend.hospitalRoom.HospitalRoom;
 import bd2.backend.patient.Patient;
+import com.fasterxml.jackson.annotation.JsonIdentityInfo;
+import com.fasterxml.jackson.annotation.ObjectIdGenerators;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 
+
+@JsonIdentityInfo(
+        generator = ObjectIdGenerators.PropertyGenerator.class,
+        property = "id",
+        scope = HospitalBed.class)
 @Entity
 @Table(name = "hospital_bed")
 public class HospitalBed {
