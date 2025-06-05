@@ -55,9 +55,6 @@ public class HospitalBedService {
         HospitalBed bed = bedRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "HospitalBed not found"));
 
-        if (details.getIsOccupied() != null) {
-            bed.setIsOccupied(details.getIsOccupied());
-        }
         if (details.getOccupiedFromDate() != null) {
             bed.setOccupiedFromDate(details.getOccupiedFromDate());
         }

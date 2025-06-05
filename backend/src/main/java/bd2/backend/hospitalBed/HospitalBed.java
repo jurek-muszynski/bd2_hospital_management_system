@@ -29,8 +29,6 @@ public class HospitalBed {
     )
     private Long id;
 
-    @Column(name = "is_occupied", length = 1)
-    private String isOccupied;
 
     @Column(name = "occupied_from_date")
     private LocalDate occupiedFromDate;
@@ -48,12 +46,10 @@ public class HospitalBed {
 
     public HospitalBed() {}
 
-    public HospitalBed(String isOccupied,
-                       LocalDate occupiedFromDate,
+    public HospitalBed(LocalDate occupiedFromDate,
                        LocalDate occupiedToDate,
                        HospitalRoom hospitalRoom,
                        Patient patient) {
-        this.isOccupied = isOccupied;
         this.occupiedFromDate = occupiedFromDate;
         this.occupiedToDate = occupiedToDate;
         this.hospitalRoom = hospitalRoom;
@@ -64,12 +60,6 @@ public class HospitalBed {
         return id;
     }
 
-    public String getIsOccupied() {
-        return isOccupied;
-    }
-    public void setIsOccupied(String isOccupied) {
-        this.isOccupied = isOccupied;
-    }
 
     public LocalDate getOccupiedFromDate() {
         return occupiedFromDate;
