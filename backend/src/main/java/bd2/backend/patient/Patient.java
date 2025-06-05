@@ -1,6 +1,5 @@
 package bd2.backend.patient;
 
-import bd2.backend.authority.Authority;
 import bd2.backend.common.Person;
 
 import bd2.backend.medicalHistory.MedicalHistory;
@@ -32,8 +31,8 @@ public class Patient extends Person {
     )
     private Long id;
 
-    @OneToOne(optional = true)
-    @JoinColumn(name = "medical_history_id", nullable = true)
+    @OneToOne
+    @JoinColumn(name = "medical_history_id")
     private MedicalHistory medicalHistory;
 
     public Patient() {
@@ -41,9 +40,9 @@ public class Patient extends Person {
     }
 
     public Patient(String firstName, String lastName, LocalDate dateOfBirth, String gender,
-                   String email, String mobile, String address, String role,
+                   String email, String mobile, String address,
                    MedicalHistory medicalHistory) {
-        super(firstName, lastName, dateOfBirth, gender, email, mobile, address, role);
+        super(firstName, lastName, dateOfBirth, gender, email, mobile, address);
         this.medicalHistory = medicalHistory;
     }
 

@@ -63,7 +63,7 @@ public class AppointmentControllerTest {
 
         // Proper doctor with Department
         Doctor doctor = new Doctor("House", "Gregory", LocalDate.of(1970, 1, 1), "M",
-                "house@example.com", "123456789", "Princeton Street", "Doctor", "diagnostician", department);
+                "house@example.com", "123456789", "Princeton Street", "diagnostician", department);
         ReflectionTestUtils.setField(doctor, "id", 1L);
 
         // Patient stub (needs to be initialized first to use in MedicalHistory)
@@ -82,7 +82,6 @@ public class AppointmentControllerTest {
         patient.setEmail("wilson@example.com");
         patient.setMobile("987654321");
         patient.setAddress("Hospital Rd");
-        patient.setRole("Patient");
         patient.setMedicalHistory(history);
 
         // Appointment

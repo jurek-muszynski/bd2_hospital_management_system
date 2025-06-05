@@ -27,14 +27,12 @@ public abstract class Person {
     @Column(name = "address")
     private String address;
 
-    @Column(name = "role")
-    private String role;
 
     public Person() {
     }
 
     public Person(String firstName, String lastName, LocalDate dateOfBirth, String gender,
-                  String email, String mobile, String address, String role) {
+                  String email, String mobile, String address) {
         this.firstName = firstName;
         this.lastName = lastName;
         this.dateOfBirth = dateOfBirth;
@@ -42,7 +40,6 @@ public abstract class Person {
         this.email = email;
         this.mobile = mobile;
         this.address = address;
-        this.role = role;
     }
 
 
@@ -101,13 +98,5 @@ public abstract class Person {
 
     public void setAddress(String address) {
         this.address = address;
-    }
-
-    public String getRole() {
-        return role;
-    }
-
-    public void setRole(String role) {
-        this.role = role;
     }
 }

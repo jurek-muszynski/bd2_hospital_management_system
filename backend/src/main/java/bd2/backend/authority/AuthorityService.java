@@ -52,9 +52,6 @@ public class AuthorityService {
                     if (authority.getAddress() != null) {
                         existing.setAddress(authority.getAddress());
                     }
-                    if (authority.getRole() != null) {
-                        existing.setRole(authority.getRole());
-                    }
 
                     return repository.save(existing);
                 })

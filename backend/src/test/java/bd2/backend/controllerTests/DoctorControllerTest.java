@@ -20,7 +20,6 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDate;
 import java.util.Arrays;
-import java.util.List;
 import java.util.Optional;
 
 import static org.hamcrest.Matchers.hasSize;
@@ -58,7 +57,6 @@ class DoctorControllerTest {
                 "alice.smith@example.com",
                 "+48123456789",
                 "123 Main St",
-                "Doctor",
                 "Cardiology",
                 null  // headDepartment will be set below
         );
@@ -125,7 +123,6 @@ class DoctorControllerTest {
                 "alice.johnson@example.com",
                 "+48123456789",
                 "123 Main St",
-                "Doctor",
                 "Cardiology",
                 null
         );

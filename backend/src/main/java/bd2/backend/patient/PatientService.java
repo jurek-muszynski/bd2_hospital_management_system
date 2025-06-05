@@ -68,9 +68,6 @@ public class PatientService {
         if (details.getAddress() != null) {
             patient.setAddress(details.getAddress());
         }
-        if (details.getRole() != null) {
-            patient.setRole(details.getRole());
-        }
 
         // MedicalHistory jest opcjonalny w update
         if (details.getMedicalHistory() != null) {

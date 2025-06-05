@@ -62,7 +62,6 @@ public class LabTestControllerTest {
         headDoctor.setEmail("head.doctor@example.com");
         headDoctor.setMobile("000111222");
         headDoctor.setAddress("HQ");
-        headDoctor.setRole("Doctor");
         headDoctor.setSpecialization("management");
 
         // Departament
@@ -70,7 +69,7 @@ public class LabTestControllerTest {
         ReflectionTestUtils.setField(department, "id", 3L);
 
         Doctor doctor = new Doctor("House", "Gregory", LocalDate.of(1970, 1, 1), "M",
-                "house@example.com", "123456789", "Princeton Street", "Doctor", "diagnostician", department);
+                "house@example.com", "123456789", "Princeton Street", "diagnostician", department);
         ReflectionTestUtils.setField(doctor, "id", 1L);
 
         // Pacjent
@@ -83,7 +82,6 @@ public class LabTestControllerTest {
         patient.setEmail("jane.smith@example.com");
         patient.setMobile("987654321");
         patient.setAddress("Street 2");
-        patient.setRole("Patient");
 
         MedicalHistory history = new MedicalHistory(LocalDate.of(2023, 1, 1), LocalDate.of(2023, 12, 31), doctor, patient);
         ReflectionTestUtils.setField(history, "id", 3L);
