@@ -52,9 +52,6 @@ public class HospitalRoomService {
         if (details.getFloor() != null) {
             room.setFloor(details.getFloor());
         }
-        if (details.getIsOccupied() != null) {
-            room.setIsOccupied(details.getIsOccupied());
-        }
 
         if (details.getDepartment() != null && details.getDepartment().getId() != null) {
             Department dept = departmentRepo.findById(details.getDepartment().getId())
