@@ -86,11 +86,11 @@ public class MedicalHistoryControllerTest {
         patient.setAddress("Street 2");
 
         // Historia medyczna
-        MedicalHistory history = new MedicalHistory(LocalDate.of(2024, 1, 1), LocalDate.of(2024, 12, 31), doctor, patient);
+        MedicalHistory history = new MedicalHistory(LocalDate.of(2024, 1, 1), LocalDate.of(2024, 12, 31), patient);
         ReflectionTestUtils.setField(history, "id", 100L);
         patient.setMedicalHistory(history);
 
-        testHistory = new MedicalHistory(LocalDate.of(2024, 1, 1), LocalDate.of(2024, 12, 31), doctor, patient);
+        testHistory = new MedicalHistory(LocalDate.of(2024, 1, 1), LocalDate.of(2024, 12, 31), patient);
         ReflectionTestUtils.setField(testHistory, "id", 200L);
     }
 
@@ -114,7 +114,6 @@ public class MedicalHistoryControllerTest {
         mockMvc.perform(get("/api/medical-history/get/{id}", 200L))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(200))
-                .andExpect(jsonPath("$.doctor.id").value(1))
                 .andExpect(jsonPath("$.patient.id").value(2));
     }
 

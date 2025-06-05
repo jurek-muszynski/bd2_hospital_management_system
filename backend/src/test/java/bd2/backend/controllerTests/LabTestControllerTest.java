@@ -83,7 +83,7 @@ public class LabTestControllerTest {
         patient.setMobile("987654321");
         patient.setAddress("Street 2");
 
-        MedicalHistory history = new MedicalHistory(LocalDate.of(2023, 1, 1), LocalDate.of(2023, 12, 31), doctor, patient);
+        MedicalHistory history = new MedicalHistory(LocalDate.of(2023, 1, 1), LocalDate.of(2023, 12, 31), patient);
         ReflectionTestUtils.setField(history, "id", 3L);
 
         patient.setMedicalHistory(history);
