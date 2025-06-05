@@ -84,7 +84,7 @@ public class AppointmentControllerTest {
         patient.setAddress("Hospital Rd");
 
         // Appointment
-        testAppointment = new Appointment("Checkup", 'P', LocalDate.of(2025, 6, 1), 10.5f, doctor, patient, history);
+        testAppointment = new Appointment("Checkup", 'P', LocalDate.of(2025, 6, 1), 10.5f, doctor, history);
         ReflectionTestUtils.setField(testAppointment, "id", 200L);
     }
 
@@ -116,7 +116,6 @@ public class AppointmentControllerTest {
                 .andExpect(jsonPath("$.appointmentDate").value("2025-06-01"))
                 .andExpect(jsonPath("$.appointmentTime").value(10.5))
                 .andExpect(jsonPath("$.doctor.id").value(1))
-                .andExpect(jsonPath("$.patient.id").value(2))
                 .andExpect(jsonPath("$.medicalHistory.id").value(3));
     }
 
