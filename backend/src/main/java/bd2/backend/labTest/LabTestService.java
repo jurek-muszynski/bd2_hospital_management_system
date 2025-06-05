@@ -4,8 +4,6 @@ import bd2.backend.doctor.Doctor;
 import bd2.backend.doctor.DoctorRepository;
 import bd2.backend.medicalHistory.MedicalHistory;
 import bd2.backend.medicalHistory.MedicalHistoryRepository;
-import bd2.backend.patient.Patient;
-import bd2.backend.patient.PatientRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -19,18 +17,15 @@ public class LabTestService {
 
     private final LabTestRepository repository;
     private final DoctorRepository doctorRepository;
-    private final PatientRepository patientRepository;
     private final MedicalHistoryRepository medicalHistoryRepository;
 
     @Autowired
     public LabTestService(
             LabTestRepository repository,
             DoctorRepository doctorRepository,
-            PatientRepository patientRepository,
             MedicalHistoryRepository medicalHistoryRepository) {
         this.repository = repository;
         this.doctorRepository = doctorRepository;
-        this.patientRepository = patientRepository;
         this.medicalHistoryRepository = medicalHistoryRepository;
     }
 
@@ -44,13 +39,6 @@ public class LabTestService {
 
     public LabTest create(LabTest test) {
         // Load required relations
-        if (test.getPatient() == null || test.getPatient().getId() == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Patient ID is required");
-        }
-
-        Patient patient = patientRepository.findById(test.getPatient().getId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient not found"));
-        test.setPatient(patient);
 
         if (test.getDoctor() != null && test.getDoctor().getId() != null) {
             Doctor doctor = doctorRepository.findById(test.getDoctor().getId())
@@ -88,13 +76,7 @@ public class LabTestService {
             }
             // jeśli updatedData.getDoctor() == null, to zostawiamy istniejącą wartość
 
-            // Patient update:
-            if (updatedData.getPatient() != null && updatedData.getPatient().getId() != null) {
-                Patient patient = patientRepository.findById(updatedData.getPatient().getId())
-                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient not found"));
-                existing.setPatient(patient);
-            }
-            // jeśli klient nie poda pacjenta, zostawiamy bez zmian
+
 
             // MedicalHistory update:
             if (updatedData.getMedicalHistory() != null) {
