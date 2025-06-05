@@ -1,8 +1,6 @@
 package bd2.backend.medicalHistory;
 
 
-import bd2.backend.authority.Authority;
-import bd2.backend.doctor.Doctor;
 import bd2.backend.patient.Patient;
 import com.fasterxml.jackson.annotation.JsonIdentityInfo;
 import com.fasterxml.jackson.annotation.ObjectIdGenerators;
@@ -36,9 +34,6 @@ public class MedicalHistory {
 
     private LocalDate endDate;
 
-    @ManyToOne
-    @JoinColumn(name = "doctor_id")
-    private Doctor doctor;
 
     @OneToOne
     @JoinColumn(name = "patient_id", nullable = false)
@@ -47,10 +42,9 @@ public class MedicalHistory {
     public MedicalHistory() {
     }
 
-    public MedicalHistory(LocalDate startDate, LocalDate endDate, Doctor doctor, Patient patient) {
+    public MedicalHistory(LocalDate startDate, LocalDate endDate, Patient patient) {
         this.startDate = startDate;
         this.endDate = endDate;
-        this.doctor = doctor;
         this.patient = patient;
     }
 
@@ -78,14 +72,6 @@ public class MedicalHistory {
         this.endDate = endDate;
     }
 
-    public Doctor getDoctor() {
-        return doctor;
-    }
-
-    public void setDoctor(Doctor doctor) {
-        this.doctor = doctor;
-    }
-
     public Patient getPatient() {
         return patient;
     }
@@ -100,7 +86,6 @@ public class MedicalHistory {
                 "id=" + id +
                 ", startDate=" + startDate +
                 ", endDate=" + endDate +
-                ", doctor=" + doctor +
                 ", patient=" + patient +
                 '}';
     }

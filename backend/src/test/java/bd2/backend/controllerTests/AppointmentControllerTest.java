@@ -71,7 +71,7 @@ public class AppointmentControllerTest {
         ReflectionTestUtils.setField(patient, "id", 2L);
 
         // MedicalHistory
-        MedicalHistory history = new MedicalHistory(LocalDate.of(2023, 1, 1), LocalDate.of(2023, 12, 31), doctor, patient);
+        MedicalHistory history = new MedicalHistory(LocalDate.of(2023, 1, 1), LocalDate.of(2023, 12, 31), patient);
         ReflectionTestUtils.setField(history, "id", 3L);
 
         // Now that history is built, assign it to the patient

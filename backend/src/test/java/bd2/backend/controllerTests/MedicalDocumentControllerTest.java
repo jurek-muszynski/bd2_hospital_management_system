@@ -87,7 +87,7 @@ public class MedicalDocumentControllerTest {
         patient.setAddress("Street 2");
 
         // Historia medyczna
-        MedicalHistory history = new MedicalHistory(LocalDate.of(2024, 1, 1), LocalDate.of(2024, 12, 31), doctor, patient);
+        MedicalHistory history = new MedicalHistory(LocalDate.of(2024, 1, 1), LocalDate.of(2024, 12, 31), patient);
         ReflectionTestUtils.setField(history, "id", 100L);
         patient.setMedicalHistory(history);
 
@@ -118,7 +118,7 @@ public class MedicalDocumentControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(300))
                 .andExpect(jsonPath("$.type").value("MRI"))
-                .andExpect(jsonPath("$.doctor").value(1))
+                .andExpect(jsonPath("$.doctor.id").value(1))
                 .andExpect(jsonPath("$.patient.id").value(2))
                 .andExpect(jsonPath("$.medicalHistory").value(100L));
     }
