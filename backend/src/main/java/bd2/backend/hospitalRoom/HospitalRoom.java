@@ -36,9 +36,6 @@ public class HospitalRoom {
     @Column(name = "floor")
     private Integer floor;
 
-    @Column(name = "is_occupied", length = 1)
-    private String isOccupied;
-
     @ManyToOne(optional = false)
     @JoinColumn(name = "department_id", nullable = false)
     private Department department;
@@ -48,12 +45,10 @@ public class HospitalRoom {
     public HospitalRoom(String type,
                         Integer capacity,
                         Integer floor,
-                        String isOccupied,
                         Department department) {
         this.type = type;
         this.capacity = capacity;
         this.floor = floor;
-        this.isOccupied = isOccupied;
         this.department = department;
     }
 
@@ -80,13 +75,6 @@ public class HospitalRoom {
     }
     public void setFloor(Integer floor) {
         this.floor = floor;
-    }
-
-    public String getIsOccupied() {
-        return isOccupied;
-    }
-    public void setIsOccupied(String isOccupied) {
-        this.isOccupied = isOccupied;
     }
 
     public Department getDepartment() {
