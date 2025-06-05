@@ -28,7 +28,8 @@ public class DatabaseScriptLoader {
         List<String> scriptFiles = List.of(
                 "classpath:db/functions/get_patient_appointments_by_month.sql",
                 "classpath:db/functions/get_available_shifts_for_doctor.sql",
-                "classpath:db/triggers/check_shift_time_before_appointment_insert.sql"
+                "classpath:db/triggers/check_shift_time_before_appointment_insert.sql",
+                "classpath:db/triggers/check_shift_time_before_scheduled_procedure_insert.sql"
         );
 
         for (String path : scriptFiles) {
