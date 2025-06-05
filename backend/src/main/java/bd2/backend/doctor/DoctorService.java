@@ -60,7 +60,6 @@ public class DoctorService {
         if (details.getEmail() != null) doc.setEmail(details.getEmail());
         if (details.getMobile() != null) doc.setMobile(details.getMobile());
         if (details.getAddress() != null) doc.setAddress(details.getAddress());
-        if (details.getRole() != null) doc.setRole(details.getRole());
         if (details.getSpecialization() != null) doc.setSpecialization(details.getSpecialization());
 
         if (details.getDepartment() != null) {

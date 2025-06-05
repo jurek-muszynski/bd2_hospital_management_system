@@ -1,10 +1,10 @@
 package bd2.backend.authority;
 
-import bd2.backend.appointment.Appointment;
 import bd2.backend.common.Person;
 import com.fasterxml.jackson.annotation.JsonIdentityInfo;
 import com.fasterxml.jackson.annotation.ObjectIdGenerators;
 import jakarta.persistence.*;
+
 
 
 @JsonIdentityInfo(
@@ -32,8 +32,8 @@ public class Authority extends Person {
     }
 
     public Authority(String firstName, String lastName, java.time.LocalDate dateOfBirth, String gender,
-                     String email, String mobile, String address, String role) {
-        super(firstName, lastName, dateOfBirth, gender, email, mobile, address, role);
+                     String email, String mobile, String address) {
+        super(firstName, lastName, dateOfBirth, gender, email, mobile, address);
     }
 
     public Long getId() {

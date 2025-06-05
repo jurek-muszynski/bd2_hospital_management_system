@@ -64,7 +64,6 @@ class PatientControllerTest {
         headDoctor.setEmail("head.doctor@example.com");
         headDoctor.setMobile("000111222");
         headDoctor.setAddress("HQ");
-        headDoctor.setRole("Doctor");
         headDoctor.setSpecialization("management");
 
         // Departament
@@ -73,7 +72,7 @@ class PatientControllerTest {
 
         // Lekarz
         Doctor doctor = new Doctor("John", "Doe", LocalDate.of(1980, 1, 1), "M",
-                "john.doe@example.com", "123456789", "Street 1", "Doctor", "oncologist", department);
+                "john.doe@example.com", "123456789", "Street 1", "oncologist", department);
         ReflectionTestUtils.setField(doctor, "id", 1L);
 
         // Pacjent
@@ -86,7 +85,6 @@ class PatientControllerTest {
         patient.setEmail("john.doe@example.com");
         patient.setMobile("+48111222333");
         patient.setAddress("456 Side St");
-        patient.setRole("Patient");
 
         // Historia medyczna
         MedicalHistory history = new MedicalHistory(LocalDate.of(2024, 1, 1), LocalDate.of(2024, 12, 31), doctor, null);
@@ -160,7 +158,6 @@ class PatientControllerTest {
         headDoctor.setEmail("head.doctor@example.com");
         headDoctor.setMobile("000111222");
         headDoctor.setAddress("HQ");
-        headDoctor.setRole("Doctor");
         headDoctor.setSpecialization("management");
 
         // Departament
@@ -169,7 +166,7 @@ class PatientControllerTest {
 
         // Lekarz
         Doctor doctor = new Doctor("John", "Doe", LocalDate.of(1980, 1, 1), "M",
-                "john.doe@example.com", "123456789", "Street 1", "Doctor", "oncologist", department);
+                "john.doe@example.com", "123456789", "Street 1", "oncologist", department);
         ReflectionTestUtils.setField(doctor, "id", 1L);
 
         // Pacjent
@@ -182,7 +179,6 @@ class PatientControllerTest {
         updated.setEmail("john.smith@example.com");
         updated.setMobile("+48111222333");
         updated.setAddress("456 Side St");
-        updated.setRole("Patient");
 
         // Historia medyczna
         MedicalHistory history = new MedicalHistory(LocalDate.of(2024, 1, 1), LocalDate.of(2024, 12, 31), doctor, null);

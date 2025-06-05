@@ -72,7 +72,6 @@ public class BillingControllerTest {
         patient.setEmail("alice@example.com");
         patient.setMobile("+48123456789");
         patient.setAddress("Main St 1");
-        patient.setRole("Patient");
         patient.setMedicalHistory(history);
 
         // Faktura

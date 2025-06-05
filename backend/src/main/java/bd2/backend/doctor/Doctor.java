@@ -1,6 +1,5 @@
 package bd2.backend.doctor;
 
-import bd2.backend.authority.Authority;
 import bd2.backend.common.Person;
 import bd2.backend.department.Department;
 import com.fasterxml.jackson.annotation.JsonIdentityInfo;
@@ -44,9 +43,9 @@ public class Doctor extends Person {
     }
 
     public Doctor(String firstName, String lastName, LocalDate dateOfBirth, String gender,
-                  String email, String mobile, String address, String role,
+                  String email, String mobile, String address,
                   String specialization, Department department) {
-        super(firstName, lastName, dateOfBirth, gender, email, mobile, address, role);
+        super(firstName, lastName, dateOfBirth, gender, email, mobile, address);
         this.specialization = specialization;
         this.department = department;
     }

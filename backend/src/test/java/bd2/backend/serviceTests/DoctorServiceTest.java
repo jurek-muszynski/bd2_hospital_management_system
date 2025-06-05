@@ -6,7 +6,6 @@ import bd2.backend.doctor.Doctor;
 import bd2.backend.doctor.DoctorRepository;
 import bd2.backend.doctor.DoctorService;
 import bd2.backend.doctor.DoctorWithShiftDTO;
-import bd2.backend.shift.AvailableShiftDTO;
 import bd2.backend.shift.Shift;
 import bd2.backend.shift.ShiftRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -62,7 +61,6 @@ class DoctorServiceTest {
                 "jan.pawel@example.com",
                 "+48123456789",
                 "Warszawska 1",
-                "Doctor",
                 "Cardiology",
                 testDepartment
         );
@@ -156,11 +154,11 @@ class DoctorServiceTest {
         ReflectionTestUtils.setField(dentalDept, "id", 4L);
 
         // Create 5 doctors in different departments
-        Doctor doctor1 = new Doctor("Jan", "Kowalski", LocalDate.of(1980, 1, 1), "M", "jan@example.com", "123", "Address 1", "Doctor", "Cardiology", cardiologyDept);
-        Doctor doctor2 = new Doctor("Anna", "Nowak", LocalDate.of(1985, 2, 2), "F", "anna@example.com", "456", "Address 2", "Doctor", "Cardiology", cardiologyDept);
-        Doctor doctor3 = new Doctor("Piotr", "Wiśniewski", LocalDate.of(1990, 3, 3), "M", "piotr@example.com", "789", "Address 3", "Doctor", "Orthopeadics", orthopeadicsDept);
-        Doctor doctor4 = new Doctor("Maria", "Lewandowska", LocalDate.of(1988, 4, 4), "F", "maria@example.com", "012", "Address 4", "Doctor", "Stomatology", dentalDept);
-        Doctor doctor5 = new Doctor("Tomasz", "Zieliński", LocalDate.of(1992, 5, 5), "M", "tomasz@example.com", "345", "Address 5", "Doctor", "Cardiology", cardiologyDept);
+        Doctor doctor1 = new Doctor("Jan", "Kowalski", LocalDate.of(1980, 1, 1), "M", "jan@example.com", "123", "Address 1", "Cardiology", cardiologyDept);
+        Doctor doctor2 = new Doctor("Anna", "Nowak", LocalDate.of(1985, 2, 2), "F", "anna@example.com", "456", "Address 2", "Cardiology", cardiologyDept);
+        Doctor doctor3 = new Doctor("Piotr", "Wiśniewski", LocalDate.of(1990, 3, 3), "M", "piotr@example.com", "789", "Address 3", "Orthopeadics", orthopeadicsDept);
+        Doctor doctor4 = new Doctor("Maria", "Lewandowska", LocalDate.of(1988, 4, 4), "F", "maria@example.com", "012", "Address 4", "Stomatology", dentalDept);
+        Doctor doctor5 = new Doctor("Tomasz", "Zieliński", LocalDate.of(1992, 5, 5), "M", "tomasz@example.com", "345", "Address 5", "Cardiology", cardiologyDept);
 
         // Set IDs for all doctors
         ReflectionTestUtils.setField(doctor1, "id", 1L);
