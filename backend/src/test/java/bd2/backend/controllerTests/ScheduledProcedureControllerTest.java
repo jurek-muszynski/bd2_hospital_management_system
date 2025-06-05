@@ -1,12 +1,19 @@
 package bd2.backend.controllerTests;
 
 import bd2.backend.doctor.Doctor;
+import bd2.backend.doctor.DoctorService;
 import bd2.backend.hospitalRoom.HospitalRoom;
+import bd2.backend.hospitalRoom.HospitalRoomService;
 import bd2.backend.patient.Patient;
+import bd2.backend.patient.PatientService;
 import bd2.backend.medicalProcedure.MedicalProcedure;
+import bd2.backend.medicalProcedure.MedicalProcedureService;
+import bd2.backend.department.Department;
 import bd2.backend.scheduledProcedure.ScheduledProcedure;
 import bd2.backend.scheduledProcedure.ScheduledProcedureController;
 import bd2.backend.scheduledProcedure.ScheduledProcedureService;
+import bd2.backend.scheduledProcedure.ScheduledProcedureRequestDTO;
+import bd2.backend.scheduledProcedure.ScheduledProcedureResponseDTO;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -18,6 +25,7 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.Optional;
@@ -40,6 +48,18 @@ class ScheduledProcedureControllerTest {
     @MockBean
     private ScheduledProcedureService service;
 
+    @MockBean
+    private DoctorService doctorService;
+
+    @MockBean
+    private PatientService patientService;
+
+    @MockBean
+    private HospitalRoomService hospitalRoomService;
+
+    @MockBean
+    private MedicalProcedureService medicalProcedureService;
+
     @Autowired
     private ObjectMapper objectMapper;
 
@@ -48,15 +68,26 @@ class ScheduledProcedureControllerTest {
     private HospitalRoom testRoom;
     private Doctor testDoctor;
     private Patient testPatient;
+    private Department testDepartment;
+    private ScheduledProcedureRequestDTO testRequestDTO;
 
     @BeforeEach
     void setUp() {
         // prepare dependencies
+        testDepartment = new Department();
+        ReflectionTestUtils.setField(testDepartment, "id", 1L);
+        testDepartment.setName("Test Department");
+
         testRoom = new HospitalRoom();
         ReflectionTestUtils.setField(testRoom, "id", 5L);
+        testRoom.setDepartment(testDepartment);
 
         testMP = new MedicalProcedure();
         ReflectionTestUtils.setField(testMP, "id", 7L);
+        testMP.setName("Test Procedure");
+        testMP.setDescription("Test Description");
+        testMP.setCost(new BigDecimal("100.00"));
+        testMP.setDuration(60.0);
 
         testDoctor = new Doctor();
         ReflectionTestUtils.setField(testDoctor, "id", 3L);
@@ -73,6 +104,22 @@ class ScheduledProcedureControllerTest {
         testSP.setMedicalProcedure(testMP);
         testSP.setDoctor(testDoctor);
         testSP.setPatient(testPatient);
+
+        // prepare RequestDTO
+        testRequestDTO = new ScheduledProcedureRequestDTO(
+            LocalDate.of(2025, 6, 1),
+            'S',
+            5L, // hospitalRoomId
+            7L, // medicalProcedureId
+            3L, // doctorId
+            4L  // patientId
+        );
+
+        // Mock service responses
+        when(doctorService.getDoctorById(3L)).thenReturn(Optional.of(testDoctor));
+        when(patientService.getPatientById(4L)).thenReturn(Optional.of(testPatient));
+        when(hospitalRoomService.getById(5L)).thenReturn(Optional.of(testRoom));
+        when(medicalProcedureService.getById(7L)).thenReturn(Optional.of(testMP));
     }
 
     @Test
@@ -80,10 +127,21 @@ class ScheduledProcedureControllerTest {
     @DisplayName("GET /api/scheduledProcedures/all → return all procedures")
     void getAll_ShouldReturnAll() throws Exception {
         // another procedure with different MedicalProcedure
+        Department otherDepartment = new Department();
+        ReflectionTestUtils.setField(otherDepartment, "id", 2L);
+        otherDepartment.setName("Other Department");
+
         HospitalRoom otherRoom = new HospitalRoom();
         ReflectionTestUtils.setField(otherRoom, "id", 6L);
+        otherRoom.setDepartment(otherDepartment);
+
         MedicalProcedure otherMP = new MedicalProcedure();
         ReflectionTestUtils.setField(otherMP, "id", 8L);
+        otherMP.setName("Other Procedure");
+        otherMP.setDescription("Other Description");
+        otherMP.setCost(new BigDecimal("200.00"));
+        otherMP.setDuration(90.0);
+
         Doctor otherDoctor = new Doctor();
         ReflectionTestUtils.setField(otherDoctor, "id", 3L);
         Patient otherPatient = new Patient();
@@ -130,7 +188,7 @@ class ScheduledProcedureControllerTest {
         mockMvc.perform(post("/api/scheduledProcedures/add")
                         .with(csrf())
                         .contentType("application/json")
-                        .content(objectMapper.writeValueAsString(testSP)))
+                        .content(objectMapper.writeValueAsString(testRequestDTO)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.medicalProcedure.id").value(7))
@@ -145,8 +203,15 @@ class ScheduledProcedureControllerTest {
     void update_ShouldReturnUpdated() throws Exception {
         HospitalRoom updatedRoom = new HospitalRoom();
         ReflectionTestUtils.setField(updatedRoom, "id", 5L);
+        updatedRoom.setDepartment(testDepartment);
+
         MedicalProcedure updatedMP = new MedicalProcedure();
         ReflectionTestUtils.setField(updatedMP, "id", 9L);
+        updatedMP.setName("Updated Procedure");
+        updatedMP.setDescription("Updated Description");
+        updatedMP.setCost(new BigDecimal("300.00"));
+        updatedMP.setDuration(120.0);
+
         Doctor updatedDoctor = new Doctor();
         ReflectionTestUtils.setField(updatedDoctor, "id", 3L);
         Patient updatedPatient = new Patient();
@@ -161,14 +226,24 @@ class ScheduledProcedureControllerTest {
         updated.setDoctor(updatedDoctor);
         updated.setPatient(updatedPatient);
 
+        ScheduledProcedureRequestDTO updatedDTO = new ScheduledProcedureRequestDTO(
+            LocalDate.of(2025, 6, 3),
+            'C',
+            5L, // hospitalRoomId
+            9L, // medicalProcedureId
+            3L, // doctorId
+            4L  // patientId
+        );
+
         when(service.update(eq(1L), any(ScheduledProcedure.class))).thenReturn(updated);
+        when(medicalProcedureService.getById(9L)).thenReturn(Optional.of(updatedMP));
 
         mockMvc.perform(put("/api/scheduledProcedures/update/{id}", 1L)
                         .with(csrf())
                         .contentType("application/json")
-                        .content(objectMapper.writeValueAsString(updated)))
+                        .content(objectMapper.writeValueAsString(updatedDTO)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.date").value("2025-06-03"))
+                .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.medicalProcedure.id").value(9))
                 .andExpect(jsonPath("$.status").value("C"))
                 .andExpect(jsonPath("$.hospitalRoom.id").value(5))
@@ -186,6 +261,6 @@ class ScheduledProcedureControllerTest {
                         .with(csrf()))
                 .andExpect(status().isNoContent());
 
-        verify(service).delete(1L);
+        verify(service, times(1)).delete(1L);
     }
 }
