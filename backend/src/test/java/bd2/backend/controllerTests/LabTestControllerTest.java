@@ -86,7 +86,7 @@ public class LabTestControllerTest {
         MedicalHistory history = new MedicalHistory(LocalDate.of(2023, 1, 1), LocalDate.of(2023, 12, 31), patient);
         ReflectionTestUtils.setField(history, "id", 3L);
 
-        testLab = new LabTest("Blood", LocalDate.now(), LocalDate.now().plusDays(1), "All normal", 'A', doctor, patient, history);
+        testLab = new LabTest("Blood", LocalDate.now(), LocalDate.now().plusDays(1), "All normal", 'A', doctor, history);
         ReflectionTestUtils.setField(testLab, "id", 100L);
     }
 
@@ -112,7 +112,6 @@ public class LabTestControllerTest {
                 .andExpect(jsonPath("$.id").value(100))
                 .andExpect(jsonPath("$.testType").value("Blood"))
                 .andExpect(jsonPath("$.doctor.id").value(1))
-                .andExpect(jsonPath("$.patient.id").value(2))
                 .andExpect(jsonPath("$.medicalHistory.id").value(3));
     }
 

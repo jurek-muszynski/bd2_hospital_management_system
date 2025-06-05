@@ -3,7 +3,6 @@ package bd2.backend.labTest;
 
 import bd2.backend.doctor.Doctor;
 import bd2.backend.medicalHistory.MedicalHistory;
-import bd2.backend.patient.Patient;
 import com.fasterxml.jackson.annotation.JsonIdentityInfo;
 import com.fasterxml.jackson.annotation.ObjectIdGenerators;
 import jakarta.persistence.*;
@@ -46,24 +45,19 @@ public class LabTest {
     private Doctor doctor;
 
     @ManyToOne
-    @JoinColumn(name = "patient_id", nullable = false)
-    private Patient patient;
-
-    @ManyToOne
     @JoinColumn(name = "medical_history_id")
     private MedicalHistory medicalHistory;
 
     public LabTest() {
     }
 
-    public LabTest(String testType, LocalDate dateRequested, LocalDate resultDate, String result, Character status, Doctor doctor, Patient patient, MedicalHistory medicalHistory) {
+    public LabTest(String testType, LocalDate dateRequested, LocalDate resultDate, String result, Character status, Doctor doctor, MedicalHistory medicalHistory) {
         this.testType = testType;
         this.dateRequested = dateRequested;
         this.resultDate = resultDate;
         this.result = result;
         this.status = status;
         this.doctor = doctor;
-        this.patient = patient;
         this.medicalHistory = medicalHistory;
     }
 
@@ -123,14 +117,6 @@ public class LabTest {
         this.doctor = doctor;
     }
 
-    public Patient getPatient() {
-        return patient;
-    }
-
-    public void setPatient(Patient patient) {
-        this.patient = patient;
-    }
-
     public MedicalHistory getMedicalHistory() {
         return medicalHistory;
     }
@@ -149,7 +135,6 @@ public class LabTest {
                 ", result='" + result + '\'' +
                 ", status=" + status +
                 ", doctor=" + doctor +
-                ", patient=" + patient +
                 ", medicalHistory=" + medicalHistory +
                 '}';
     }
