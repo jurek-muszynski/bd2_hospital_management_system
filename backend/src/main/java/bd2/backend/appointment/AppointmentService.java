@@ -4,8 +4,6 @@ import bd2.backend.doctor.Doctor;
 import bd2.backend.doctor.DoctorRepository;
 import bd2.backend.medicalHistory.MedicalHistory;
 import bd2.backend.medicalHistory.MedicalHistoryRepository;
-import bd2.backend.patient.Patient;
-import bd2.backend.patient.PatientRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -20,17 +18,14 @@ public class AppointmentService {
 
     private final AppointmentRepository repository;
     private final DoctorRepository doctorRepository;
-    private final PatientRepository patientRepository;
     private final MedicalHistoryRepository medicalHistoryRepository;
 
     @Autowired
     public AppointmentService(AppointmentRepository repository,
                               DoctorRepository doctorRepository,
-                              PatientRepository patientRepository,
                               MedicalHistoryRepository medicalHistoryRepository) {
         this.repository = repository;
         this.doctorRepository = doctorRepository;
-        this.patientRepository = patientRepository;
         this.medicalHistoryRepository = medicalHistoryRepository;
     }
 
@@ -50,11 +45,6 @@ public class AppointmentService {
             appointment.setDoctor(doctor);
         }
 
-        if (appointment.getPatient() != null && appointment.getPatient().getId() != null) {
-            Patient patient = patientRepository.findById(appointment.getPatient().getId())
-                    .orElseThrow(() -> new RuntimeException("Patient not found"));
-            appointment.setPatient(patient);
-        }
 
         if (appointment.getMedicalHistory() != null && appointment.getMedicalHistory().getId() != null) {
             MedicalHistory history = medicalHistoryRepository.findById(appointment.getMedicalHistory().getId())
@@ -76,12 +66,6 @@ public class AppointmentService {
                 Doctor doctor = doctorRepository.findById(updatedData.getDoctor().getId())
                         .orElseThrow(() -> new RuntimeException("Doctor not found"));
                 existing.setDoctor(doctor);
-            }
-
-            if (updatedData.getPatient() != null && updatedData.getPatient().getId() != null) {
-                Patient patient = patientRepository.findById(updatedData.getPatient().getId())
-                        .orElseThrow(() -> new RuntimeException("Patient not found"));
-                existing.setPatient(patient);
             }
 
             if (updatedData.getMedicalHistory() != null && updatedData.getMedicalHistory().getId() != null) {
