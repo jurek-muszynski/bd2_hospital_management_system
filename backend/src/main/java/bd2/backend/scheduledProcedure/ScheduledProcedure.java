@@ -27,7 +27,7 @@ public class ScheduledProcedure {
     private LocalDate date;
 
     @Column(name = "status", length = 1, nullable = false)
-    private String status;
+    private String status; // czy tu nie powinien być char tak jak w Modelu?
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "hospital_room_id", nullable = false)
@@ -73,6 +73,7 @@ public class ScheduledProcedure {
     }
 
     public String getStatus() {
+        // czy tu nie powinien być char?
         return status;
     }
     public void setStatus(String status) {
