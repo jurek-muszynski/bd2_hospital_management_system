@@ -91,7 +91,7 @@ public class DiagnosisControllerTest {
         ReflectionTestUtils.setField(history, "id", 100L);
 
         // Diagnoza
-        testDiagnosis = new Diagnosis("Cancer stage 2", doctor, patient, history);
+        testDiagnosis = new Diagnosis("Cancer stage 2", doctor, history);
         ReflectionTestUtils.setField(testDiagnosis, "id", 500L);
     }
 
@@ -116,8 +116,7 @@ public class DiagnosisControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(500))
                 .andExpect(jsonPath("$.description").value("Cancer stage 2"))
-                .andExpect(jsonPath("$.doctor.id").value(1))
-                .andExpect(jsonPath("$.patient.id").value(2));
+                .andExpect(jsonPath("$.doctor.id").value(1));
     }
 
     @Test

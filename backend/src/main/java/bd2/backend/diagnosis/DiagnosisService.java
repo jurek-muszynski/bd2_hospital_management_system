@@ -4,8 +4,6 @@ import bd2.backend.doctor.Doctor;
 import bd2.backend.doctor.DoctorRepository;
 import bd2.backend.medicalHistory.MedicalHistory;
 import bd2.backend.medicalHistory.MedicalHistoryRepository;
-import bd2.backend.patient.Patient;
-import bd2.backend.patient.PatientRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -19,19 +17,16 @@ public class DiagnosisService {
 
     private final DiagnosisRepository diagnosisRepository;
     private final DoctorRepository doctorRepository;
-    private final PatientRepository patientRepository;
     private final MedicalHistoryRepository medicalHistoryRepository;
 
     @Autowired
     public DiagnosisService(
             DiagnosisRepository diagnosisRepository,
             DoctorRepository doctorRepository,
-            PatientRepository patientRepository,
             MedicalHistoryRepository medicalHistoryRepository
     ) {
         this.diagnosisRepository = diagnosisRepository;
         this.doctorRepository = doctorRepository;
-        this.patientRepository = patientRepository;
         this.medicalHistoryRepository = medicalHistoryRepository;
     }
 
@@ -50,8 +45,6 @@ public class DiagnosisService {
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Doctor not found"));
         }
 
-        Patient patient = patientRepository.findById(diagnosis.getPatient().getId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient not found"));
 
         MedicalHistory history = null;
         if (diagnosis.getMedicalHistory() != null && diagnosis.getMedicalHistory().getId() != null) {
@@ -60,7 +53,6 @@ public class DiagnosisService {
         }
 
         diagnosis.setDoctor(doctor);
-        diagnosis.setPatient(patient);
         diagnosis.setMedicalHistory(history);
 
         return diagnosisRepository.save(diagnosis);
@@ -80,12 +72,6 @@ public class DiagnosisService {
                 } else {
                     existing.setDoctor(null);
                 }
-            }
-
-            if (updatedData.getPatient() != null && updatedData.getPatient().getId() != null) {
-                Patient patient = patientRepository.findById(updatedData.getPatient().getId())
-                        .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient not found"));
-                existing.setPatient(patient);
             }
 
             if (updatedData.getMedicalHistory() != null) {

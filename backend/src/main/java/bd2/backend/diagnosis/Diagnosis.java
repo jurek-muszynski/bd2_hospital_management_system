@@ -3,7 +3,6 @@ package bd2.backend.diagnosis;
 
 import bd2.backend.doctor.Doctor;
 import bd2.backend.medicalHistory.MedicalHistory;
-import bd2.backend.patient.Patient;
 import com.fasterxml.jackson.annotation.JsonIdentityInfo;
 import com.fasterxml.jackson.annotation.ObjectIdGenerators;
 import jakarta.persistence.*;
@@ -36,20 +35,15 @@ public class Diagnosis {
     private Doctor doctor;
 
     @ManyToOne
-    @JoinColumn(name = "patient_id", nullable = false)
-    private Patient patient;
-
-    @ManyToOne
     @JoinColumn(name = "medical_history_id")
     private MedicalHistory medicalHistory;
 
     public Diagnosis() {
     }
 
-    public Diagnosis(String description, Doctor doctor, Patient patient, MedicalHistory medicalHistory) {
+    public Diagnosis(String description, Doctor doctor, MedicalHistory medicalHistory) {
         this.description = description;
         this.doctor = doctor;
-        this.patient = patient;
         this.medicalHistory = medicalHistory;
     }
 
@@ -77,14 +71,6 @@ public class Diagnosis {
         this.doctor = doctor;
     }
 
-    public Patient getPatient() {
-        return patient;
-    }
-
-    public void setPatient(Patient patient) {
-        this.patient = patient;
-    }
-
     public MedicalHistory getMedicalHistory() {
         return medicalHistory;
     }
@@ -99,7 +85,6 @@ public class Diagnosis {
                 "id=" + id +
                 ", description='" + description + '\'' +
                 ", doctor=" + doctor +
-                ", patient=" + patient +
                 ", medicalHistory=" + medicalHistory +
                 '}';
     }
