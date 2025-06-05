@@ -82,7 +82,6 @@ public class AppointmentControllerTest {
         patient.setEmail("wilson@example.com");
         patient.setMobile("987654321");
         patient.setAddress("Hospital Rd");
-        patient.setMedicalHistory(history);
 
         // Appointment
         testAppointment = new Appointment("Checkup", 'P', LocalDate.of(2025, 6, 1), 10.5f, doctor, patient, history);
@@ -118,7 +117,7 @@ public class AppointmentControllerTest {
                 .andExpect(jsonPath("$.appointmentTime").value(10.5))
                 .andExpect(jsonPath("$.doctor.id").value(1))
                 .andExpect(jsonPath("$.patient.id").value(2))
-                .andExpect(jsonPath("$.medicalHistory").value(3));
+                .andExpect(jsonPath("$.medicalHistory.id").value(3));
     }
 
     @Test

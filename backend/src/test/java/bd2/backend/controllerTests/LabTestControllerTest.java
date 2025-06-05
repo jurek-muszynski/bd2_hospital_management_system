@@ -86,8 +86,6 @@ public class LabTestControllerTest {
         MedicalHistory history = new MedicalHistory(LocalDate.of(2023, 1, 1), LocalDate.of(2023, 12, 31), patient);
         ReflectionTestUtils.setField(history, "id", 3L);
 
-        patient.setMedicalHistory(history);
-
         testLab = new LabTest("Blood", LocalDate.now(), LocalDate.now().plusDays(1), "All normal", 'A', doctor, patient, history);
         ReflectionTestUtils.setField(testLab, "id", 100L);
     }
@@ -115,7 +113,7 @@ public class LabTestControllerTest {
                 .andExpect(jsonPath("$.testType").value("Blood"))
                 .andExpect(jsonPath("$.doctor.id").value(1))
                 .andExpect(jsonPath("$.patient.id").value(2))
-                .andExpect(jsonPath("$.medicalHistory").value(3));
+                .andExpect(jsonPath("$.medicalHistory.id").value(3));
     }
 
     @Test
@@ -124,7 +122,6 @@ public class LabTestControllerTest {
     void create_ShouldReturnCreated() throws Exception {
         when(service.create(any(LabTest.class))).thenReturn(testLab);
 
-        testLab.getPatient().setMedicalHistory(null);
         ReflectionTestUtils.setField(testLab, "id", 100L);
         testLab.setMedicalHistory(null);
 
@@ -145,7 +142,6 @@ public class LabTestControllerTest {
     void update_ShouldReturnUpdated() throws Exception {
         when(service.update(eq(100L), any(LabTest.class))).thenReturn(testLab);
 
-        testLab.getPatient().setMedicalHistory(null);
         ReflectionTestUtils.setField(testLab, "id", 100L);
         testLab.setMedicalHistory(null);
 
