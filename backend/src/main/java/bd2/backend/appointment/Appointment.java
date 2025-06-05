@@ -12,7 +12,8 @@ import java.time.LocalDate;
 
 @JsonIdentityInfo(
         generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id"
+        property = "id",
+        scope = Appointment.class
 )
 @Entity
 @Table(name = "appointment")

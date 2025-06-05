@@ -4,10 +4,17 @@ package bd2.backend.medicalDocument;
 import bd2.backend.doctor.Doctor;
 import bd2.backend.medicalHistory.MedicalHistory;
 import bd2.backend.patient.Patient;
+import com.fasterxml.jackson.annotation.JsonIdentityInfo;
+import com.fasterxml.jackson.annotation.ObjectIdGenerators;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
 
+
+@JsonIdentityInfo(
+        generator = ObjectIdGenerators.PropertyGenerator.class,
+        property = "id",
+        scope = MedicalDocument.class)
 @Entity
 @Table(name = "medicalDocument")
 public class MedicalDocument {

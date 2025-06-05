@@ -1,12 +1,20 @@
 package bd2.backend.shift;
 
 
+import bd2.backend.authority.Authority;
 import bd2.backend.department.Department;
 import bd2.backend.doctor.Doctor;
+import com.fasterxml.jackson.annotation.JsonIdentityInfo;
+import com.fasterxml.jackson.annotation.ObjectIdGenerators;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
 
+
+@JsonIdentityInfo(
+        generator = ObjectIdGenerators.PropertyGenerator.class,
+        property = "id",
+        scope = Shift.class)
 @Entity
 @Table(name = "shift")
 public class Shift {

@@ -7,7 +7,8 @@ import jakarta.persistence.*;
 
 @JsonIdentityInfo(
         generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id"
+        property = "id",
+        scope = Location.class
 )
 @Entity
 @Table(name = "location")

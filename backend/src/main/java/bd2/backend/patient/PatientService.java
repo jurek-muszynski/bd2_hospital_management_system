@@ -33,13 +33,12 @@ public class PatientService {
     public Patient createPatient(Patient patient) {
         // pobierz medicalHistory z bazy na podstawie id (zakładam, że patient.getMedicalHistory() ma tylko id)
         Long medHistId = patient.getMedicalHistory() != null ? patient.getMedicalHistory().getId() : null;
-        if (medHistId == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "MedicalHistory ID must be provided");
-        }
-        MedicalHistory medicalHistory = medicalHistoryService.getById(medHistId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "MedicalHistory not found"));
 
-        patient.setMedicalHistory(medicalHistory);
+        if(medHistId != null) {
+            MedicalHistory medicalHistory = medicalHistoryService.getById(medHistId)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "MedicalHistory not found"));
+            patient.setMedicalHistory(medicalHistory);
+        }
 
         return repo.save(patient);
     }
