@@ -10,11 +10,25 @@ import java.time.LocalDate;
 
 @JsonIdentityInfo(
         generator = ObjectIdGenerators.PropertyGenerator.class,
-        property = "id"
+        property = "id",
+        scope = Doctor.class
 )
 @Entity
 @Table(name = "doctor")
 public class Doctor extends Person {
+
+    @Id
+    @SequenceGenerator(
+            name = "doctor_sequence",
+            sequenceName = "doctor_sequence",
+            allocationSize = 1
+    )
+    @GeneratedValue(
+            strategy = GenerationType.SEQUENCE,
+            generator = "doctor_sequence"
+    )
+    private Long id;
+
 
     @Column(name = "specialization")
     private String specialization;
@@ -29,9 +43,9 @@ public class Doctor extends Person {
     }
 
     public Doctor(String firstName, String lastName, LocalDate dateOfBirth, String gender,
-                  String email, String mobile, String address, String role,
+                  String email, String mobile, String address,
                   String specialization, Department department) {
-        super(firstName, lastName, dateOfBirth, gender, email, mobile, address, role);
+        super(firstName, lastName, dateOfBirth, gender, email, mobile, address);
         this.specialization = specialization;
         this.department = department;
     }
@@ -50,5 +64,22 @@ public class Doctor extends Person {
 
     public void setDepartment(Department department) {
         this.department = department;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    @Override
+    public String toString() {
+        return "Doctor{" +
+                "Id=" + id +
+                ", specialization='" + specialization + '\'' +
+                ", department=" + department +
+                '}';
     }
 }

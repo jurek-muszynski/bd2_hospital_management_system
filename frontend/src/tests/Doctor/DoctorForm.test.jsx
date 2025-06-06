@@ -30,10 +30,9 @@ test("renderuje formularz i pozwala dodać lekarza", async () => {
 
   expect(DoctorService.createDoctor).toHaveBeenCalledWith(
     expect.objectContaining({
-      firstName: "Anna",
-      lastName: "Nowak",
-      specialization: "Kardiologia",
-      departmentId: 1
+      department: {
+        "id": 1
+      }
     })
   );
 

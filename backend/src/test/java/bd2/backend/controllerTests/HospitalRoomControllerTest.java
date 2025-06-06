@@ -48,7 +48,6 @@ class HospitalRoomControllerTest {
         testRoom.setType("ICU");
         testRoom.setCapacity(2);
         testRoom.setFloor(3);
-        testRoom.setIsOccupied("N");
         testRoom.setDepartment(testDept);
     }
 
@@ -98,7 +97,6 @@ class HospitalRoomControllerTest {
         updated.setType("Ward");
         updated.setCapacity(4);
         updated.setFloor(2);
-        updated.setIsOccupied("Y");
         updated.setDepartment(testDept);
 
         when(service.update(eq(1L), any(HospitalRoom.class))).thenReturn(updated);
@@ -108,8 +106,7 @@ class HospitalRoomControllerTest {
                         .contentType("application/json")
                         .content(objectMapper.writeValueAsString(updated)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.type").value("Ward"))
-                .andExpect(jsonPath("$.isOccupied").value("Y"));
+                .andExpect(jsonPath("$.type").value("Ward"));
     }
 
     @Test @WithMockUser(roles="ADMIN")

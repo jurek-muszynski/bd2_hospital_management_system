@@ -129,4 +129,13 @@ public class AppointmentController {
         appointmentService.delete(id);
         return ResponseEntity.noContent().build();
     }
+
+    @GetMapping("/report")
+    public ResponseEntity<List<AppointmentReportDTO>> getAppointmentsByPatientAndMonth(
+            @RequestParam Long patientId,
+            @RequestParam int year,
+            @RequestParam int month) {
+        return ResponseEntity.ok(service.getAppointmentsByPatientAndMonth(patientId, year, month));
+    }
+
 }

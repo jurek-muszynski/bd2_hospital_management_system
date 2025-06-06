@@ -40,25 +40,23 @@ const DoctorForm = ({ onAddSuccess }) => {
     setSuccess(false);
     setLoading(true);
 
-    // dateOfBirth wysyłamy w formacie 'YYYY-MM-DD'
-    // departmentId jako liczba, jeśli nie jest pusta
     const payload = {
       ...form,
-      departmentId: form.departmentId ? Number(form.departmentId) : null,
       dateOfBirth: form.dateOfBirth || null,
+      department: form.departmentId ? { id: Number(form.departmentId) } : null,
     };
 
     DoctorService.createDoctor(payload)
-      .then(() => {
-        setSuccess(true);
-        setForm(initialState);
-        setLoading(false);
-        if (onAddSuccess) onAddSuccess();
-      })
-      .catch(() => {
-        setError("Nie udało się dodać lekarza.");
-        setLoading(false);
-      });
+        .then(() => {
+          setSuccess(true);
+          setForm(initialState);
+          setLoading(false);
+          if (onAddSuccess) onAddSuccess();
+        })
+        .catch(() => {
+          setError("Nie udało się dodać lekarza.");
+          setLoading(false);
+        });
   };
 
   return (

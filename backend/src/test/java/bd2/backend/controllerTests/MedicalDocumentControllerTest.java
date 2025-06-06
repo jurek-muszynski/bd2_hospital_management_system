@@ -64,16 +64,15 @@ public class MedicalDocumentControllerTest {
         headDoctor.setEmail("head.doctor@example.com");
         headDoctor.setMobile("000111222");
         headDoctor.setAddress("HQ");
-        headDoctor.setRole("Doctor");
         headDoctor.setSpecialization("management");
 
         // Departament
-        Department department = new Department("Oncology", "123456789", location, headDoctor);
+        Department department = new Department("Oncology", "123456789", location);
         ReflectionTestUtils.setField(department, "id", 3L);
 
         // Lekarz
         Doctor doctor = new Doctor("John", "Doe", LocalDate.of(1980, 1, 1), "M",
-                "john.doe@example.com", "123456789", "Street 1", "Doctor", "oncologist", department);
+                "john.doe@example.com", "123456789", "Street 1", "oncologist", department);
         ReflectionTestUtils.setField(doctor, "id", 1L);
 
         // Pacjent
@@ -86,16 +85,14 @@ public class MedicalDocumentControllerTest {
         patient.setEmail("jane.smith@example.com");
         patient.setMobile("987654321");
         patient.setAddress("Street 2");
-        patient.setRole("Patient");
 
         // Historia medyczna
-        MedicalHistory history = new MedicalHistory(LocalDate.of(2024, 1, 1), LocalDate.of(2024, 12, 31), doctor, patient);
+        MedicalHistory history = new MedicalHistory(LocalDate.of(2024, 1, 1), patient);
         ReflectionTestUtils.setField(history, "id", 100L);
-        patient.setMedicalHistory(history);
 
 
         testDocument = new MedicalDocument("MRI", "MRI scan content", LocalDate.now(),
-                LocalDate.now().plusDays(30), patient, history, doctor);
+                LocalDate.now().plusDays(30), history, doctor);
         ReflectionTestUtils.setField(testDocument, "id", 300L);
     }
 
@@ -120,9 +117,8 @@ public class MedicalDocumentControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(300))
                 .andExpect(jsonPath("$.type").value("MRI"))
-                .andExpect(jsonPath("$.doctor").value(1))
-                .andExpect(jsonPath("$.patient.id").value(2))
-                .andExpect(jsonPath("$.medicalHistory").value(100L));
+                .andExpect(jsonPath("$.doctor.id").value(1))
+                .andExpect(jsonPath("$.medicalHistory.id").value(100L));
     }
 
     @Test
