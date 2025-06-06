@@ -1,54 +1,93 @@
 package bd2.backend.department;
 
+
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Optional;
+
 
 @RestController
 @RequestMapping("/api/departments")
 public class DepartmentController {
 
-    private final DepartmentService service;
+    private final DepartmentService departmentService;
 
     @Autowired
-    public DepartmentController(DepartmentService service) {
-        this.service = service;
+    public DepartmentController(DepartmentService departmentService) {
+        this.departmentService = departmentService;
     }
 
     // GET /api/departments/all
     @GetMapping("/all")
-    public List<Department> getAll() {
-        return service.getAllDepartments();
+    public List<DepartmentResponseDTO> getAll() {
+        List <Department> departments = departmentService.getAllDepartments();
+
+        return departments.stream()
+                .map(dep -> new DepartmentResponseDTO(
+                        dep.getId(),
+                        dep.getName(),
+                        dep.getPhoneNumber(),
+                        dep.getLocation()
+
+                )).toList();
     }
 
     // GET /api/departments/get/{id}
     @GetMapping("/get/{id}")
-    public ResponseEntity<Department> getById(@PathVariable Long id) {
-        return service.getDepartmentById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<DepartmentResponseDTO> getById(@PathVariable Long id) {
+        Optional<Department> department = departmentService.getDepartmentById(id);
+
+        if (department.isPresent()) {
+            Department dep = department.get();
+            DepartmentResponseDTO response = new DepartmentResponseDTO(
+                    dep.getId(),
+                    dep.getName(),
+                    dep.getPhoneNumber(),
+                    dep.getLocation());
+            return ResponseEntity.ok(response);
+        } else {
+            return ResponseEntity.notFound().build();
+        }
     }
 
     // POST /api/departments/add
     @PostMapping("/add")
-    public ResponseEntity<Department> create(@RequestBody Department department) {
-        Department created = service.createDepartment(department);
-        return ResponseEntity.status(201).body(created);
+    public ResponseEntity<DepartmentResponseDTO> create(@RequestBody Department department) {
+
+
+        Department newDepartment = departmentService.createDepartment(department);
+
+        return ResponseEntity.status(201).body(
+                new DepartmentResponseDTO(
+                        newDepartment.getId(),
+                        newDepartment.getName(),
+                        newDepartment.getPhoneNumber(),
+                        newDepartment.getLocation()
+        ));
     }
 
     // PUT /api/departments/update/{id}
     @PutMapping("/update/{id}")
-    public ResponseEntity<Department> update(@PathVariable Long id, @RequestBody Department department) {
-        Department updated = service.updateDepartment(id, department);
-        return ResponseEntity.ok(updated);
+    public ResponseEntity<DepartmentResponseDTO> update(@PathVariable Long id, @RequestBody Department department) {
+        Department updated = departmentService.updateDepartment(id, department);
+
+        return ResponseEntity.ok(
+                new DepartmentResponseDTO(
+                        updated.getId(),
+                        updated.getName(),
+                        updated.getPhoneNumber(),
+                        updated.getLocation())
+        );
     }
 
     // DELETE /api/departments/delete/{id}
     @DeleteMapping("/delete/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
-        service.deleteDepartment(id);
+        departmentService.deleteDepartment(id);
         return ResponseEntity.noContent().build();
     }
 }
