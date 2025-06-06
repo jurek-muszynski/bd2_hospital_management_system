@@ -3,10 +3,17 @@ package bd2.backend.prescription;
 
 import bd2.backend.doctor.Doctor;
 import bd2.backend.patient.Patient;
+import com.fasterxml.jackson.annotation.JsonIdentityInfo;
+import com.fasterxml.jackson.annotation.ObjectIdGenerators;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
 
+
+@JsonIdentityInfo(
+        generator = ObjectIdGenerators.PropertyGenerator.class,
+        property = "id",
+        scope = Prescription.class)
 @Entity
 @Table(name = "prescription")
 public class Prescription {

@@ -1,14 +1,13 @@
 package bd2.backend.controllerTests;
 
 import bd2.backend.department.Department;
-import bd2.backend.department.DepartmentDoctorInfo;
 import bd2.backend.department.DepartmentService;
 import bd2.backend.doctor.Doctor;
 import bd2.backend.doctor.DoctorController;
-import bd2.backend.doctor.DoctorDepartmentInfo;
-import bd2.backend.doctor.DoctorRequestDTO;
-import bd2.backend.doctor.DoctorResponseDTO;
 import bd2.backend.doctor.DoctorService;
+import bd2.backend.doctor.DoctorWithShiftDTO;
+import bd2.backend.shift.AvailableShiftDTO;
+import bd2.backend.shift.Shift;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -51,18 +50,12 @@ class DoctorControllerTest {
     private ObjectMapper objectMapper;
 
     private Doctor testDoctor;
+    private Shift testShift;
+    private DoctorWithShiftDTO testDoctorWithShift;
     private Department testDepartment;
-    private DepartmentDoctorInfo testHeadInfo;
 
     @BeforeEach
     void setUp() {
-        // przygotowanie headDoctor w departamencie (ordynatora)
-        Doctor head = new Doctor();
-        ReflectionTestUtils.setField(head, "id", 99L);
-        head.setFirstName("John");
-        head.setLastName("Doe");
-
-        testHeadInfo = new DepartmentDoctorInfo(99L, "John", "Doe");
 
         // przygotowanie Department
         testDepartment = new Department();
@@ -70,7 +63,6 @@ class DoctorControllerTest {
         testDepartment.setName("Cardiology");
         testDepartment.setPhoneNumber("123-456");
         testDepartment.setLocation(null);     // pominięcie Location dla uproszczenia
-        testDepartment.setHeadDoctor(head);   // ordynator
 
         // przygotowanie Doctor
         testDoctor = new Doctor(
@@ -81,11 +73,18 @@ class DoctorControllerTest {
                 "alice.smith@example.com",
                 "+48123456789",
                 "123 Main St",
-                "Doctor",
                 "Cardiology",
                 testDepartment  // powiązanie z departamentem
         );
         ReflectionTestUtils.setField(testDoctor, "id", 1L);
+        testShift = new Shift(
+                LocalDate.now(),
+                8.0f,
+                null,
+                testDoctor
+        );
+        ReflectionTestUtils.setField(testShift, "id", 1L);
+        testDoctorWithShift = new DoctorWithShiftDTO(testDoctor, new AvailableShiftDTO(LocalDate.now(), 8.0f));
     }
 
     @Test
@@ -112,19 +111,13 @@ class DoctorControllerTest {
                 .andExpect(jsonPath("$[0].specialization", is("Cardiology")))
                 .andExpect(jsonPath("$[0].departmentInfo.id", is(5)))
                 .andExpect(jsonPath("$[0].departmentInfo.name", is("Cardiology")))
-                .andExpect(jsonPath("$[0].departmentInfo.headDoctorInfo.doctorId", is(99)))
-                .andExpect(jsonPath("$[0].departmentInfo.headDoctorInfo.firstName", is("John")))
-                .andExpect(jsonPath("$[0].departmentInfo.headDoctorInfo.lastName", is("Doe")))
-                // Drugi lekarz (other)
+                 // Drugi lekarz (other)
                 .andExpect(jsonPath("$[1].id", is(2)))
                 .andExpect(jsonPath("$[1].firstName", is("Bob")))
                 .andExpect(jsonPath("$[1].lastName", is("Brown")))
                 .andExpect(jsonPath("$[1].specialization", is("Neurology")))
                 .andExpect(jsonPath("$[1].departmentInfo.id", is(5)))
-                .andExpect(jsonPath("$[1].departmentInfo.name", is("Cardiology")))
-                .andExpect(jsonPath("$[1].departmentInfo.headDoctorInfo.doctorId", is(99)))
-                .andExpect(jsonPath("$[1].departmentInfo.headDoctorInfo.firstName", is("John")))
-                .andExpect(jsonPath("$[1].departmentInfo.headDoctorInfo.lastName", is("Doe")));
+                .andExpect(jsonPath("$[1].departmentInfo.name", is("Cardiology")));
     }
 
     @Test
@@ -140,35 +133,19 @@ class DoctorControllerTest {
                 .andExpect(jsonPath("$.lastName", is("Smith")))
                 .andExpect(jsonPath("$.specialization", is("Cardiology")))
                 .andExpect(jsonPath("$.departmentInfo.id", is(5)))
-                .andExpect(jsonPath("$.departmentInfo.name", is("Cardiology")))
-                .andExpect(jsonPath("$.departmentInfo.headDoctorInfo.doctorId", is(99)))
-                .andExpect(jsonPath("$.departmentInfo.headDoctorInfo.firstName", is("John")))
-                .andExpect(jsonPath("$.departmentInfo.headDoctorInfo.lastName", is("Doe")));
+                .andExpect(jsonPath("$.departmentInfo.name", is("Cardiology")));
     }
 
     @Test
     @WithMockUser(roles = "ADMIN")
     @DisplayName("POST /api/doctors/add → create new doctor")
     void createDoctor_ShouldReturnCreatedDoctor() throws Exception {
-        DoctorRequestDTO dto = new DoctorRequestDTO();
-        dto.setFirstName("Alice");
-        dto.setLastName("Smith");
-        dto.setDateOfBirth(LocalDate.of(1980, 5, 15));
-        dto.setGender("F");
-        dto.setEmail("alice.smith@example.com");
-        dto.setMobile("+48123456789");
-        dto.setAddress("123 Main St");
-        dto.setRole("Doctor");
-        dto.setSpecialization("Cardiology");
-        dto.setDepartmentId(5L);
-
-        when(departmentService.getDepartmentById(5L)).thenReturn(Optional.of(testDepartment));
         when(doctorService.createDoctor(any(Doctor.class))).thenReturn(testDoctor);
 
         mockMvc.perform(post("/api/doctors/add")
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(dto)))
+                        .content(objectMapper.writeValueAsString(testDoctor)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id", is(1)))
                 .andExpect(jsonPath("$.firstName", is("Alice")))
@@ -176,10 +153,7 @@ class DoctorControllerTest {
                 .andExpect(jsonPath("$.specialization", is("Cardiology")))
                 .andExpect(jsonPath("$.dateOfBirth", is("1980-05-15")))
                 .andExpect(jsonPath("$.departmentInfo.id", is(5)))
-                .andExpect(jsonPath("$.departmentInfo.name", is("Cardiology")))
-                .andExpect(jsonPath("$.departmentInfo.headDoctorInfo.doctorId", is(99)))
-                .andExpect(jsonPath("$.departmentInfo.headDoctorInfo.firstName", is("John")))
-                .andExpect(jsonPath("$.departmentInfo.headDoctorInfo.lastName", is("Doe")));
+                .andExpect(jsonPath("$.departmentInfo.name", is("Cardiology")));
     }
 
     @Test
@@ -195,7 +169,6 @@ class DoctorControllerTest {
                 "alice.johnson@example.com",
                 "+48123456789",
                 "123 Main St",
-                "Doctor",
                 "Cardiology",
                 testDepartment
         );
@@ -213,10 +186,7 @@ class DoctorControllerTest {
                 .andExpect(jsonPath("$.lastName", is("Johnson")))
                 .andExpect(jsonPath("$.specialization", is("Cardiology")))
                 .andExpect(jsonPath("$.departmentInfo.id", is(5)))
-                .andExpect(jsonPath("$.departmentInfo.name", is("Cardiology")))
-                .andExpect(jsonPath("$.departmentInfo.headDoctorInfo.doctorId", is(99)))
-                .andExpect(jsonPath("$.departmentInfo.headDoctorInfo.firstName", is("John")))
-                .andExpect(jsonPath("$.departmentInfo.headDoctorInfo.lastName", is("Doe")));
+                .andExpect(jsonPath("$.departmentInfo.name", is("Cardiology")));
     }
 
     @Test
@@ -230,5 +200,54 @@ class DoctorControllerTest {
                 .andExpect(status().isNoContent());
 
         verify(doctorService).deleteDoctor(1L);
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    @DisplayName("GET /api/doctors/available/today → return available doctors for today")
+    void getAvailableDoctorsForToday_ShouldReturnAvailableDoctors() throws Exception {
+        when(doctorService.getAvailableDoctorsForToday())
+                .thenReturn(Arrays.asList(testDoctorWithShift));
+
+        mockMvc.perform(get("/api/doctors/available/today"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].doctor.id").value(1))
+                .andExpect(jsonPath("$[0].doctor.firstName").value("Alice"))
+                .andExpect(jsonPath("$[0].shift.timeLeft").value(8.0));
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    @DisplayName("GET /api/doctors/available → return available doctors for specific date")
+    void getAvailableDoctorsForDate_ShouldReturnAvailableDoctors() throws Exception {
+        LocalDate testDate = LocalDate.of(2024, 3, 20);
+        when(doctorService.getAvailableDoctorsForDate(testDate))
+                .thenReturn(Arrays.asList(testDoctorWithShift));
+
+        mockMvc.perform(get("/api/doctors/available")
+                        .param("date", testDate.toString()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].doctor.id").value(1))
+                .andExpect(jsonPath("$[0].doctor.firstName").value("Alice"))
+                .andExpect(jsonPath("$[0].shift.timeLeft").value(8.0));
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    @DisplayName("POST /api/doctors/{doctorId}/availability → set doctor availability")
+    void setDoctorAvailability_ShouldReturnShift() throws Exception {
+        LocalDate testDate = LocalDate.of(2024, 3, 20);
+        when(doctorService.setDoctorAvailability(eq(1L), eq(testDate), eq(true)))
+                .thenReturn(testShift);
+
+        mockMvc.perform(post("/api/doctors/{doctorId}/availability", 1L)
+                        .with(csrf())
+                        .param("date", testDate.toString())
+                        .param("isAvailable", "true"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.timeLeft").value(8.0));
     }
 }
