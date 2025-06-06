@@ -84,6 +84,7 @@ public class ScheduledProcedureController {
                 sp.getId(),
                 sp.getDate(),
                 sp.getStatus().charAt(0), // getStatus zwraca String, czy na pewno ma tak być?
+                sp.getProcedureTime(),
                 new ScheduledProcedureResponseDTO.HospitalRoomShortInfo(
                         sp.getHospitalRoom().getId(),
                         sp.getHospitalRoom().getType(),
@@ -122,7 +123,7 @@ public class ScheduledProcedureController {
         MedicalProcedure procedure = medicalProcedureService.getById(dto.getMedicalProcedureId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "MedicalProcedure not found"));
 
-        return new ScheduledProcedure(
+        ScheduledProcedure sp = new ScheduledProcedure(
                 dto.getDate(),
                 String.valueOf(dto.getStatus()),
                 room,
@@ -130,5 +131,7 @@ public class ScheduledProcedureController {
                 doctor,
                 patient
         );
+        sp.setProcedureTime(dto.getProcedureTime());
+        return sp;
     }
 }

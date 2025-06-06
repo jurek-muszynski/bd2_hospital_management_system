@@ -104,11 +104,13 @@ class ScheduledProcedureControllerTest {
         testSP.setMedicalProcedure(testMP);
         testSP.setDoctor(testDoctor);
         testSP.setPatient(testPatient);
+        testSP.setProcedureTime(3f);
 
         // prepare RequestDTO
         testRequestDTO = new ScheduledProcedureRequestDTO(
             LocalDate.of(2025, 6, 1),
             'S',
+            3f,
             5L, // hospitalRoomId
             7L, // medicalProcedureId
             3L, // doctorId
@@ -233,6 +235,7 @@ class ScheduledProcedureControllerTest {
         ScheduledProcedureRequestDTO updatedDTO = new ScheduledProcedureRequestDTO(
             LocalDate.of(2025, 6, 3),
             'C',
+            4f,
             5L, // hospitalRoomId
             9L, // medicalProcedureId
             3L, // doctorId

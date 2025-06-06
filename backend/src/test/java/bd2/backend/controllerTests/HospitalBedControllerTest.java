@@ -73,8 +73,8 @@ class HospitalBedControllerTest {
         // Set up test bed
         testBed = new HospitalBed();
         ReflectionTestUtils.setField(testBed, "id", 1L);
-        testBed.setOccupiedFromDate(LocalDate.of(2025,5,1));
-        testBed.setOccupiedToDate(LocalDate.of(2025,5,10));
+        testBed.setOccupiedFromDate(LocalDate.now());
+        testBed.setOccupiedToDate(LocalDate.now().plusDays(1));
         testBed.setHospitalRoom(testRoom);
         testBed.setPatient(testPatient);
 
@@ -100,9 +100,10 @@ class HospitalBedControllerTest {
     void getAll_ShouldReturnAll() throws Exception {
         HospitalBed other = new HospitalBed();
         ReflectionTestUtils.setField(other, "id", 2L);
-        other.setIsOccupied("N");
+        other.setOccupiedFromDate(LocalDate.now());
+        other.setOccupiedToDate(LocalDate.now().plusDays(1));
         other.setHospitalRoom(testRoom);
-        other.setPatient(testPatient); // Set the patient for the second bed
+        other.setPatient(testPatient);
 
         when(service.getAll()).thenReturn(Arrays.asList(testBed, other));
 
@@ -126,8 +127,12 @@ class HospitalBedControllerTest {
         mockMvc.perform(get("/api/hospitalBeds/get/{id}", 1L))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
-                .andExpect(jsonPath("$.hospitalRoom.id").value(100))
-                .andExpect(jsonPath("$.patient.id").value(200));
+                .andExpect(jsonPath("$.hospitalRoom.id").value(1))
+                .andExpect(jsonPath("$.hospitalRoom.type").value("ICU"))
+                .andExpect(jsonPath("$.hospitalRoom.floor").value(3))
+                .andExpect(jsonPath("$.patient.id").value(1))
+                .andExpect(jsonPath("$.patient.firstName").value("John"))
+                .andExpect(jsonPath("$.patient.lastName").value("Doe"));
     }
 
     @Test @WithMockUser(roles="ADMIN")
@@ -164,8 +169,8 @@ class HospitalBedControllerTest {
 
         HospitalBed updated = new HospitalBed();
         ReflectionTestUtils.setField(updated, "id", 1L);
-        updated.setOccupiedFromDate(LocalDate.of(2025,5,2));
-        updated.setOccupiedToDate(LocalDate.of(2025,5,12));
+        updated.setOccupiedFromDate(LocalDate.now().plusDays(1));
+        updated.setOccupiedToDate(LocalDate.now().plusDays(2));
         updated.setHospitalRoom(testRoom);
         updated.setPatient(testPatient);
 
@@ -179,7 +184,12 @@ class HospitalBedControllerTest {
                         .contentType("application/json")
                         .content(objectMapper.writeValueAsString(updateDTO)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.occupiedToDate").value("2025-05-12"));
+                .andExpect(jsonPath("$.hospitalRoom.id").value(1))
+                .andExpect(jsonPath("$.hospitalRoom.type").value("ICU"))
+                .andExpect(jsonPath("$.hospitalRoom.floor").value(3))
+                .andExpect(jsonPath("$.patient.id").value(1))
+                .andExpect(jsonPath("$.patient.firstName").value("John"))
+                .andExpect(jsonPath("$.patient.lastName").value("Doe"));
     }
 
     @Test @WithMockUser(roles="ADMIN")

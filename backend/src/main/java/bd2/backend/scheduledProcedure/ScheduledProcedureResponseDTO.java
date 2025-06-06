@@ -10,6 +10,7 @@ public class ScheduledProcedureResponseDTO {
     private Long id;
     private LocalDate date;
     private Character status;
+    private Float procedureTime;
     private HospitalRoomShortInfo hospitalRoom;
     private MedicalProcedureShortInfo medicalProcedure;
     private DoctorShortInfo doctor;
@@ -18,6 +19,7 @@ public class ScheduledProcedureResponseDTO {
     public ScheduledProcedureResponseDTO(Long id,
                                        LocalDate date,
                                        Character status,
+                                       Float procedureTime,
                                        HospitalRoomShortInfo hospitalRoom,
                                        MedicalProcedureShortInfo medicalProcedure,
                                        DoctorShortInfo doctor,
@@ -25,6 +27,7 @@ public class ScheduledProcedureResponseDTO {
         this.id = id;
         this.date = date;
         this.status = status;
+        this.procedureTime = procedureTime;
         this.hospitalRoom = hospitalRoom;
         this.medicalProcedure = medicalProcedure;
         this.doctor = doctor;
@@ -42,6 +45,10 @@ public class ScheduledProcedureResponseDTO {
 
     public Character getStatus() {
         return status;
+    }
+
+    public Float getProcedureTime() {
+        return procedureTime;
     }
 
     public HospitalRoomShortInfo getHospitalRoom() {
