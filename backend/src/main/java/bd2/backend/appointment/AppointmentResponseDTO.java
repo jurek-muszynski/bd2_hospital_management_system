@@ -10,6 +10,7 @@ public class AppointmentResponseDTO {
     private LocalDate appointmentDate;
 
     private DoctorShortInfo doctor;
+
     private PatientShortInfo patient;
 
     public AppointmentResponseDTO(Long id, String reason, Character status,

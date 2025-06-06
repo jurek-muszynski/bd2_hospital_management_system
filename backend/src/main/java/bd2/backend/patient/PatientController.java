@@ -30,13 +30,10 @@ public class PatientController {
                         patient.getGender(),
                         patient.getEmail(),
                         patient.getMobile(),
-                        patient.getAddress(),
-                        patient.getRole(),
-                        patient.getMedicalHistory() != null ? patient.getMedicalHistory().getId() : null
+                        patient.getAddress()
                 ))
                 .toList();
     }
-
 
     // GET /api/patients/{id}
     @GetMapping("/get/{id}")

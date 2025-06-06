@@ -48,17 +48,18 @@ public class AppointmentController {
                                 appointment.getDoctor().getLastName()
                         ),
                         new AppointmentResponseDTO.PatientShortInfo(
-                                appointment.getPatient().getId(),
-                                appointment.getPatient().getFirstName(),
-                                appointment.getPatient().getLastName(),
-                                appointment.getPatient().getDateOfBirth(),
-                                appointment.getPatient().getGender(),
-                                appointment.getPatient().getEmail(),
-                                appointment.getPatient().getMobile()
+                                appointment.getMedicalHistory().getPatient().getId(),
+                                appointment.getMedicalHistory().getPatient().getFirstName(),
+                                appointment.getMedicalHistory().getPatient().getLastName(),
+                                appointment.getMedicalHistory().getPatient().getDateOfBirth(),
+                                appointment.getMedicalHistory().getPatient().getGender(),
+                                appointment.getMedicalHistory().getPatient().getEmail(),
+                                appointment.getMedicalHistory().getPatient().getMobile()
                         )
                 ))
                 .toList();
     }
+
 
     @GetMapping("/get/{id}")
     public ResponseEntity<Appointment> getById(@PathVariable Long id) {
@@ -69,31 +70,34 @@ public class AppointmentController {
 
     @PostMapping("/add")
     public ResponseEntity<AppointmentResponseDTO> create(@RequestBody AppointmentRequestDTO dto) {
-        // Pobierz obiekty powiązane po ID z DTO
+        // Pobierz powiązane encje
         Doctor doctor = doctorService.getDoctorById(dto.getDoctorId())
                 .orElseThrow(() -> new IllegalArgumentException("Doctor not found"));
-        Patient patient = patientService.getPatientById(dto.getPatientId())
-                .orElseThrow(() -> new IllegalArgumentException("Patient not found"));
+
         MedicalHistory medicalHistory = null;
         if (dto.getMedicalHistoryId() != null) {
             medicalHistory = medicalHistoryService.getById(dto.getMedicalHistoryId())
                     .orElseThrow(() -> new IllegalArgumentException("Medical history not found"));
+        } else {
+            throw new IllegalArgumentException("Medical history is required.");
         }
 
-        // Stwórz encję Appointment na podstawie DTO i powiązanych encji
+        // Stwórz encję Appointment bez pola patient
         Appointment toCreate = new Appointment(
                 dto.getReason(),
                 dto.getStatus(),
                 dto.getAppointmentDate(),
-                null, // appointmentTime - nie używamy na razie
+                null, // appointmentTime - opcjonalne
                 doctor,
-                patient,
                 medicalHistory
         );
 
         Appointment created = appointmentService.create(toCreate);
 
-        // Zwróć DTO odpowiedzi
+        // Wyciągnij pacjenta przez medicalHistory
+        Patient patient = created.getMedicalHistory().getPatient();
+
+        // Zbuduj DTO odpowiedzi
         AppointmentResponseDTO response = new AppointmentResponseDTO(
                 created.getId(),
                 created.getReason(),
@@ -105,18 +109,19 @@ public class AppointmentController {
                         created.getDoctor().getLastName()
                 ),
                 new AppointmentResponseDTO.PatientShortInfo(
-                        created.getPatient().getId(),
-                        created.getPatient().getFirstName(),
-                        created.getPatient().getLastName(),
-                        created.getPatient().getDateOfBirth(),
-                        created.getPatient().getGender(),
-                        created.getPatient().getEmail(),
-                        created.getPatient().getMobile()
+                        patient.getId(),
+                        patient.getFirstName(),
+                        patient.getLastName(),
+                        patient.getDateOfBirth(),
+                        patient.getGender(),
+                        patient.getEmail(),
+                        patient.getMobile()
                 )
         );
 
         return ResponseEntity.status(201).body(response);
     }
+
 
     @PutMapping("/update/{id}")
     public ResponseEntity<Appointment> update(@PathVariable Long id, @RequestBody Appointment updatedData) {
@@ -130,12 +135,12 @@ public class AppointmentController {
         return ResponseEntity.noContent().build();
     }
 
-    @GetMapping("/report")
-    public ResponseEntity<List<AppointmentReportDTO>> getAppointmentsByPatientAndMonth(
-            @RequestParam Long patientId,
-            @RequestParam int year,
-            @RequestParam int month) {
-        return ResponseEntity.ok(service.getAppointmentsByPatientAndMonth(patientId, year, month));
-    }
+//    @GetMapping("/report")
+//    public ResponseEntity<List<AppointmentReportDTO>> getAppointmentsByPatientAndMonth(
+//            @RequestParam Long patientId,
+//            @RequestParam int year,
+//            @RequestParam int month) {
+//        return ResponseEntity.ok(service.getAppointmentsByPatientAndMonth(patientId, year, month));
+//    }
 
 }
