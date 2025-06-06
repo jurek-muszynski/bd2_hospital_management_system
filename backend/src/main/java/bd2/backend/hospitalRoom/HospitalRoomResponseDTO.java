@@ -9,24 +9,19 @@ public class HospitalRoomResponseDTO {
     private String type;
     private Integer capacity;
     private Integer floor;
-    private String isOccupied;
     private DepartmentShortInfo department;
 
-    public HospitalRoomResponseDTO(Long id,
-                                 String type,
-                                 Integer capacity,
-                                 Integer floor,
-                                 String isOccupied,
-                                 DepartmentShortInfo department) {
+    public HospitalRoomResponseDTO() {
+    }
+
+    public HospitalRoomResponseDTO(Long id, String type, Integer capacity, Integer floor, DepartmentShortInfo department) {
         this.id = id;
         this.type = type;
         this.capacity = capacity;
         this.floor = floor;
-        this.isOccupied = isOccupied;
         this.department = department;
     }
 
-    // Getters only
     public Long getId() {
         return id;
     }
@@ -43,10 +38,6 @@ public class HospitalRoomResponseDTO {
         return floor;
     }
 
-    public String getIsOccupied() {
-        return isOccupied;
-    }
-
     public DepartmentShortInfo getDepartment() {
         return department;
     }
@@ -55,6 +46,9 @@ public class HospitalRoomResponseDTO {
     public static class DepartmentShortInfo {
         private Long id;
         private String name;
+
+        public DepartmentShortInfo() {
+        }
 
         public DepartmentShortInfo(Long id, String name) {
             this.id = id;

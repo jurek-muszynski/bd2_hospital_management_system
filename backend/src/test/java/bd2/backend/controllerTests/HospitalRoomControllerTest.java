@@ -36,30 +36,31 @@ class HospitalRoomControllerTest {
     @Autowired private ObjectMapper objectMapper;
 
     private HospitalRoom testRoom;
-    private Department testDept;
+    private Department testDepartment;
     private HospitalRoomRequestDTO testRequestDTO;
     private HospitalRoomResponseDTO testResponseDTO;
 
     @BeforeEach
     void setUp() {
-        testDept = new Department();
-        ReflectionTestUtils.setField(testDept, "id", 50L);
-        testDept.setName("Test Department");
+        // Set up test department
+        testDepartment = new Department();
+        ReflectionTestUtils.setField(testDepartment, "id", 1L);
+        testDepartment.setName("Cardiology");
 
+        // Set up test room
         testRoom = new HospitalRoom();
         ReflectionTestUtils.setField(testRoom, "id", 1L);
         testRoom.setType("ICU");
         testRoom.setCapacity(2);
         testRoom.setFloor(3);
-        testRoom.setIsOccupied("N");
-        testRoom.setDepartment(testDept);
+        testRoom.setDepartment(testDepartment);
 
+        // Set up test DTOs
         testRequestDTO = new HospitalRoomRequestDTO(
                 "ICU",
                 2,
                 3,
-                "N",
-                50L
+                1L
         );
 
         testResponseDTO = new HospitalRoomResponseDTO(
@@ -67,11 +68,7 @@ class HospitalRoomControllerTest {
                 "ICU",
                 2,
                 3,
-                "N",
-                new HospitalRoomResponseDTO.DepartmentShortInfo(
-                        50L,
-                        "Test Department"
-                )
+                new HospitalRoomResponseDTO.DepartmentShortInfo(1L, "Cardiology")
         );
     }
 
@@ -80,11 +77,10 @@ class HospitalRoomControllerTest {
     void getAll_ShouldReturnAll() throws Exception {
         HospitalRoom other = new HospitalRoom();
         ReflectionTestUtils.setField(other, "id", 2L);
-        other.setType("Ward");
+        other.setType("Standard");
         other.setCapacity(4);
         other.setFloor(2);
-        other.setIsOccupied("Y");
-        other.setDepartment(testDept);  // Use the same department
+        other.setDepartment(testDepartment);
 
         when(service.getAll()).thenReturn(Arrays.asList(testRoom, other));
 
@@ -93,12 +89,10 @@ class HospitalRoomControllerTest {
                 .andExpect(jsonPath("$", hasSize(2)))
                 .andExpect(jsonPath("$[0].id").value(1))
                 .andExpect(jsonPath("$[0].type").value("ICU"))
-                .andExpect(jsonPath("$[0].department.id").value(50))
-                .andExpect(jsonPath("$[0].department.name").value("Test Department"))
-                .andExpect(jsonPath("$[1].id").value(2))
-                .andExpect(jsonPath("$[1].type").value("Ward"))
-                .andExpect(jsonPath("$[1].department.id").value(50))
-                .andExpect(jsonPath("$[1].department.name").value("Test Department"));
+                .andExpect(jsonPath("$[0].capacity").value(2))
+                .andExpect(jsonPath("$[0].floor").value(3))
+                .andExpect(jsonPath("$[0].department.id").value(1))
+                .andExpect(jsonPath("$[0].department.name").value("Cardiology"));
     }
 
     @Test @WithMockUser(roles="ADMIN")
@@ -110,14 +104,16 @@ class HospitalRoomControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.type").value("ICU"))
-                .andExpect(jsonPath("$.department.id").value(50))
-                .andExpect(jsonPath("$.department.name").value("Test Department"));
+                .andExpect(jsonPath("$.capacity").value(2))
+                .andExpect(jsonPath("$.floor").value(3))
+                .andExpect(jsonPath("$.department.id").value(1))
+                .andExpect(jsonPath("$.department.name").value("Cardiology"));
     }
 
     @Test @WithMockUser(roles="ADMIN")
     @DisplayName("POST /api/hospitalRooms/add → create room")
     void create_ShouldReturnCreated() throws Exception {
-        when(departmentService.getDepartmentById(50L)).thenReturn(Optional.of(testDept));
+        when(departmentService.getDepartmentById(1L)).thenReturn(Optional.of(testDepartment));
         when(service.create(any(HospitalRoom.class))).thenReturn(testRoom);
 
         mockMvc.perform(post("/api/hospitalRooms/add")
@@ -128,30 +124,30 @@ class HospitalRoomControllerTest {
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.type").value("ICU"))
                 .andExpect(jsonPath("$.capacity").value(2))
-                .andExpect(jsonPath("$.department.id").value(50))
-                .andExpect(jsonPath("$.department.name").value("Test Department"));
+                .andExpect(jsonPath("$.floor").value(3))
+                .andExpect(jsonPath("$.department.id").value(1))
+                .andExpect(jsonPath("$.department.name").value("Cardiology"));
     }
 
     @Test @WithMockUser(roles="ADMIN")
     @DisplayName("PUT /api/hospitalRooms/update/{id} → update room")
     void update_ShouldReturnUpdated() throws Exception {
         HospitalRoomRequestDTO updateDTO = new HospitalRoomRequestDTO(
-                "Ward",
+                "Standard",
                 4,
                 2,
-                "Y",
-                50L
+                1L
         );
 
         HospitalRoom updated = new HospitalRoom();
         ReflectionTestUtils.setField(updated, "id", 1L);
-        updated.setType("Ward");
+        updated.setType("Standard");
         updated.setCapacity(4);
         updated.setFloor(2);
-        updated.setIsOccupied("Y");
-        updated.setDepartment(testDept);
+        updated.setDepartment(testDepartment);
 
-        when(departmentService.getDepartmentById(50L)).thenReturn(Optional.of(testDept));
+        when(service.getById(1L)).thenReturn(Optional.of(testRoom));
+        when(departmentService.getDepartmentById(1L)).thenReturn(Optional.of(testDepartment));
         when(service.update(eq(1L), any(HospitalRoom.class))).thenReturn(updated);
 
         mockMvc.perform(put("/api/hospitalRooms/update/{id}", 1L)
@@ -159,15 +155,17 @@ class HospitalRoomControllerTest {
                         .contentType("application/json")
                         .content(objectMapper.writeValueAsString(updateDTO)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.type").value("Ward"))
-                .andExpect(jsonPath("$.isOccupied").value("Y"))
-                .andExpect(jsonPath("$.department.id").value(50))
-                .andExpect(jsonPath("$.department.name").value("Test Department"));
+                .andExpect(jsonPath("$.type").value("Standard"))
+                .andExpect(jsonPath("$.capacity").value(4))
+                .andExpect(jsonPath("$.floor").value(2))
+                .andExpect(jsonPath("$.department.id").value(1))
+                .andExpect(jsonPath("$.department.name").value("Cardiology"));
     }
 
     @Test @WithMockUser(roles="ADMIN")
     @DisplayName("DELETE /api/hospitalRooms/delete/{id} → delete room")
     void delete_ShouldReturnNoContent() throws Exception {
+        when(service.getById(1L)).thenReturn(Optional.of(testRoom));
         doNothing().when(service).delete(1L);
 
         mockMvc.perform(delete("/api/hospitalRooms/delete/{id}", 1L)
