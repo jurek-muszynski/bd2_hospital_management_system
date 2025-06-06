@@ -1,5 +1,7 @@
 package bd2.backend.hospitalRoom;
 
+import bd2.backend.department.Department;
+
 /**
  * DTO used for creating or updating a hospital room.
  * Contains only the necessary fields that can be modified.
@@ -8,21 +10,15 @@ public class HospitalRoomRequestDTO {
     private String type;
     private Integer capacity;
     private Integer floor;
-    private String isOccupied;
     private Long departmentId;
 
     public HospitalRoomRequestDTO() {
     }
 
-    public HospitalRoomRequestDTO(String type,
-                                Integer capacity,
-                                Integer floor,
-                                String isOccupied,
-                                Long departmentId) {
+    public HospitalRoomRequestDTO(String type, Integer capacity, Integer floor, Long departmentId) {
         this.type = type;
         this.capacity = capacity;
         this.floor = floor;
-        this.isOccupied = isOccupied;
         this.departmentId = departmentId;
     }
 
@@ -49,14 +45,6 @@ public class HospitalRoomRequestDTO {
 
     public void setFloor(Integer floor) {
         this.floor = floor;
-    }
-
-    public String getIsOccupied() {
-        return isOccupied;
-    }
-
-    public void setIsOccupied(String isOccupied) {
-        this.isOccupied = isOccupied;
     }
 
     public Long getDepartmentId() {

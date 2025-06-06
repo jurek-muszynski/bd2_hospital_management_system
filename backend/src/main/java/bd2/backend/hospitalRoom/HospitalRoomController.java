@@ -4,97 +4,101 @@ package bd2.backend.hospitalRoom;
 import bd2.backend.department.Department;
 import bd2.backend.department.DepartmentService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/hospitalRooms")
 public class HospitalRoomController {
 
-    private final HospitalRoomService hospitalRoomService;
+    private final HospitalRoomService service;
     private final DepartmentService departmentService;
 
     @Autowired
-    public HospitalRoomController(HospitalRoomService hospitalRoomService, DepartmentService departmentService) {
-        this.hospitalRoomService = hospitalRoomService;
+    public HospitalRoomController(HospitalRoomService service, DepartmentService departmentService) {
+        this.service = service;
         this.departmentService = departmentService;
     }
 
-    // GET /api/hospitalRooms/all
     @GetMapping("/all")
     public List<HospitalRoomResponseDTO> getAll() {
-        return hospitalRoomService.getAll().stream()
+        return service.getAll().stream()
                 .map(this::convertToResponseDTO)
                 .collect(Collectors.toList());
     }
 
-    // GET /api/hospitalRooms/get/{id}
     @GetMapping("/get/{id}")
     public ResponseEntity<HospitalRoomResponseDTO> getById(@PathVariable Long id) {
-        return hospitalRoomService.getById(id)
-                .map(this::convertToResponseDTO)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        Optional<HospitalRoom> room = service.getById(id);
+        return room.map(value -> ResponseEntity.ok(convertToResponseDTO(value)))
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
-    // POST /api/hospitalRooms/add
     @PostMapping("/add")
     public ResponseEntity<HospitalRoomResponseDTO> create(@RequestBody HospitalRoomRequestDTO dto) {
-        Department department = departmentService.getDepartmentById(dto.getDepartmentId())
-                .orElseThrow(() -> new IllegalArgumentException("Department not found"));
+        Optional<Department> department = departmentService.getDepartmentById(dto.getDepartmentId());
+        if (department.isEmpty()) {
+            return ResponseEntity.badRequest().build();
+        }
 
-        HospitalRoom room = new HospitalRoom(
-                dto.getType(),
-                dto.getCapacity(),
-                dto.getFloor(),
-                dto.getIsOccupied(),
-                department
-        );
+        HospitalRoom room = new HospitalRoom();
+        room.setType(dto.getType());
+        room.setCapacity(dto.getCapacity());
+        room.setFloor(dto.getFloor());
+        room.setDepartment(department.get());
 
-        HospitalRoom created = hospitalRoomService.create(room);
-        return ResponseEntity.status(201).body(convertToResponseDTO(created));
+        HospitalRoom created = service.create(room);
+        return new ResponseEntity<>(convertToResponseDTO(created), HttpStatus.CREATED);
     }
 
-    // PUT /api/hospitalRooms/update/{id}
     @PutMapping("/update/{id}")
-    public ResponseEntity<HospitalRoomResponseDTO> update(@PathVariable Long id,
-                                                        @RequestBody HospitalRoomRequestDTO dto) {
-        Department department = departmentService.getDepartmentById(dto.getDepartmentId())
-                .orElseThrow(() -> new IllegalArgumentException("Department not found"));
+    public ResponseEntity<HospitalRoomResponseDTO> update(@PathVariable Long id, @RequestBody HospitalRoomRequestDTO dto) {
+        Optional<HospitalRoom> existingRoom = service.getById(id);
+        if (existingRoom.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
 
-        HospitalRoom room = new HospitalRoom(
-                dto.getType(),
-                dto.getCapacity(),
-                dto.getFloor(),
-                dto.getIsOccupied(),
-                department
-        );
+        Optional<Department> department = departmentService.getDepartmentById(dto.getDepartmentId());
+        if (department.isEmpty()) {
+            return ResponseEntity.badRequest().build();
+        }
 
-        HospitalRoom updated = hospitalRoomService.update(id, room);
+        HospitalRoom room = existingRoom.get();
+        room.setType(dto.getType());
+        room.setCapacity(dto.getCapacity());
+        room.setFloor(dto.getFloor());
+        room.setDepartment(department.get());
+
+        HospitalRoom updated = service.update(id, room);
         return ResponseEntity.ok(convertToResponseDTO(updated));
     }
 
-    // DELETE /api/hospitalRooms/delete/{id}
     @DeleteMapping("/delete/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
-        hospitalRoomService.delete(id);
+        if (service.getById(id).isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+        service.delete(id);
         return ResponseEntity.noContent().build();
     }
 
     private HospitalRoomResponseDTO convertToResponseDTO(HospitalRoom room) {
+        HospitalRoomResponseDTO.DepartmentShortInfo departmentInfo = new HospitalRoomResponseDTO.DepartmentShortInfo(
+                room.getDepartment().getId(),
+                room.getDepartment().getName()
+        );
+
         return new HospitalRoomResponseDTO(
                 room.getId(),
                 room.getType(),
                 room.getCapacity(),
                 room.getFloor(),
-                room.getIsOccupied(),
-                new HospitalRoomResponseDTO.DepartmentShortInfo(
-                        room.getDepartment().getId(),
-                        room.getDepartment().getName()
-                )
+                departmentInfo
         );
     }
 }
