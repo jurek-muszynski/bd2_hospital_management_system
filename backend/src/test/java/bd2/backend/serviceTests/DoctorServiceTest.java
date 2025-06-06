@@ -50,7 +50,7 @@ class DoctorServiceTest {
     void setUp() {
         doctorService = new DoctorService(doctorRepository, departmentRepository, shiftRepository);
 
-        testDepartment = new Department("Cardiology", "123-456-789", null, null);
+        testDepartment = new Department("Cardiology", "123-456-789", null);
         ReflectionTestUtils.setField(testDepartment, "id", 1L);
 
         testDoctor = new Doctor(
@@ -145,9 +145,9 @@ class DoctorServiceTest {
     @DisplayName("getAvailableDoctorsForDate should return only available doctors from multiple doctors across departments")
     void getAvailableDoctorsForDate_ShouldReturnOnlyAvailableDoctors() {
         // Create departments
-        Department cardiologyDept = new Department("Cardiology", "123-456-789", null, null);
-        Department orthopeadicsDept = new Department("Orthopeadics", "111-222-333", null, null);
-        Department dentalDept = new Department("Stomatology", "444-555-666", null, null);
+        Department cardiologyDept = new Department("Cardiology", "123-456-789", null);
+        Department orthopeadicsDept = new Department("Orthopeadics", "111-222-333", null);
+        Department dentalDept = new Department("Stomatology", "444-555-666", null);
 
         ReflectionTestUtils.setField(cardiologyDept, "id", 1L);
         ReflectionTestUtils.setField(orthopeadicsDept, "id", 11L);

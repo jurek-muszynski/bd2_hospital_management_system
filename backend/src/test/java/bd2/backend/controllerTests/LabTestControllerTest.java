@@ -65,7 +65,7 @@ public class LabTestControllerTest {
         headDoctor.setSpecialization("management");
 
         // Departament
-        Department department = new Department("Oncology", "123456789", location, headDoctor);
+        Department department = new Department("Oncology", "123456789", location);
         ReflectionTestUtils.setField(department, "id", 3L);
 
         Doctor doctor = new Doctor("House", "Gregory", LocalDate.of(1970, 1, 1), "M",

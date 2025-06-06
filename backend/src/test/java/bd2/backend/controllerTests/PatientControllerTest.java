@@ -67,7 +67,7 @@ class PatientControllerTest {
         headDoctor.setSpecialization("management");
 
         // Departament
-        Department department = new Department("Oncology", "123456789", location, headDoctor);
+        Department department = new Department("Oncology", "123456789", location);
         ReflectionTestUtils.setField(department, "id", 3L);
 
         // Lekarz
@@ -160,7 +160,7 @@ class PatientControllerTest {
         headDoctor.setSpecialization("management");
 
         // Departament
-        Department department = new Department("Oncology", "123456789", location, headDoctor);
+        Department department = new Department("Oncology", "123456789", location);
         ReflectionTestUtils.setField(department, "id", 3L);
 
         // Lekarz
