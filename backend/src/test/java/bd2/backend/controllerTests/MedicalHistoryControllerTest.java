@@ -63,16 +63,15 @@ public class MedicalHistoryControllerTest {
         headDoctor.setEmail("head.doctor@example.com");
         headDoctor.setMobile("000111222");
         headDoctor.setAddress("HQ");
-        headDoctor.setRole("Doctor");
         headDoctor.setSpecialization("management");
 
         // Departament
-        Department department = new Department("Oncology", "123456789", location, headDoctor);
+        Department department = new Department("Oncology", "123456789", location);
         ReflectionTestUtils.setField(department, "id", 3L);
 
         // Lekarz
         Doctor doctor = new Doctor("John", "Doe", LocalDate.of(1980, 1, 1), "M",
-                "john.doe@example.com", "123456789", "Street 1", "Doctor", "oncologist", department);
+                "john.doe@example.com", "123456789", "Street 1", "oncologist", department);
         ReflectionTestUtils.setField(doctor, "id", 1L);
 
         // Pacjent
@@ -85,14 +84,12 @@ public class MedicalHistoryControllerTest {
         patient.setEmail("jane.smith@example.com");
         patient.setMobile("987654321");
         patient.setAddress("Street 2");
-        patient.setRole("Patient");
 
         // Historia medyczna
-        MedicalHistory history = new MedicalHistory(LocalDate.of(2024, 1, 1), LocalDate.of(2024, 12, 31), doctor, patient);
+        MedicalHistory history = new MedicalHistory(LocalDate.of(2024, 1, 1), patient);
         ReflectionTestUtils.setField(history, "id", 100L);
-        patient.setMedicalHistory(history);
 
-        testHistory = new MedicalHistory(LocalDate.of(2024, 1, 1), LocalDate.of(2024, 12, 31), doctor, patient);
+        testHistory = new MedicalHistory(LocalDate.of(2024, 1, 1), patient);
         ReflectionTestUtils.setField(testHistory, "id", 200L);
     }
 
@@ -116,7 +113,6 @@ public class MedicalHistoryControllerTest {
         mockMvc.perform(get("/api/medical-history/get/{id}", 200L))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(200))
-                .andExpect(jsonPath("$.doctor.id").value(1))
                 .andExpect(jsonPath("$.patient.id").value(2));
     }
 

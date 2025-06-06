@@ -34,18 +34,30 @@ public class PatientService {
         Patient patient = repo.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient not found"));
 
-        patient.setFirstName(details.getFirstName());
-        patient.setLastName(details.getLastName());
-        patient.setDateOfBirth(details.getDateOfBirth());
-        patient.setGender(details.getGender());
-        patient.setEmail(details.getEmail());
-        patient.setMobile(details.getMobile());
-        patient.setAddress(details.getAddress());
-        patient.setRole(details.getRole());
-        patient.setMedicalHistory(details.getMedicalHistory());
-
+        if (details.getFirstName() != null) {
+            patient.setFirstName(details.getFirstName());
+        }
+        if (details.getLastName() != null) {
+            patient.setLastName(details.getLastName());
+        }
+        if (details.getDateOfBirth() != null) {
+            patient.setDateOfBirth(details.getDateOfBirth());
+        }
+        if (details.getGender() != null) {
+            patient.setGender(details.getGender());
+        }
+        if (details.getEmail() != null) {
+            patient.setEmail(details.getEmail());
+        }
+        if (details.getMobile() != null) {
+            patient.setMobile(details.getMobile());
+        }
+        if (details.getAddress() != null) {
+            patient.setAddress(details.getAddress());
+        }
         return repo.save(patient);
     }
+
 
     public void deletePatient(Long id) {
         if (!repo.existsById(id)) {
