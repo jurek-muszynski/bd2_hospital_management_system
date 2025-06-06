@@ -4,9 +4,16 @@ import bd2.backend.doctor.Doctor;
 import bd2.backend.patient.Patient;
 import bd2.backend.hospitalRoom.HospitalRoom;
 import bd2.backend.medicalProcedure.MedicalProcedure;
+import com.fasterxml.jackson.annotation.JsonIdentityInfo;
+import com.fasterxml.jackson.annotation.ObjectIdGenerators;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 
+
+@JsonIdentityInfo(
+        generator = ObjectIdGenerators.PropertyGenerator.class,
+        property = "id",
+        scope = ScheduledProcedure.class)
 @Entity
 @Table(name = "scheduled_medical_procedures")
 public class ScheduledProcedure {
@@ -29,19 +36,22 @@ public class ScheduledProcedure {
     @Column(name = "status", length = 1, nullable = false)
     private String status; // czy tu nie powinien być char tak jak w Modelu?
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @Column(name = "procedure_time", nullable = false)
+    private Float procedureTime;
+
+    @ManyToOne(optional = false)
     @JoinColumn(name = "hospital_room_id", nullable = false)
     private HospitalRoom hospitalRoom;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(optional = false)
     @JoinColumn(name = "medical_procedure_id", nullable = false)
     private MedicalProcedure medicalProcedure;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(optional = false)
     @JoinColumn(name = "doctor_id", nullable = false)
     private Doctor doctor;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(optional = false)
     @JoinColumn(name = "patient_id", nullable = false)
     private Patient patient;
 
@@ -63,6 +73,10 @@ public class ScheduledProcedure {
 
     public Long getId() {
         return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
     }
 
     public LocalDate getDate() {
@@ -106,5 +120,28 @@ public class ScheduledProcedure {
     }
     public void setPatient(Patient patient) {
         this.patient = patient;
+    }
+
+    public Float getProcedureTime() {
+        return procedureTime;
+    }
+
+    public void setProcedureTime(Float procedureTime) {
+        this.procedureTime = procedureTime;
+    }
+
+
+    @Override
+    public String toString() {
+        return "ScheduledProcedure{" +
+                "id=" + id +
+                ", date=" + date +
+                ", status='" + status + '\'' +
+                ", procedureTime=" + procedureTime +
+                ", hospitalRoom=" + hospitalRoom +
+                ", medicalProcedure=" + medicalProcedure +
+                ", doctor=" + doctor +
+                ", patient=" + patient +
+                '}';
     }
 }

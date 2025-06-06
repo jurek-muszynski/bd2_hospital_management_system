@@ -1,4 +1,4 @@
-package bd2.backend.dto;
+package bd2.backend.common;
 
 import java.time.LocalDate;
 
@@ -12,7 +12,6 @@ public class PersonDTO {
     private String email;
     private String mobile;
     private String address;
-    private String role;
 
     // Default constructor
     public PersonDTO() {
@@ -20,7 +19,7 @@ public class PersonDTO {
 
     // All-args constructor
     public PersonDTO(Long id, String firstName, String lastName, LocalDate dateOfBirth,
-                     String gender, String email, String mobile, String address, String role) {
+                     String gender, String email, String mobile, String address) {
         this.id = id;
         this.firstName = firstName;
         this.lastName = lastName;
@@ -29,7 +28,6 @@ public class PersonDTO {
         this.email = email;
         this.mobile = mobile;
         this.address = address;
-        this.role = role;
     }
 
     // Getters and setters
@@ -98,11 +96,4 @@ public class PersonDTO {
         this.address = address;
     }
 
-    public String getRole() {
-        return role;
-    }
-
-    public void setRole(String role) {
-        this.role = role;
-    }
 }

@@ -155,6 +155,7 @@ class ScheduledProcedureControllerTest {
         other.setMedicalProcedure(otherMP);
         other.setDoctor(otherDoctor);
         other.setPatient(otherPatient);
+        other.setProcedureTime(2f);
 
         when(service.getAll()).thenReturn(Arrays.asList(testSP, other));
 
@@ -176,7 +177,8 @@ class ScheduledProcedureControllerTest {
                 .andExpect(jsonPath("$.status").value("S"))
                 .andExpect(jsonPath("$.hospitalRoom.id").value(5))
                 .andExpect(jsonPath("$.doctor.id").value(3))
-                .andExpect(jsonPath("$.patient.id").value(4));
+                .andExpect(jsonPath("$.patient.id").value(4))
+                .andExpect(jsonPath("$.procedureTime").value(3f));
     }
 
     @Test
@@ -194,7 +196,8 @@ class ScheduledProcedureControllerTest {
                 .andExpect(jsonPath("$.medicalProcedure.id").value(7))
                 .andExpect(jsonPath("$.hospitalRoom.id").value(5))
                 .andExpect(jsonPath("$.doctor.id").value(3))
-                .andExpect(jsonPath("$.patient.id").value(4));
+                .andExpect(jsonPath("$.patient.id").value(4))
+                .andExpect(jsonPath("$.procedureTime").value(3f));
     }
 
     @Test
@@ -225,6 +228,7 @@ class ScheduledProcedureControllerTest {
         updated.setMedicalProcedure(updatedMP);
         updated.setDoctor(updatedDoctor);
         updated.setPatient(updatedPatient);
+        updated.setProcedureTime(4f);
 
         ScheduledProcedureRequestDTO updatedDTO = new ScheduledProcedureRequestDTO(
             LocalDate.of(2025, 6, 3),
@@ -248,7 +252,8 @@ class ScheduledProcedureControllerTest {
                 .andExpect(jsonPath("$.status").value("C"))
                 .andExpect(jsonPath("$.hospitalRoom.id").value(5))
                 .andExpect(jsonPath("$.doctor.id").value(3))
-                .andExpect(jsonPath("$.patient.id").value(4));
+                .andExpect(jsonPath("$.patient.id").value(4))
+                .andExpect(jsonPath("$.procedureTime").value(4f));
     }
 
     @Test

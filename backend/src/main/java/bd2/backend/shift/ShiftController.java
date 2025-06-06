@@ -1,9 +1,11 @@
 package bd2.backend.shift;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -50,5 +52,19 @@ public class ShiftController {
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         service.delete(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/report")
+    public ResponseEntity<List<ShiftReportDTO>> getShiftReportByDate(
+            @RequestParam("date") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date
+    ) {
+        List<ShiftReportDTO> reports = service.getShiftReportsByDate(date);
+        return ResponseEntity.ok(reports);
+    }
+
+    @GetMapping("/available-shifts/{doctorId}")
+    public ResponseEntity<List<AvailableShiftDTO>> getAvailableShifts(@PathVariable Long doctorId) {
+        List<AvailableShiftDTO> shifts = service.getAvailableShiftsForDoctor(doctorId);
+        return ResponseEntity.ok(shifts);
     }
 }

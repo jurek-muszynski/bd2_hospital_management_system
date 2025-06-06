@@ -1,8 +1,16 @@
 package bd2.backend.medicalProcedure;
 
+import bd2.backend.medicalHistory.MedicalHistory;
+import com.fasterxml.jackson.annotation.JsonIdentityInfo;
+import com.fasterxml.jackson.annotation.ObjectIdGenerators;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 
+
+@JsonIdentityInfo(
+        generator = ObjectIdGenerators.PropertyGenerator.class,
+        property = "id",
+        scope = MedicalProcedure.class)
 @Entity
 @Table(name = "medical_procedure")
 public class MedicalProcedure {
