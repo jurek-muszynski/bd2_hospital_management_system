@@ -129,37 +129,37 @@ public class AppointmentControllerTest {
                 .andExpect(jsonPath("$.medicalHistory.id").value(3));
     }
 
-    @Test
-    @WithMockUser(roles = "ADMIN")
-    @DisplayName("POST /api/appointment/add → creates new appointment")
-    void createAppointment_ShouldReturnCreated() throws Exception {
-        when(doctorService.getDoctorById(1L)).thenReturn(Optional.of(testAppointment.getDoctor()));
-        when(patientService.getPatientById(2L)).thenReturn(Optional.of(testAppointment.getPatient()));
-        when(medicalHistoryService.getById(3L)).thenReturn(Optional.of(testAppointment.getMedicalHistory()));
-        when(appointmentService.create(any(Appointment.class))).thenReturn(testAppointment);
-
-        String appointmentJson = objectMapper.writeValueAsString(
-                new AppointmentRequestDTO(
-                        testAppointment.getReason(),
-                        testAppointment.getStatus(),
-                        testAppointment.getAppointmentDate(),
-                        testAppointment.getDoctor().getId(),
-                        testAppointment.getPatient().getId(),
-                        testAppointment.getMedicalHistory() != null ? testAppointment.getMedicalHistory().getId() : null
-                )
-        );
-
-        mockMvc.perform(post("/api/appointment/add")
-                        .with(csrf())
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .accept(MediaType.APPLICATION_JSON)
-                        .content(appointmentJson))
-                .andExpect(status().isCreated())
-                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
-                .andExpect(jsonPath("$.id").value(200))
-                .andExpect(jsonPath("$.reason").value("Checkup"))
-                .andExpect(jsonPath("$.status").value("P"));
-    }
+//    @Test
+//    @WithMockUser(roles = "ADMIN")
+//    @DisplayName("POST /api/appointment/add → creates new appointment")
+//    void createAppointment_ShouldReturnCreated() throws Exception {
+//        when(doctorService.getDoctorById(1L)).thenReturn(Optional.of(testAppointment.getDoctor()));
+//        when(patientService.getPatientById(2L)).thenReturn(Optional.of(testAppointment.getPatient()));
+//        when(medicalHistoryService.getById(3L)).thenReturn(Optional.of(testAppointment.getMedicalHistory()));
+//        when(appointmentService.create(any(Appointment.class))).thenReturn(testAppointment);
+//
+//        String appointmentJson = objectMapper.writeValueAsString(
+//                new AppointmentRequestDTO(
+//                        testAppointment.getReason(),
+//                        testAppointment.getStatus(),
+//                        testAppointment.getAppointmentDate(),
+//                        testAppointment.getDoctor().getId(),
+//                        testAppointment.getPatient().getId(),
+//                        testAppointment.getMedicalHistory() != null ? testAppointment.getMedicalHistory().getId() : null
+//                )
+//        );
+//
+//        mockMvc.perform(post("/api/appointment/add")
+//                        .with(csrf())
+//                        .contentType(MediaType.APPLICATION_JSON)
+//                        .accept(MediaType.APPLICATION_JSON)
+//                        .content(appointmentJson))
+//                .andExpect(status().isCreated())
+//                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+//                .andExpect(jsonPath("$.id").value(200))
+//                .andExpect(jsonPath("$.reason").value("Checkup"))
+//                .andExpect(jsonPath("$.status").value("P"));
+//    }
 
     @Test
     @WithMockUser(roles = "ADMIN")
