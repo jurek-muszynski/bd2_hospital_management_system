@@ -64,16 +64,15 @@ public class MedicalAuthorityControllerTest {
         headDoctor.setEmail("head.doctor@example.com");
         headDoctor.setMobile("000111222");
         headDoctor.setAddress("HQ");
-        headDoctor.setRole("Doctor");
         headDoctor.setSpecialization("management");
 
         // Departament
-        Department department = new Department("Oncology", "123456789", location, headDoctor);
+        Department department = new Department("Oncology", "123456789", location);
         ReflectionTestUtils.setField(department, "id", 3L);
 
         // Lekarz
         Doctor doctor = new Doctor("John", "Doe", LocalDate.of(1980, 1, 1), "M",
-                "john.doe@example.com", "123456789", "Street 1", "Doctor", "oncologist", department);
+                "john.doe@example.com", "123456789", "Street 1", "oncologist", department);
         ReflectionTestUtils.setField(doctor, "id", 1L);
 
         // Pacjent
@@ -86,17 +85,15 @@ public class MedicalAuthorityControllerTest {
         patient.setEmail("jane.smith@example.com");
         patient.setMobile("987654321");
         patient.setAddress("Street 2");
-        patient.setRole("Patient");
 
         // Historia medyczna
-        MedicalHistory history = new MedicalHistory(LocalDate.of(2024, 1, 1), LocalDate.of(2024, 12, 31), doctor, patient);
+        MedicalHistory history = new MedicalHistory(LocalDate.of(2024, 1, 1), patient);
         ReflectionTestUtils.setField(history, "id", 100L);
-        patient.setMedicalHistory(history);
 
         Authority authority = new Authority(
                 "Mark", "Johnson",
                 LocalDate.of(1970, 6, 5), "M",
-                "mark.johnson@gov.org", "+48987654321", "Gov St 10", "Authority"
+                "mark.johnson@gov.org", "+48987654321", "Gov St 10"
         );
         ReflectionTestUtils.setField(authority, "id", 10L);
 
