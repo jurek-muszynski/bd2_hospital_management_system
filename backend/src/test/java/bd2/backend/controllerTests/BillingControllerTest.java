@@ -58,7 +58,6 @@ public class BillingControllerTest {
         // Historia medyczna
         MedicalHistory history = new MedicalHistory(
                 LocalDate.of(2023, 1, 1),
-                LocalDate.of(2024, 1, 1),
                 patient
         );
         ReflectionTestUtils.setField(history, "id", 2002L);

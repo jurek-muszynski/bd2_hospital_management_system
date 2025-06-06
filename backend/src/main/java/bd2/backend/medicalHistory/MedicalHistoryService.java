@@ -45,7 +45,6 @@ public class MedicalHistoryService {
     public MedicalHistory update(Long id, MedicalHistory updatedData) {
         return repository.findById(id).map(existing -> {
             existing.setStartDate(updatedData.getStartDate());
-            existing.setEndDate(updatedData.getEndDate());
 
             if (updatedData.getPatient() == null || updatedData.getPatient().getId() == null) {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Patient ID is required");

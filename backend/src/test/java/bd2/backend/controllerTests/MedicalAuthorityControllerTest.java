@@ -87,7 +87,7 @@ public class MedicalAuthorityControllerTest {
         patient.setAddress("Street 2");
 
         // Historia medyczna
-        MedicalHistory history = new MedicalHistory(LocalDate.of(2024, 1, 1), LocalDate.of(2024, 12, 31), patient);
+        MedicalHistory history = new MedicalHistory(LocalDate.of(2024, 1, 1), patient);
         ReflectionTestUtils.setField(history, "id", 100L);
 
         Authority authority = new Authority(

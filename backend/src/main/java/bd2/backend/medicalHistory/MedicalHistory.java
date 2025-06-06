@@ -32,19 +32,16 @@ public class MedicalHistory {
 
     private LocalDate startDate;
 
-    private LocalDate endDate;
-
 
     @OneToOne
-    @JoinColumn(name = "patient_id", nullable = false)
+    @JoinColumn(name = "patient_id", nullable = false, unique = true)
     private Patient patient;
 
     public MedicalHistory() {
     }
 
-    public MedicalHistory(LocalDate startDate, LocalDate endDate, Patient patient) {
+    public MedicalHistory(LocalDate startDate, Patient patient) {
         this.startDate = startDate;
-        this.endDate = endDate;
         this.patient = patient;
     }
 
@@ -64,14 +61,6 @@ public class MedicalHistory {
         this.startDate = startDate;
     }
 
-    public LocalDate getEndDate() {
-        return endDate;
-    }
-
-    public void setEndDate(LocalDate endDate) {
-        this.endDate = endDate;
-    }
-
     public Patient getPatient() {
         return patient;
     }
@@ -85,7 +74,6 @@ public class MedicalHistory {
         return "MedicalHistory{" +
                 "id=" + id +
                 ", startDate=" + startDate +
-                ", endDate=" + endDate +
                 ", patient=" + patient +
                 '}';
     }
