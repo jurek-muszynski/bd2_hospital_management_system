@@ -58,7 +58,7 @@ public class AppointmentControllerTest {
         ReflectionTestUtils.setField(headDoctor, "id", 99L);
 
         // Department
-        Department department = new Department("Diagnostics", "123-456-789", location, headDoctor);
+        Department department = new Department("Diagnostics", "123-456-789", location);
         ReflectionTestUtils.setField(department, "id", 20L);
 
         // Proper doctor with Department

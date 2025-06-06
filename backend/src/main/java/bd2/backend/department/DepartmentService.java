@@ -1,7 +1,5 @@
 package bd2.backend.department;
 
-import bd2.backend.doctor.Doctor;
-import bd2.backend.doctor.DoctorRepository;
 import bd2.backend.location.Location;
 import bd2.backend.location.LocationRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,17 +15,13 @@ public class DepartmentService {
 
     private final DepartmentRepository repo;
     private final LocationRepository locationRepository;
-    private final DoctorRepository doctorRepository;
 
     @Autowired
     public DepartmentService(
             DepartmentRepository repo,
-            LocationRepository locationRepository,
-            DoctorRepository doctorRepository
-    ) {
+            LocationRepository locationRepository) {
         this.repo = repo;
         this.locationRepository = locationRepository;
-        this.doctorRepository = doctorRepository;
     }
 
     public List<Department> getAllDepartments() {
@@ -45,11 +39,6 @@ public class DepartmentService {
             department.setLocation(location);
         }
 
-        if (department.getHeadDoctor() != null && department.getHeadDoctor().getId() != null) {
-            Doctor doctor = doctorRepository.findById(department.getHeadDoctor().getId())
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Doctor not found"));
-            department.setHeadDoctor(doctor);
-        }
 
         return repo.save(department);
     }
@@ -70,12 +59,6 @@ public class DepartmentService {
             Location location = locationRepository.findById(details.getLocation().getId())
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Location not found"));
             dept.setLocation(location);
-        }
-
-        if (details.getHeadDoctor() != null && details.getHeadDoctor().getId() != null) {
-            Doctor doctor = doctorRepository.findById(details.getHeadDoctor().getId())
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Doctor not found"));
-            dept.setHeadDoctor(doctor);
         }
 
         return repo.save(dept);

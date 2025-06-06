@@ -1,8 +1,6 @@
 package bd2.backend.department;
 
-import bd2.backend.authority.Authority;
 import bd2.backend.location.Location;
-import bd2.backend.doctor.Doctor;
 import com.fasterxml.jackson.annotation.JsonIdentityInfo;
 import com.fasterxml.jackson.annotation.ObjectIdGenerators;
 import jakarta.persistence.*;
@@ -40,18 +38,12 @@ public class Department {
     @JoinColumn(name = "location_id", nullable = false)
     private Location location;
 
-    // relacja jeden-do-jednego: każdy departament ma swojego lekarza-kierownika
-    @OneToOne(optional = false)
-    @JoinColumn(name = "doctor_id", nullable = false, unique = true)
-    private Doctor headDoctor;
-
     public Department() {}
 
-    public Department(String name, String phoneNumber, Location location, Doctor headDoctor) {
+    public Department(String name, String phoneNumber, Location location) {
         this.name = name;
         this.phoneNumber = phoneNumber;
         this.location = location;
-        this.headDoctor = headDoctor;
     }
 
     public Long getId() {
@@ -80,10 +72,4 @@ public class Department {
         this.location = location;
     }
 
-    public Doctor getHeadDoctor() {
-        return headDoctor;
-    }
-    public void setHeadDoctor(Doctor headDoctor) {
-        this.headDoctor = headDoctor;
-    }
 }

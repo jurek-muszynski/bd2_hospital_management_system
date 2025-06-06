@@ -3,7 +3,6 @@ package bd2.backend.controllerTests;
 import bd2.backend.department.Department;
 import bd2.backend.department.DepartmentController;
 import bd2.backend.department.DepartmentService;
-import bd2.backend.doctor.Doctor;
 import bd2.backend.location.Location;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
@@ -41,14 +40,10 @@ class DepartmentControllerTest {
     private ObjectMapper objectMapper;
 
     private Department testDepartment;
-    private Doctor testDoctor;
     private Location testLocation;
 
     @BeforeEach
     void setUp() {
-        // prepare doctor
-        testDoctor = new Doctor();
-        ReflectionTestUtils.setField(testDoctor, "id", 10L);
 
         // prepare location
         testLocation = new Location();
@@ -61,7 +56,6 @@ class DepartmentControllerTest {
         testDepartment.setName("Cardiology");
         testDepartment.setPhoneNumber("123-456");
         testDepartment.setLocation(testLocation);
-        testDepartment.setHeadDoctor(testDoctor);
     }
 
     @Test
@@ -74,7 +68,6 @@ class DepartmentControllerTest {
         another.setPhoneNumber("654-321");
         ReflectionTestUtils.setField(testLocation, "id", 3L);  // reuse testLocation or create new
         another.setLocation(testLocation);
-        another.setHeadDoctor(testDoctor);
 
         when(departmentService.getAllDepartments())
                 .thenReturn(Arrays.asList(testDepartment, another));
@@ -96,8 +89,7 @@ class DepartmentControllerTest {
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.name").value("Cardiology"))
                 .andExpect(jsonPath("$.location.id").value(2))
-                .andExpect(jsonPath("$.location.name").value("Main Hospital"))
-                .andExpect(jsonPath("$.headDoctor.id").value(10));
+                .andExpect(jsonPath("$.location.name").value("Main Hospital"));
     }
 
     @Test
@@ -130,7 +122,6 @@ class DepartmentControllerTest {
         updated.setName("Oncology");
         updated.setPhoneNumber("999-888");
         updated.setLocation(updatedLocation);
-        updated.setHeadDoctor(testDoctor);
 
         when(departmentService.updateDepartment(eq(1L), any(Department.class)))
                 .thenReturn(updated);
