@@ -1,6 +1,9 @@
-// src/main/java/bd2/backend/hospitalbed/HospitalBedService.java
 package bd2.backend.hospitalBed;
 
+import bd2.backend.hospitalRoom.HospitalRoom;
+import bd2.backend.hospitalRoom.HospitalRoomRepository;
+import bd2.backend.patient.Patient;
+import bd2.backend.patient.PatientRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -12,40 +15,73 @@ import java.util.Optional;
 @Service
 public class HospitalBedService {
 
-    private final HospitalBedRepository repo;
+    private final HospitalBedRepository bedRepository;
+    private final HospitalRoomRepository roomRepository;
+    private final PatientRepository patientRepository;
 
     @Autowired
-    public HospitalBedService(HospitalBedRepository repo) {
-        this.repo = repo;
+    public HospitalBedService(
+            HospitalBedRepository bedRepository,
+            HospitalRoomRepository roomRepository,
+            PatientRepository patientRepository
+    ) {
+        this.bedRepository = bedRepository;
+        this.roomRepository = roomRepository;
+        this.patientRepository = patientRepository;
     }
 
     public List<HospitalBed> getAll() {
-        return repo.findAll();
+        return bedRepository.findAll();
     }
 
     public Optional<HospitalBed> getById(Long id) {
-        return repo.findById(id);
+        return bedRepository.findById(id);
     }
 
     public HospitalBed create(HospitalBed bed) {
-        return repo.save(bed);
+        HospitalRoom room = roomRepository.findById(bed.getHospitalRoom().getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "HospitalRoom not found"));
+
+        Patient patient = patientRepository.findById(bed.getPatient().getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient not found"));
+
+        bed.setHospitalRoom(room);
+        bed.setPatient(patient);
+
+        return bedRepository.save(bed);
     }
 
     public HospitalBed update(Long id, HospitalBed details) {
-        HospitalBed bed = repo.findById(id)
+        HospitalBed bed = bedRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "HospitalBed not found"));
-        bed.setIsOccupied(details.getIsOccupied());
-        bed.setOccupiedFromDate(details.getOccupiedFromDate());
-        bed.setOccupiedToDate(details.getOccupiedToDate());
-        bed.setHospitalRoom(details.getHospitalRoom());
-        bed.setPatient(details.getPatient());
-        return repo.save(bed);
+
+        if (details.getOccupiedFromDate() != null) {
+            bed.setOccupiedFromDate(details.getOccupiedFromDate());
+        }
+        if (details.getOccupiedToDate() != null) {
+            bed.setOccupiedToDate(details.getOccupiedToDate());
+        }
+
+        if (details.getHospitalRoom() != null && details.getHospitalRoom().getId() != null) {
+            HospitalRoom room = roomRepository.findById(details.getHospitalRoom().getId())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "HospitalRoom not found"));
+            bed.setHospitalRoom(room);
+        }
+
+        if (details.getPatient() != null && details.getPatient().getId() != null) {
+            Patient patient = patientRepository.findById(details.getPatient().getId())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient not found"));
+            bed.setPatient(patient);
+        }
+
+        return bedRepository.save(bed);
     }
 
+
     public void delete(Long id) {
-        if (!repo.existsById(id)) {
+        if (!bedRepository.existsById(id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "HospitalBed not found");
         }
-        repo.deleteById(id);
+        bedRepository.deleteById(id);
     }
 }

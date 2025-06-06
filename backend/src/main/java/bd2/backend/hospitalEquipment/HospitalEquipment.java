@@ -2,9 +2,16 @@
 package bd2.backend.hospitalEquipment;
 
 import bd2.backend.hospitalRoom.HospitalRoom;
+import com.fasterxml.jackson.annotation.JsonIdentityInfo;
+import com.fasterxml.jackson.annotation.ObjectIdGenerators;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 
+
+@JsonIdentityInfo(
+        generator = ObjectIdGenerators.PropertyGenerator.class,
+        property = "id",
+        scope = HospitalEquipment.class)
 @Entity
 @Table(name = "hospital_equipment")
 public class HospitalEquipment {
@@ -36,7 +43,7 @@ public class HospitalEquipment {
     @Column(name = "last_maintenance_date")
     private LocalDate lastMaintenanceDate;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(optional = false)
     @JoinColumn(name = "hospital_room_id", nullable = false)
     private HospitalRoom hospitalRoom;
 

@@ -4,9 +4,14 @@ package bd2.backend.medicalAuthority;
 import bd2.backend.patient.Patient;
 import bd2.backend.authority.Authority;
 
+import com.fasterxml.jackson.annotation.JsonIdentityInfo;
+import com.fasterxml.jackson.annotation.ObjectIdGenerators;
 import jakarta.persistence.*;
 
-
+@JsonIdentityInfo(
+        generator = ObjectIdGenerators.PropertyGenerator.class,
+        property = "id",
+        scope = MedicalAuthority.class)
 @Entity
 @Table(name = "medicalAuthority")
 public class MedicalAuthority {

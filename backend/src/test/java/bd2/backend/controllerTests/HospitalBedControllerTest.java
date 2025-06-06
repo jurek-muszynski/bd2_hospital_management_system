@@ -51,7 +51,6 @@ class HospitalBedControllerTest {
 
         testBed = new HospitalBed();
         ReflectionTestUtils.setField(testBed, "id", 1L);
-        testBed.setIsOccupied("Y");
         testBed.setOccupiedFromDate(LocalDate.of(2025,5,1));
         testBed.setOccupiedToDate(LocalDate.of(2025,5,10));
         testBed.setHospitalRoom(testRoom);
@@ -79,8 +78,7 @@ class HospitalBedControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.hospitalRoom.id").value(100))
-                .andExpect(jsonPath("$.patient.id").value(200))
-                .andExpect(jsonPath("$.isOccupied").value("Y"));
+                .andExpect(jsonPath("$.patient.id").value(200));
     }
 
     @Test @WithMockUser(roles="ADMIN")
@@ -102,7 +100,6 @@ class HospitalBedControllerTest {
     void update_ShouldReturnUpdated() throws Exception {
         HospitalBed updated = new HospitalBed();
         ReflectionTestUtils.setField(updated, "id", 1L);
-        updated.setIsOccupied("N");
         updated.setOccupiedFromDate(LocalDate.of(2025,5,2));
         updated.setOccupiedToDate(LocalDate.of(2025,5,12));
         updated.setHospitalRoom(testRoom);
@@ -115,7 +112,6 @@ class HospitalBedControllerTest {
                         .contentType("application/json")
                         .content(objectMapper.writeValueAsString(updated)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.isOccupied").value("N"))
                 .andExpect(jsonPath("$.occupiedToDate").value("2025-05-12"));
     }
 
