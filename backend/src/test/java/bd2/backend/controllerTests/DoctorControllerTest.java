@@ -1,5 +1,7 @@
 package bd2.backend.controllerTests;
 
+import bd2.backend.department.Department;
+import bd2.backend.department.DepartmentService;
 import bd2.backend.doctor.Doctor;
 import bd2.backend.doctor.DoctorController;
 import bd2.backend.doctor.DoctorService;
@@ -23,6 +25,7 @@ import java.util.Arrays;
 import java.util.Optional;
 
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.is;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
@@ -40,15 +43,28 @@ class DoctorControllerTest {
     @MockBean
     private DoctorService doctorService;
 
+    @MockBean
+    private DepartmentService departmentService;
+
     @Autowired
     private ObjectMapper objectMapper;
 
     private Doctor testDoctor;
     private Shift testShift;
     private DoctorWithShiftDTO testDoctorWithShift;
+    private Department testDepartment;
 
     @BeforeEach
     void setUp() {
+
+        // przygotowanie Department
+        testDepartment = new Department();
+        ReflectionTestUtils.setField(testDepartment, "id", 5L);
+        testDepartment.setName("Cardiology");
+        testDepartment.setPhoneNumber("123-456");
+        testDepartment.setLocation(null);     // pominięcie Location dla uproszczenia
+
+        // przygotowanie Doctor
         testDoctor = new Doctor(
                 "Alice",
                 "Smith",
@@ -58,7 +74,7 @@ class DoctorControllerTest {
                 "+48123456789",
                 "123 Main St",
                 "Cardiology",
-                null  // headDepartment will be set below
+                testDepartment  // powiązanie z departamentem
         );
         ReflectionTestUtils.setField(testDoctor, "id", 1L);
         testShift = new Shift(
@@ -75,12 +91,33 @@ class DoctorControllerTest {
     @WithMockUser(roles = "ADMIN")
     @DisplayName("GET /api/doctors/all → return all doctors")
     void getAllDoctors_ShouldReturnAll() throws Exception {
+        Doctor other = new Doctor();
+        ReflectionTestUtils.setField(other, "id", 2L);
+        other.setFirstName("Bob");
+        other.setLastName("Brown");
+        other.setSpecialization("Neurology");
+        other.setDepartment(testDepartment);
+
         when(doctorService.getAllDoctors())
-                .thenReturn(Arrays.asList(testDoctor, new Doctor()));
+                .thenReturn(Arrays.asList(testDoctor, other));
 
         mockMvc.perform(get("/api/doctors/all"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(2)));
+                .andExpect(jsonPath("$", hasSize(2)))
+                // Pierwszy lekarz (testDoctor)
+                .andExpect(jsonPath("$[0].id", is(1)))
+                .andExpect(jsonPath("$[0].firstName", is("Alice")))
+                .andExpect(jsonPath("$[0].lastName", is("Smith")))
+                .andExpect(jsonPath("$[0].specialization", is("Cardiology")))
+                .andExpect(jsonPath("$[0].departmentInfo.id", is(5)))
+                .andExpect(jsonPath("$[0].departmentInfo.name", is("Cardiology")))
+                 // Drugi lekarz (other)
+                .andExpect(jsonPath("$[1].id", is(2)))
+                .andExpect(jsonPath("$[1].firstName", is("Bob")))
+                .andExpect(jsonPath("$[1].lastName", is("Brown")))
+                .andExpect(jsonPath("$[1].specialization", is("Neurology")))
+                .andExpect(jsonPath("$[1].departmentInfo.id", is(5)))
+                .andExpect(jsonPath("$[1].departmentInfo.name", is("Cardiology")));
     }
 
     @Test
@@ -91,9 +128,12 @@ class DoctorControllerTest {
 
         mockMvc.perform(get("/api/doctors/get/{id}", 1L))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(1))
-                .andExpect(jsonPath("$.firstName").value("Alice"))
-                .andExpect(jsonPath("$.specialization").value("Cardiology"));
+                .andExpect(jsonPath("$.id", is(1)))
+                .andExpect(jsonPath("$.firstName", is("Alice")))
+                .andExpect(jsonPath("$.lastName", is("Smith")))
+                .andExpect(jsonPath("$.specialization", is("Cardiology")))
+                .andExpect(jsonPath("$.departmentInfo.id", is(5)))
+                .andExpect(jsonPath("$.departmentInfo.name", is("Cardiology")));
     }
 
     @Test
@@ -107,15 +147,21 @@ class DoctorControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(testDoctor)))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id").value(1))
-                .andExpect(jsonPath("$.lastName").value("Smith"));
+                .andExpect(jsonPath("$.id", is(1)))
+                .andExpect(jsonPath("$.firstName", is("Alice")))
+                .andExpect(jsonPath("$.lastName", is("Smith")))
+                .andExpect(jsonPath("$.specialization", is("Cardiology")))
+                .andExpect(jsonPath("$.dateOfBirth", is("1980-05-15")))
+                .andExpect(jsonPath("$.departmentInfo.id", is(5)))
+                .andExpect(jsonPath("$.departmentInfo.name", is("Cardiology")));
     }
 
     @Test
     @WithMockUser(roles = "ADMIN")
     @DisplayName("PUT /api/doctors/update/{id} → update doctor")
     void updateDoctor_ShouldReturnUpdatedDoctor() throws Exception {
-        Doctor updated = new Doctor(
+        // Przygotuj zmienionego lekarza wraz z nową danymi, ale ten sam departament
+        Doctor updatedDoc = new Doctor(
                 "Alice",
                 "Johnson",
                 LocalDate.of(1980, 5, 15),
@@ -124,19 +170,23 @@ class DoctorControllerTest {
                 "+48123456789",
                 "123 Main St",
                 "Cardiology",
-                null
+                testDepartment
         );
-        ReflectionTestUtils.setField(updated, "id", 1L);
+        ReflectionTestUtils.setField(updatedDoc, "id", 1L);
 
-        when(doctorService.updateDoctor(eq(1L), any(Doctor.class))).thenReturn(updated);
+        when(doctorService.updateDoctor(eq(1L), any(Doctor.class))).thenReturn(updatedDoc);
 
         mockMvc.perform(put("/api/doctors/update/{id}", 1L)
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(updated)))
+                        .content(objectMapper.writeValueAsString(updatedDoc)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.lastName").value("Johnson"))
-                .andExpect(jsonPath("$.email").value("alice.johnson@example.com"));
+                .andExpect(jsonPath("$.id", is(1)))
+                .andExpect(jsonPath("$.firstName", is("Alice")))
+                .andExpect(jsonPath("$.lastName", is("Johnson")))
+                .andExpect(jsonPath("$.specialization", is("Cardiology")))
+                .andExpect(jsonPath("$.departmentInfo.id", is(5)))
+                .andExpect(jsonPath("$.departmentInfo.name", is("Cardiology")));
     }
 
     @Test

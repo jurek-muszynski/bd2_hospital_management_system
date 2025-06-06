@@ -1,0 +1,42 @@
+variables:
+  FRONTEND_IMAGE: 
+    description: "Docker image for the frontend (Node)"
+    value: "node:20"
+  FRONTEND_DIRECTORY:
+    description: "Frontend directory"
+    value: "frontend"
+
+default:
+  tags:
+    - hospital-runner
+
+stages:
+  - lint
+  - build
+  - test
+
+.frontend-template:
+  image: $FRONTEND_IMAGE
+  before_script:
+    - cd $FRONTEND_DIRECTORY
+    - npm ci
+  script:
+    - $FRONTEND_CMD
+
+lint-frontend:
+  stage: lint
+  extends: .frontend-template
+  variables:
+    FRONTEND_CMD: "npm run lint"
+
+build-frontend:
+  stage: build
+  extends: .frontend-template
+  variables:
+    FRONTEND_CMD: "npm run build"
+
+test-frontend:
+  stage: test
+  extends: .frontend-template
+  variables:
+    FRONTEND_CMD: "npm test"

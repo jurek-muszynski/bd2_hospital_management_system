@@ -34,8 +34,8 @@ public class Doctor extends Person {
     private String specialization;
 
     // relacja wiele-do-jednego: wielu lekarzy może być w jednym departamencie
-    @ManyToOne
-    @JoinColumn(name = "department_id")
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "department_id", nullable = false)
     private Department department;
 
     public Doctor() {

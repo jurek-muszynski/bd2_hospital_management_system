@@ -4,6 +4,7 @@ import bd2.backend.department.Department;
 import bd2.backend.department.DepartmentController;
 import bd2.backend.department.DepartmentService;
 import bd2.backend.location.Location;
+import bd2.backend.location.LocationService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -19,6 +20,7 @@ import java.util.Arrays;
 import java.util.Optional;
 
 import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.is;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
@@ -36,6 +38,9 @@ class DepartmentControllerTest {
     @MockBean
     private DepartmentService departmentService;
 
+    @MockBean
+    private LocationService locationService;
+
     @Autowired
     private ObjectMapper objectMapper;
 
@@ -45,12 +50,12 @@ class DepartmentControllerTest {
     @BeforeEach
     void setUp() {
 
-        // prepare location
+        // przygotowanie lokalizacji
         testLocation = new Location();
         ReflectionTestUtils.setField(testLocation, "id", 2L);
         testLocation.setName("Main Hospital");
 
-        // prepare department
+        // przygotowanie departamentu
         testDepartment = new Department();
         ReflectionTestUtils.setField(testDepartment, "id", 1L);
         testDepartment.setName("Cardiology");
@@ -68,13 +73,30 @@ class DepartmentControllerTest {
         another.setPhoneNumber("654-321");
         ReflectionTestUtils.setField(testLocation, "id", 3L);  // reuse testLocation or create new
         another.setLocation(testLocation);
+        Location loc2 = new Location();
+        ReflectionTestUtils.setField(loc2, "id", 3L);
+        loc2.setName("East Hospital");
+        another.setLocation(loc2);
 
         when(departmentService.getAllDepartments())
                 .thenReturn(Arrays.asList(testDepartment, another));
 
         mockMvc.perform(get("/api/departments/all"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(2)));
+                .andExpect(jsonPath("$", hasSize(2)))
+                // pierwszy element:
+                .andExpect(jsonPath("$[0].id", is(1)))
+                .andExpect(jsonPath("$[0].name", is("Cardiology")))
+                .andExpect(jsonPath("$[0].phoneNumber", is("123-456")))
+                .andExpect(jsonPath("$[0].location.id", is(3)))
+                .andExpect(jsonPath("$[0].location.name", is("Main Hospital")))
+
+                // drugi element:
+                .andExpect(jsonPath("$[1].id", is(2)))
+                .andExpect(jsonPath("$[1].name", is("Neurology")))
+                .andExpect(jsonPath("$[1].phoneNumber", is("654-321")))
+                .andExpect(jsonPath("$[1].location.id", is(3)))
+                .andExpect(jsonPath("$[1].location.name", is("East Hospital")));
     }
 
     @Test
