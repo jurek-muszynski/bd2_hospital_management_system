@@ -9,6 +9,7 @@ import java.time.LocalDate;
 public class ScheduledProcedureRequestDTO {
     private LocalDate date;
     private Character status;
+    private Float procedureTime;
     private Long hospitalRoomId;
     private Long medicalProcedureId;
     private Long doctorId;
@@ -19,12 +20,14 @@ public class ScheduledProcedureRequestDTO {
 
     public ScheduledProcedureRequestDTO(LocalDate date,
                                       Character status,
+                                      Float procedureTime,
                                       Long hospitalRoomId,
                                       Long medicalProcedureId,
                                       Long doctorId,
                                       Long patientId) {
         this.date = date;
         this.status = status;
+        this.procedureTime = procedureTime;
         this.hospitalRoomId = hospitalRoomId;
         this.medicalProcedureId = medicalProcedureId;
         this.doctorId = doctorId;
@@ -46,6 +49,14 @@ public class ScheduledProcedureRequestDTO {
 
     public void setStatus(Character status) {
         this.status = status;
+    }
+
+    public Float getProcedureTime() {
+        return procedureTime;
+    }
+
+    public void setProcedureTime(Float procedureTime) {
+        this.procedureTime = procedureTime;
     }
 
     public Long getHospitalRoomId() {
