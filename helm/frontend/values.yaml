@@ -10,7 +10,7 @@ image:
 
 service:
   name: "hospital-frontend-service"
-  serviceType: ClusterIP
+  serviceType: NodePort
   port: 8080
 
 resources:
