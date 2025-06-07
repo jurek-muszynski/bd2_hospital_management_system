@@ -21,6 +21,20 @@ spec:
           ports:
             - containerPort: {{ .Values.frontend.containerPort }}
           imagePullPolicy: ""
+          livenesProbe:
+            httpGet:
+              path: /
+              port: {{ .Values.frontend.containerPort }}
+            initialDelaySeconds: 10
+            periodSeconds: 15
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /
+              port: {{ .Values.frontend.containerPort }}
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            failureThreshold: 3
           resources:
             requests:
               cpu: {{ .Values.resources.requests.cpu | default "50m" }}
