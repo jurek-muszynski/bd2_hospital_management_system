@@ -21,7 +21,7 @@ spec:
           ports:
             - containerPort: {{ .Values.frontend.containerPort }}
           imagePullPolicy: ""
-          livenesProbe:
+          livenessProbe:
             httpGet:
               path: /
               port: {{ .Values.frontend.containerPort }}
