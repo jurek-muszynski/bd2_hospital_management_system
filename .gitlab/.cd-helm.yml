@@ -7,7 +7,8 @@ variables:
   BACKEND_DIRECTORY: "backend"
   FRONTEND_DIRECTORY: "frontend"
 
-include: ".auth-template.yml"
+include: 
+  - local: .gitlab/.auth-template.yml
 
 default:
   tags:
