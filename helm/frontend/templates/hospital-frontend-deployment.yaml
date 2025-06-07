@@ -20,7 +20,7 @@ spec:
               value: "{{ .Values.backend.host }}"
           ports:
             - containerPort: {{ .Values.frontend.containerPort }}
-          imagePullPolicy: ""
+          imagePullPolicy: "Always"
           livenessProbe:
             httpGet:
               path: /
