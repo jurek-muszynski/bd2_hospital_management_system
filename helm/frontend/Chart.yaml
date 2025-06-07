@@ -1,0 +1,4 @@
+apiVersion: v2
+name: hospital-frontend
+description: A react + vite frontend Helm chart for Kubernetes
+version: 1.0.0

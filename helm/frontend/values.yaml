@@ -1,0 +1,28 @@
+replicaCount: 2
+
+frontend:
+  containerName: "hospital-frontend"
+  containerPort: 80
+
+image:
+  repository: "europe-central2-docker.pkg.dev/bd2-hospital-mgmt/bd2-hospital-mgmt-docker-repo/hospital/frontend"
+  tag: "latest"
+
+service:
+  name: "hospital-frontend-service"
+  type: ClusterIP
+  port: 8080
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 250m
+    memory: 256Mi
+
+ingress:
+  host: "" # jeśli nie masz domeny, zostaw puste (możesz później zaktualizować)
+  tls:
+    enabled: false
+    secretName: "" # podaj nazwę secreta TLS gdy korzystasz z HTTPS

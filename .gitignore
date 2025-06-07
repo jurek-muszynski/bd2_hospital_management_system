@@ -4,3 +4,5 @@
 # env
 *.env
 
+# docker-compose for local development
+docker-compose.yaml

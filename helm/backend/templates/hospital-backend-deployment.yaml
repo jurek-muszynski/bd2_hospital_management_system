@@ -21,18 +21,14 @@ spec:
             - configMapRef:
                 name: "{{ .Release.Name }}-backend-config"
           imagePullPolicy: Always
-
-          # —    Liveness probe: restart if health endpoint unresponsive
           livenessProbe:
             httpGet:
               path: /actuator/health/liveness
               port: {{ .Values.backend.containerPort }}
-            initialDelaySeconds: 10    # wait for app start
+            initialDelaySeconds: 10    
             periodSeconds: 30
             failureThreshold: 3
             timeoutSeconds: 5
-
-          # —    Readiness probe: mark pod Ready only once healthy
           readinessProbe:
             httpGet:
               path: /actuator/health/readiness
