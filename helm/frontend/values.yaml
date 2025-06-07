@@ -10,7 +10,7 @@ image:
 
 service:
   name: "hospital-frontend-service"
-  type: ClusterIP
+  serviceType: ClusterIP
   port: 8080
 
 resources:
