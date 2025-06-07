@@ -76,7 +76,7 @@ helm-deploy:
         --set config.database="$POSTGRES_DB"
 
     - |
-      helm upgrade --install hospital helm/backend \
+      helm upgrade --install hospital-backend helm/backend \
         --namespace application --create-namespace \
         --set backend.image.repository="$GCP_REGION-docker.pkg.dev/$GCP_PROJECT_ID/$GCP_ARTIFACT_REGISTRY_REPO/hospital/backend" \
         --set backend.image.tag="$CI_COMMIT_TAG" \
