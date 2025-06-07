@@ -1,5 +1,7 @@
 package bd2.backend.department;
 
+import bd2.backend.location.Location;
+import bd2.backend.location.LocationRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -12,10 +14,14 @@ import java.util.Optional;
 public class DepartmentService {
 
     private final DepartmentRepository repo;
+    private final LocationRepository locationRepository;
 
     @Autowired
-    public DepartmentService(DepartmentRepository repo) {
+    public DepartmentService(
+            DepartmentRepository repo,
+            LocationRepository locationRepository) {
         this.repo = repo;
+        this.locationRepository = locationRepository;
     }
 
     public List<Department> getAllDepartments() {
@@ -27,6 +33,13 @@ public class DepartmentService {
     }
 
     public Department createDepartment(Department department) {
+        if (department.getLocation() != null && department.getLocation().getId() != null) {
+            Location location = locationRepository.findById(department.getLocation().getId())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Location not found"));
+            department.setLocation(location);
+        }
+
+
         return repo.save(department);
     }
 
@@ -34,13 +47,23 @@ public class DepartmentService {
         Department dept = repo.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Department not found"));
 
-        dept.setName(details.getName());
-        dept.setPhoneNumber(details.getPhoneNumber());
-        dept.setLocation(details.getLocation());
-        dept.setHeadDoctor(details.getHeadDoctor());
+        if (details.getName() != null) {
+            dept.setName(details.getName());
+        }
+
+        if (details.getPhoneNumber() != null) {
+            dept.setPhoneNumber(details.getPhoneNumber());
+        }
+
+        if (details.getLocation() != null && details.getLocation().getId() != null) {
+            Location location = locationRepository.findById(details.getLocation().getId())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Location not found"));
+            dept.setLocation(location);
+        }
 
         return repo.save(dept);
     }
+
 
     public void deleteDepartment(Long id) {
         if (!repo.existsById(id)) {

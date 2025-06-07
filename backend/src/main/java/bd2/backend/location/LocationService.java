@@ -33,7 +33,7 @@ public class LocationService {
     public Location updateLocation(Long id, Location details) {
         Location loc = repo.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Location not found"));
-        loc.setName(details.getName());
+        if (loc.getName() != null) loc.setName(details.getName());
         return repo.save(loc);
     }
 

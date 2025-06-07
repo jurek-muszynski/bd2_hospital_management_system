@@ -34,10 +34,10 @@ public class MedicalProcedureService {
         MedicalProcedure mp = repo.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "MedicalProcedure not found"));
 
-        mp.setName(details.getName());
-        mp.setDescription(details.getDescription());
-        mp.setCost(details.getCost());
-        mp.setDuration(details.getDuration());
+        if(details.getName() != null) mp.setName(details.getName());
+        if(details.getDescription() != null) mp.setDescription(details.getDescription());
+        if(details.getCost() != null) mp.setCost(details.getCost());
+        if(details.getDuration() != null) mp.setDuration(details.getDuration());
 
         return repo.save(mp);
     }

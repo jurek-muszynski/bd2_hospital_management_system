@@ -55,12 +55,12 @@ public class ShiftControllerTest {
 
 
         // Department
-        Department department = new Department("Diagnostics", "123-456-789", location, doctor);
+        Department department = new Department("Diagnostics", "123-456-789", location);
         ReflectionTestUtils.setField(department, "id", 20L);
 
         testShift = new Shift(
                 LocalDate.of(2025, 5, 1),
-                LocalDate.of(2025, 5, 2),
+                8f,
                 department,
                 doctor
         );
@@ -88,7 +88,7 @@ public class ShiftControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(100))
                 .andExpect(jsonPath("$.department.id").value(20))
-                .andExpect(jsonPath("$.doctor").value(1)); // tu zmiana z patient na doctor
+                .andExpect(jsonPath("$.doctor.id").value(1)); // tu zmiana z patient na doctor
     }
 
     @Test
@@ -104,7 +104,7 @@ public class ShiftControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(100))
                 .andExpect(jsonPath("$.department.id").value(20))
-                .andExpect(jsonPath("$.doctor").value(1)); // tu też
+                .andExpect(jsonPath("$.doctor.id").value(1)); // tu też
     }
 
     @Test

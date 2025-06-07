@@ -51,8 +51,7 @@ class AuthorityControllerTest {
                 "F",
                 "anna.kowalska@example.com",
                 "+48123456789",
-                "123 Main St",
-                "Admin"
+                "123 Main St"
         );
         ReflectionTestUtils.setField(testAuthority, "id", 1L);
     }
@@ -107,8 +106,7 @@ class AuthorityControllerTest {
                 "F",
                 "anna.nowak@example.com",
                 "+48123456789",
-                "123 Main St",
-                "Admin"
+                "123 Main St"
         );
         ReflectionTestUtils.setField(updated, "id", 1L);
         when(authorityService.updateAuthority(eq(1L), any(Authority.class))).thenReturn(updated);

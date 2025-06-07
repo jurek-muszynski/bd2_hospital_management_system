@@ -58,8 +58,6 @@ public class BillingControllerTest {
         // Historia medyczna
         MedicalHistory history = new MedicalHistory(
                 LocalDate.of(2023, 1, 1),
-                LocalDate.of(2024, 1, 1),
-                doctor,
                 patient
         );
         ReflectionTestUtils.setField(history, "id", 2002L);
@@ -72,8 +70,6 @@ public class BillingControllerTest {
         patient.setEmail("alice@example.com");
         patient.setMobile("+48123456789");
         patient.setAddress("Main St 1");
-        patient.setRole("Patient");
-        patient.setMedicalHistory(history);
 
         // Faktura
         testBilling = new Billing(
