@@ -66,8 +66,6 @@ docker-build-push-frontend:
 helm-deploy:
   extends: .delivery-template
   stage: deploy
-  dependencies: 
-    - docker-build-push
   script:
     - |
       helm upgrade --install postgresql helm/postgresql \
