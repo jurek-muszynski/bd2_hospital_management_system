@@ -17,6 +17,6 @@ server {
     location /app {
         root   /usr/share/nginx/html;
         index  index.html index.htm;
-        try_files $uri /index.html;
+        try_files $uri /app/index.html;
     }
 }
