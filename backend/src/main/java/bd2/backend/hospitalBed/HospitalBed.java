@@ -3,9 +3,16 @@ package bd2.backend.hospitalBed;
 
 import bd2.backend.hospitalRoom.HospitalRoom;
 import bd2.backend.patient.Patient;
+import com.fasterxml.jackson.annotation.JsonIdentityInfo;
+import com.fasterxml.jackson.annotation.ObjectIdGenerators;
 import jakarta.persistence.*;
 import java.time.LocalDate;
 
+
+@JsonIdentityInfo(
+        generator = ObjectIdGenerators.PropertyGenerator.class,
+        property = "id",
+        scope = HospitalBed.class)
 @Entity
 @Table(name = "hospital_bed")
 public class HospitalBed {
@@ -22,8 +29,6 @@ public class HospitalBed {
     )
     private Long id;
 
-    @Column(name = "is_occupied", length = 1)
-    private String isOccupied;
 
     @Column(name = "occupied_from_date")
     private LocalDate occupiedFromDate;
@@ -31,22 +36,20 @@ public class HospitalBed {
     @Column(name = "occupied_to_date")
     private LocalDate occupiedToDate;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(optional = false)
     @JoinColumn(name = "hospital_room_id", nullable = false)
     private HospitalRoom hospitalRoom;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(optional = false)
     @JoinColumn(name = "patient_id", nullable = false)
     private Patient patient;
 
     public HospitalBed() {}
 
-    public HospitalBed(String isOccupied,
-                       LocalDate occupiedFromDate,
+    public HospitalBed(LocalDate occupiedFromDate,
                        LocalDate occupiedToDate,
                        HospitalRoom hospitalRoom,
                        Patient patient) {
-        this.isOccupied = isOccupied;
         this.occupiedFromDate = occupiedFromDate;
         this.occupiedToDate = occupiedToDate;
         this.hospitalRoom = hospitalRoom;
@@ -57,12 +60,6 @@ public class HospitalBed {
         return id;
     }
 
-    public String getIsOccupied() {
-        return isOccupied;
-    }
-    public void setIsOccupied(String isOccupied) {
-        this.isOccupied = isOccupied;
-    }
 
     public LocalDate getOccupiedFromDate() {
         return occupiedFromDate;

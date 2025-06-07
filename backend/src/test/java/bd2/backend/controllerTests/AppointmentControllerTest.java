@@ -58,12 +58,12 @@ public class AppointmentControllerTest {
         ReflectionTestUtils.setField(headDoctor, "id", 99L);
 
         // Department
-        Department department = new Department("Diagnostics", "123-456-789", location, headDoctor);
+        Department department = new Department("Diagnostics", "123-456-789", location);
         ReflectionTestUtils.setField(department, "id", 20L);
 
         // Proper doctor with Department
         Doctor doctor = new Doctor("House", "Gregory", LocalDate.of(1970, 1, 1), "M",
-                "house@example.com", "123456789", "Princeton Street", "Doctor", "diagnostician", department);
+                "house@example.com", "123456789", "Princeton Street", "diagnostician", department);
         ReflectionTestUtils.setField(doctor, "id", 1L);
 
         // Patient stub (needs to be initialized first to use in MedicalHistory)
@@ -71,7 +71,7 @@ public class AppointmentControllerTest {
         ReflectionTestUtils.setField(patient, "id", 2L);
 
         // MedicalHistory
-        MedicalHistory history = new MedicalHistory(LocalDate.of(2023, 1, 1), LocalDate.of(2023, 12, 31), doctor, patient);
+        MedicalHistory history = new MedicalHistory(LocalDate.of(2023, 1, 1), patient);
         ReflectionTestUtils.setField(history, "id", 3L);
 
         // Now that history is built, assign it to the patient
@@ -82,11 +82,9 @@ public class AppointmentControllerTest {
         patient.setEmail("wilson@example.com");
         patient.setMobile("987654321");
         patient.setAddress("Hospital Rd");
-        patient.setRole("Patient");
-        patient.setMedicalHistory(history);
 
         // Appointment
-        testAppointment = new Appointment("Checkup", 'P', LocalDate.of(2025, 6, 1), 10.5f, doctor, patient, history);
+        testAppointment = new Appointment("Checkup", 'P', LocalDate.of(2025, 6, 1), 10.5f, doctor, history);
         ReflectionTestUtils.setField(testAppointment, "id", 200L);
     }
 
@@ -118,8 +116,7 @@ public class AppointmentControllerTest {
                 .andExpect(jsonPath("$.appointmentDate").value("2025-06-01"))
                 .andExpect(jsonPath("$.appointmentTime").value(10.5))
                 .andExpect(jsonPath("$.doctor.id").value(1))
-                .andExpect(jsonPath("$.patient.id").value(2))
-                .andExpect(jsonPath("$.medicalHistory").value(3));
+                .andExpect(jsonPath("$.medicalHistory.id").value(3));
     }
 
     @Test

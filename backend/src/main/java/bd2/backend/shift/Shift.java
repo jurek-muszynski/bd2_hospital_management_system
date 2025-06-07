@@ -1,12 +1,20 @@
 package bd2.backend.shift;
 
 
+import bd2.backend.authority.Authority;
 import bd2.backend.department.Department;
 import bd2.backend.doctor.Doctor;
+import com.fasterxml.jackson.annotation.JsonIdentityInfo;
+import com.fasterxml.jackson.annotation.ObjectIdGenerators;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
 
+
+@JsonIdentityInfo(
+        generator = ObjectIdGenerators.PropertyGenerator.class,
+        property = "id",
+        scope = Shift.class)
 @Entity
 @Table(name = "shift")
 public class Shift {
@@ -23,9 +31,9 @@ public class Shift {
     )
     private Long id;
 
-    private LocalDate startTime;
+    private LocalDate date;
 
-    private LocalDate endTime;
+    private Float timeLeft;
 
     @ManyToOne
     @JoinColumn(name = "department_id")
@@ -38,9 +46,9 @@ public class Shift {
     public Shift() {
     }
 
-    public Shift(LocalDate startTime, LocalDate endTime, Department department, Doctor doctor) {
-        this.startTime = startTime;
-        this.endTime = endTime;
+    public Shift(LocalDate date, Float timeLeft, Department department, Doctor doctor) {
+        this.date = date;
+        this.timeLeft = timeLeft;
         this.department = department;
         this.doctor = doctor;
     }
@@ -53,20 +61,20 @@ public class Shift {
         this.id = id;
     }
 
-    public LocalDate getStartTime() {
-        return startTime;
+    public LocalDate getDate() {
+        return date;
     }
 
-    public void setStartTime(LocalDate startTime) {
-        this.startTime = startTime;
+    public void setDate(LocalDate date) {
+        this.date = date;
     }
 
-    public LocalDate getEndTime() {
-        return endTime;
+    public Float getTimeLeft() {
+        return timeLeft;
     }
 
-    public void setEndTime(LocalDate endTime) {
-        this.endTime = endTime;
+    public void setTimeLeft(Float timeLeft) {
+        this.timeLeft = timeLeft;
     }
 
     public Department getDepartment() {
@@ -89,8 +97,8 @@ public class Shift {
     public String toString() {
         return "Shift{" +
                 "id=" + id +
-                ", startTime=" + startTime +
-                ", endTime=" + endTime +
+                ", date=" + date +
+                ", timeLeft=" + timeLeft +
                 ", department=" + department +
                 ", doctor=" + doctor +
                 '}';

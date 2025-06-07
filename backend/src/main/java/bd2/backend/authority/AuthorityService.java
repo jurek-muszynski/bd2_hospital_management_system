@@ -31,18 +31,33 @@ public class AuthorityService {
     public Authority updateAuthority(Long id, Authority authority) {
         return repository.findById(id)
                 .map(existing -> {
-                    existing.setFirstName(authority.getFirstName());
-                    existing.setLastName(authority.getLastName());
-                    existing.setDateOfBirth(authority.getDateOfBirth());
-                    existing.setGender(authority.getGender());
-                    existing.setEmail(authority.getEmail());
-                    existing.setMobile(authority.getMobile());
-                    existing.setAddress(authority.getAddress());
-                    existing.setRole(authority.getRole());
+                    if (authority.getFirstName() != null) {
+                        existing.setFirstName(authority.getFirstName());
+                    }
+                    if (authority.getLastName() != null) {
+                        existing.setLastName(authority.getLastName());
+                    }
+                    if (authority.getDateOfBirth() != null) {
+                        existing.setDateOfBirth(authority.getDateOfBirth());
+                    }
+                    if (authority.getGender() != null) {
+                        existing.setGender(authority.getGender());
+                    }
+                    if (authority.getEmail() != null) {
+                        existing.setEmail(authority.getEmail());
+                    }
+                    if (authority.getMobile() != null) {
+                        existing.setMobile(authority.getMobile());
+                    }
+                    if (authority.getAddress() != null) {
+                        existing.setAddress(authority.getAddress());
+                    }
+
                     return repository.save(existing);
                 })
                 .orElseThrow(() -> new RuntimeException("Authority not found with id: " + id));
     }
+
 
     public void deleteAuthority(Long id) {
         repository.deleteById(id);

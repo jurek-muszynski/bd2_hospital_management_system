@@ -1,12 +1,12 @@
 package bd2.backend.doctor;
 
-import bd2.backend.department.Department;
-import bd2.backend.department.DepartmentDoctorInfo;
-import bd2.backend.department.DepartmentService;
+import bd2.backend.shift.Shift;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -14,12 +14,10 @@ import java.util.List;
 public class DoctorController {
 
     private final DoctorService doctorService;
-    private final DepartmentService departmentService;
 
     @Autowired
-    public DoctorController(DoctorService doctorService, DepartmentService departmentService) {
+    public DoctorController(DoctorService doctorService) {
         this.doctorService = doctorService;
-        this.departmentService = departmentService;
     }
 
     // GET /api/doctors/all
@@ -36,22 +34,12 @@ public class DoctorController {
                         doctor.getEmail(),
                         doctor.getMobile(),
                         doctor.getAddress(),
-                        doctor.getRole(),
                         doctor.getSpecialization(),
                         new DoctorDepartmentInfo(
                                 doctor.getDepartment().getId(),
-                                doctor.getDepartment().getName(),
-                                doctor.getDepartment().getHeadDoctor() != null ?
-                                        new DepartmentDoctorInfo(
-                                                doctor.getDepartment().getHeadDoctor().getId(),
-                                                doctor.getDepartment().getHeadDoctor().getFirstName(),
-                                                doctor.getDepartment().getHeadDoctor().getLastName()
-                                        ) : new DepartmentDoctorInfo(
-                                        null,
-                                        null,
-                                        null)
+                                doctor.getDepartment().getName())
                         )
-                ))
+                )
                 .toList();
     }
 
@@ -69,47 +57,22 @@ public class DoctorController {
                         doctor.getEmail(),
                         doctor.getMobile(),
                         doctor.getAddress(),
-                        doctor.getRole(),
                         doctor.getSpecialization(),
                         new DoctorDepartmentInfo(
                                 doctor.getDepartment().getId(),
-                                doctor.getDepartment().getName(),
-                                doctor.getDepartment().getHeadDoctor() != null ?
-                                        new DepartmentDoctorInfo(
-                                                doctor.getDepartment().getHeadDoctor().getId(),
-                                                doctor.getDepartment().getHeadDoctor().getFirstName(),
-                                                doctor.getDepartment().getHeadDoctor().getLastName()
-                                        ) : new DepartmentDoctorInfo(
-                                        null,
-                                        null,
-                                        null)
+                                doctor.getDepartment().getName())
                         )
-                ))
+                )
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
-
     }
 
     // POST /api/doctors/add
     @PostMapping("/add")
-    public ResponseEntity<DoctorResponseDTO> create(@RequestBody DoctorRequestDTO dto) {
-        Department dept = departmentService.getDepartmentById(dto.getDepartmentId())
-                .orElseThrow(() -> new IllegalArgumentException("Doctor's department could not be found"));
+    public ResponseEntity<DoctorResponseDTO> create(@RequestBody Doctor doctor) {
 
-        Doctor toCreate = new Doctor(
-                dto.getFirstName(),
-                dto.getLastName(),
-                dto.getDateOfBirth(),
-                dto.getGender(),
-                dto.getEmail(),
-                dto.getMobile(),
-                dto.getAddress(),
-                dto.getRole(),
-                dto.getSpecialization(),
-                dept
-        );
 
-        Doctor created = doctorService.createDoctor(toCreate);
+        Doctor created = doctorService.createDoctor(doctor);
 
         return ResponseEntity.status(201).body(
                 new DoctorResponseDTO(
@@ -121,21 +84,11 @@ public class DoctorController {
                         created.getAddress(),
                         created.getEmail(),
                         created.getMobile(),
-                        created.getRole(),
                         created.getSpecialization(),
                         new DoctorDepartmentInfo(
                                 created.getDepartment().getId(),
-                                created.getDepartment().getName(),
-                                created.getDepartment().getHeadDoctor() != null ?
-                                        new DepartmentDoctorInfo(
-                                                created.getDepartment().getHeadDoctor().getId(),
-                                                created.getDepartment().getHeadDoctor().getFirstName(),
-                                                created.getDepartment().getHeadDoctor().getLastName()
-                                        ) : new DepartmentDoctorInfo(
-                                        null,
-                                        null,
-                                        null)
-                        )
+                                created.getDepartment().getName())
+
                 )
         );
     }
@@ -154,23 +107,13 @@ public class DoctorController {
                         updated.getAddress(),
                         updated.getEmail(),
                         updated.getMobile(),
-                        updated.getRole(),
                         updated.getSpecialization(),
                         new DoctorDepartmentInfo(
                                 doctor.getDepartment().getId(),
-                                doctor.getDepartment().getName(),
-                                doctor.getDepartment().getHeadDoctor() != null ?
-                                        new DepartmentDoctorInfo(
-                                                doctor.getDepartment().getHeadDoctor().getId(),
-                                                doctor.getDepartment().getHeadDoctor().getFirstName(),
-                                                doctor.getDepartment().getHeadDoctor().getLastName()
-                                        ) : new DepartmentDoctorInfo(
-                                        null,
-                                        null,
-                                        null)
+                                doctor.getDepartment().getName())
+
                         )
-                )
-        );
+                );
     }
 
     // DELETE /api/doctors/delete/{id}
@@ -178,5 +121,24 @@ public class DoctorController {
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         doctorService.deleteDoctor(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/available/today")
+    public ResponseEntity<List<DoctorWithShiftDTO>> getAvailableDoctorsForToday() {
+        return ResponseEntity.ok(doctorService.getAvailableDoctorsForToday());
+    }
+
+    @GetMapping("/available")
+    public ResponseEntity<List<DoctorWithShiftDTO>> getAvailableDoctorsForDate(
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
+        return ResponseEntity.ok(doctorService.getAvailableDoctorsForDate(date));
+    }
+
+    @PostMapping("/{doctorId}/availability")
+    public ResponseEntity<Shift> setDoctorAvailability(
+            @PathVariable Long doctorId,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+            @RequestParam boolean isAvailable) {
+        return ResponseEntity.ok(doctorService.setDoctorAvailability(doctorId, date, isAvailable));
     }
 }
