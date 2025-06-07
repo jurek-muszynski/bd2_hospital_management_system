@@ -22,7 +22,7 @@ resources:
     memory: 256Mi
 
 ingress:
-  host: "" # jeśli nie masz domeny, zostaw puste (możesz później zaktualizować)
+  host: ""
   tls:
     enabled: false
-    secretName: "" # podaj nazwę secreta TLS gdy korzystasz z HTTPS
+    secretName: ""

@@ -5,6 +5,7 @@ backend:
   image:
     repository: "europe-central2-docker.pkg.dev/bd2-hospital-mgmt/bd2-hospital-mgmt-docker-repo/hospital/backend"
     tag: "test"
+  host: "hospital-backend-service"
 
 spring:
   service:
