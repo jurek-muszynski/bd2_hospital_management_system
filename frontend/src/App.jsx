@@ -6,7 +6,7 @@ import Home from "./pages/Home/Home";
 import "./styles/index.css"; // Import your global styles
 
 const App = () => (
-  <BrowserRouter>
+  <BrowserRouter basename="/">
     <nav className="navbar">
       <Link to="/" className="navbar-brand">🏥 Szpital im. dr AI</Link>
       <div className="navbar-links">
