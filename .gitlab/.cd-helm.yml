@@ -86,5 +86,5 @@ helm-deploy:
     - |
       helm upgrade --install hospital-frontend helm/frontend \
         --namespace application --create-namespace \
-        --set frontend.image.repository="$GCP_REGION-docker.pkg.dev/$GCP_PROJECT_ID/$GCP_ARTIFACT_REGISTRY_REPO/hospital/frontend" \
-        --set frontend.image.tag="$CI_COMMIT_TAG" \
+        --set image.repository="$GCP_REGION-docker.pkg.dev/$GCP_PROJECT_ID/$GCP_ARTIFACT_REGISTRY_REPO/hospital/frontend" \
+        --set image.tag="$CI_COMMIT_TAG" \
