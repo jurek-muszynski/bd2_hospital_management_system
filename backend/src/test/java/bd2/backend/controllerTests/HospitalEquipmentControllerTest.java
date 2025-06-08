@@ -59,7 +59,8 @@ class HospitalEquipmentControllerTest {
     void getAll_ShouldReturnListOfEquipment() {
         when(service.getAll()).thenReturn(Arrays.asList(equipment));
 
-        List<HospitalEquipmentResponseDTO> result = controller.getAll();
+        ResponseEntity<List<HospitalEquipmentResponseDTO>> response = controller.getAll();
+        List<HospitalEquipmentResponseDTO> result = response.getBody();
 
         assertNotNull(result);
         assertEquals(1, result.size());
@@ -70,8 +71,6 @@ class HospitalEquipmentControllerTest {
         assertEquals(equipment.getDescription(), result.get(0).getDescription());
         assertEquals(equipment.getLastMaintenanceDate(), result.get(0).getLastMaintenanceDate());
         assertEquals(room.getId(), result.get(0).getHospitalRoom().getId());
-        assertEquals(room.getType(), result.get(0).getHospitalRoom().getType());
-        assertEquals(room.getFloor(), result.get(0).getHospitalRoom().getFloor());
     }
 
     @Test
@@ -84,6 +83,7 @@ class HospitalEquipmentControllerTest {
         assertNotNull(response.getBody());
         assertEquals(equipment.getId(), response.getBody().getId());
         assertEquals(equipment.getName(), response.getBody().getName());
+        assertEquals(room.getId(), response.getBody().getHospitalRoom().getId());
     }
 
     @Test
@@ -102,10 +102,11 @@ class HospitalEquipmentControllerTest {
 
         ResponseEntity<HospitalEquipmentResponseDTO> response = controller.create(equipment);
 
-        assertEquals(HttpStatus.CREATED, response.getStatusCode());
+        assertEquals(HttpStatus.OK, response.getStatusCode());
         assertNotNull(response.getBody());
         assertEquals(equipment.getId(), response.getBody().getId());
         assertEquals(equipment.getName(), response.getBody().getName());
+        assertEquals(room.getId(), response.getBody().getHospitalRoom().getId());
     }
 
     @Test
@@ -118,15 +119,16 @@ class HospitalEquipmentControllerTest {
         assertNotNull(response.getBody());
         assertEquals(equipment.getId(), response.getBody().getId());
         assertEquals(equipment.getName(), response.getBody().getName());
+        assertEquals(room.getId(), response.getBody().getHospitalRoom().getId());
     }
 
     @Test
-    void delete_ShouldReturnNoContent() {
+    void delete_ShouldReturnOk() {
         doNothing().when(service).delete(1L);
 
         ResponseEntity<Void> response = controller.delete(1L);
 
-        assertEquals(HttpStatus.NO_CONTENT, response.getStatusCode());
+        assertEquals(HttpStatus.OK, response.getStatusCode());
         verify(service, times(1)).delete(1L);
     }
 }

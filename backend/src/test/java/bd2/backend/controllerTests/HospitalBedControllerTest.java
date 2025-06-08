@@ -82,13 +82,13 @@ class HospitalBedControllerTest {
                 1L,
                 LocalDate.now(),
                 LocalDate.now().plusDays(1),
-                new HospitalBedResponseDTO.HospitalRoomShortInfo(1L, "ICU", 3),
-                new HospitalBedResponseDTO.PatientShortInfo(1L, "John", "Doe")
+                new HospitalBedResponseDTO.HospitalRoomRef(1L),
+                new HospitalBedResponseDTO.PatientRef(1L)
         );
     }
 
     @Test @WithMockUser(roles="ADMIN")
-    @DisplayName("GET /api/hospitalBeds/all → return all beds")
+    @DisplayName("GET /api/hospitalBed/all → return all beds")
     void getAll_ShouldReturnAll() throws Exception {
         HospitalBed other = new HospitalBed();
         ReflectionTestUtils.setField(other, "id", 2L);
@@ -99,57 +99,45 @@ class HospitalBedControllerTest {
 
         when(service.getAll()).thenReturn(Arrays.asList(testBed, other));
 
-        mockMvc.perform(get("/api/hospitalBeds/all"))
+        mockMvc.perform(get("/api/hospitalBed/all"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(2)))
                 .andExpect(jsonPath("$[0].id").value(1))
                 .andExpect(jsonPath("$[0].hospitalRoom.id").value(1))
-                .andExpect(jsonPath("$[0].hospitalRoom.type").value("ICU"))
-                .andExpect(jsonPath("$[0].hospitalRoom.floor").value(3))
-                .andExpect(jsonPath("$[0].patient.id").value(1))
-                .andExpect(jsonPath("$[0].patient.firstName").value("John"))
-                .andExpect(jsonPath("$[0].patient.lastName").value("Doe"));
+                .andExpect(jsonPath("$[0].patient.id").value(1));
     }
 
     @Test @WithMockUser(roles="ADMIN")
-    @DisplayName("GET /api/hospitalBeds/get/{id} → return bed by id")
+    @DisplayName("GET /api/hospitalBed/get/{id} → return bed by id")
     void getById_ShouldReturnBed() throws Exception {
         when(service.getById(1L)).thenReturn(Optional.of(testBed));
 
-        mockMvc.perform(get("/api/hospitalBeds/get/{id}", 1L))
+        mockMvc.perform(get("/api/hospitalBed/get/{id}", 1L))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.hospitalRoom.id").value(1))
-                .andExpect(jsonPath("$.hospitalRoom.type").value("ICU"))
-                .andExpect(jsonPath("$.hospitalRoom.floor").value(3))
-                .andExpect(jsonPath("$.patient.id").value(1))
-                .andExpect(jsonPath("$.patient.firstName").value("John"))
-                .andExpect(jsonPath("$.patient.lastName").value("Doe"));
+                .andExpect(jsonPath("$.patient.id").value(1));
     }
 
     @Test @WithMockUser(roles="ADMIN")
-    @DisplayName("POST /api/hospitalBeds/add → create bed")
+    @DisplayName("POST /api/hospitalBed/add → create bed")
     void create_ShouldReturnCreated() throws Exception {
         when(hospitalRoomService.getById(1L)).thenReturn(Optional.of(testRoom));
         when(patientService.getPatientById(1L)).thenReturn(Optional.of(testPatient));
         when(service.create(any(HospitalBed.class))).thenReturn(testBed);
 
-        mockMvc.perform(post("/api/hospitalBeds/add")
+        mockMvc.perform(post("/api/hospitalBed/add")
                         .with(csrf())
                         .contentType("application/json")
                         .content(objectMapper.writeValueAsString(testBed)))
-                .andExpect(status().isCreated())
+                .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.hospitalRoom.id").value(1))
-                .andExpect(jsonPath("$.hospitalRoom.type").value("ICU"))
-                .andExpect(jsonPath("$.hospitalRoom.floor").value(3))
-                .andExpect(jsonPath("$.patient.id").value(1))
-                .andExpect(jsonPath("$.patient.firstName").value("John"))
-                .andExpect(jsonPath("$.patient.lastName").value("Doe"));
+                .andExpect(jsonPath("$.patient.id").value(1));
     }
 
     @Test @WithMockUser(roles="ADMIN")
-    @DisplayName("PUT /api/hospitalBeds/update/{id} → update bed")
+    @DisplayName("PUT /api/hospitalBed/update/{id} → update bed")
     void update_ShouldReturnUpdated() throws Exception {
         HospitalBed updated = new HospitalBed();
         ReflectionTestUtils.setField(updated, "id", 1L);
@@ -163,28 +151,24 @@ class HospitalBedControllerTest {
         when(patientService.getPatientById(1L)).thenReturn(Optional.of(testPatient));
         when(service.update(eq(1L), any(HospitalBed.class))).thenReturn(updated);
 
-        mockMvc.perform(put("/api/hospitalBeds/update/{id}", 1L)
+        mockMvc.perform(put("/api/hospitalBed/update/{id}", 1L)
                         .with(csrf())
                         .contentType("application/json")
                         .content(objectMapper.writeValueAsString(updated)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.hospitalRoom.id").value(1))
-                .andExpect(jsonPath("$.hospitalRoom.type").value("ICU"))
-                .andExpect(jsonPath("$.hospitalRoom.floor").value(3))
-                .andExpect(jsonPath("$.patient.id").value(1))
-                .andExpect(jsonPath("$.patient.firstName").value("John"))
-                .andExpect(jsonPath("$.patient.lastName").value("Doe"));
+                .andExpect(jsonPath("$.patient.id").value(1));
     }
 
     @Test @WithMockUser(roles="ADMIN")
-    @DisplayName("DELETE /api/hospitalBeds/delete/{id} → delete bed")
+    @DisplayName("DELETE /api/hospitalBed/delete/{id} → delete bed")
     void delete_ShouldReturnNoContent() throws Exception {
         when(service.getById(1L)).thenReturn(Optional.of(testBed));
         doNothing().when(service).delete(1L);
 
-        mockMvc.perform(delete("/api/hospitalBeds/delete/{id}", 1L)
+        mockMvc.perform(delete("/api/hospitalBed/delete/{id}", 1L)
                         .with(csrf()))
-                .andExpect(status().isNoContent());
+                .andExpect(status().isOk());
 
         verify(service).delete(1L);
     }

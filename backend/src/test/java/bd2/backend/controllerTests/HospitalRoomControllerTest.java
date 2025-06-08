@@ -63,7 +63,7 @@ class HospitalRoomControllerTest {
                 "ICU",
                 2,
                 3,
-                new HospitalRoomResponseDTO.DepartmentShortInfo(1L, "Cardiology")
+                new HospitalRoomResponseDTO.DepartmentRef(1L)
         );
     }
 
@@ -86,8 +86,7 @@ class HospitalRoomControllerTest {
                 .andExpect(jsonPath("$[0].type").value("ICU"))
                 .andExpect(jsonPath("$[0].capacity").value(2))
                 .andExpect(jsonPath("$[0].floor").value(3))
-                .andExpect(jsonPath("$[0].department.id").value(1))
-                .andExpect(jsonPath("$[0].department.name").value("Cardiology"));
+                .andExpect(jsonPath("$[0].department.id").value(1));
     }
 
     @Test @WithMockUser(roles="ADMIN")
@@ -101,8 +100,7 @@ class HospitalRoomControllerTest {
                 .andExpect(jsonPath("$.type").value("ICU"))
                 .andExpect(jsonPath("$.capacity").value(2))
                 .andExpect(jsonPath("$.floor").value(3))
-                .andExpect(jsonPath("$.department.id").value(1))
-                .andExpect(jsonPath("$.department.name").value("Cardiology"));
+                .andExpect(jsonPath("$.department.id").value(1));
     }
 
     @Test @WithMockUser(roles="ADMIN")
@@ -115,13 +113,12 @@ class HospitalRoomControllerTest {
                         .with(csrf())
                         .contentType("application/json")
                         .content(objectMapper.writeValueAsString(testRoom)))
-                .andExpect(status().isCreated())
+                .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.type").value("ICU"))
                 .andExpect(jsonPath("$.capacity").value(2))
                 .andExpect(jsonPath("$.floor").value(3))
-                .andExpect(jsonPath("$.department.id").value(1))
-                .andExpect(jsonPath("$.department.name").value("Cardiology"));
+                .andExpect(jsonPath("$.department.id").value(1));
     }
 
     @Test @WithMockUser(roles="ADMIN")
@@ -146,19 +143,18 @@ class HospitalRoomControllerTest {
                 .andExpect(jsonPath("$.type").value("Standard"))
                 .andExpect(jsonPath("$.capacity").value(4))
                 .andExpect(jsonPath("$.floor").value(2))
-                .andExpect(jsonPath("$.department.id").value(1))
-                .andExpect(jsonPath("$.department.name").value("Cardiology"));
+                .andExpect(jsonPath("$.department.id").value(1));
     }
 
     @Test @WithMockUser(roles="ADMIN")
     @DisplayName("DELETE /api/hospitalRooms/delete/{id} → delete room")
-    void delete_ShouldReturnNoContent() throws Exception {
+    void delete_ShouldReturnOk() throws Exception {
         when(service.getById(1L)).thenReturn(Optional.of(testRoom));
         doNothing().when(service).delete(1L);
 
         mockMvc.perform(delete("/api/hospitalRooms/delete/{id}", 1L)
                         .with(csrf()))
-                .andExpect(status().isNoContent());
+                .andExpect(status().isOk());
 
         verify(service).delete(1L);
     }
