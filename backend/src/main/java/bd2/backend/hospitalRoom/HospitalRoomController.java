@@ -1,8 +1,6 @@
 // src/main/java/bd2/backend/hospitalroom/HospitalRoomController.java
 package bd2.backend.hospitalRoom;
 
-import bd2.backend.department.Department;
-import bd2.backend.department.DepartmentService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,12 +15,10 @@ import java.util.stream.Collectors;
 public class HospitalRoomController {
 
     private final HospitalRoomService service;
-    private final DepartmentService departmentService;
 
     @Autowired
-    public HospitalRoomController(HospitalRoomService service, DepartmentService departmentService) {
+    public HospitalRoomController(HospitalRoomService service) {
         this.service = service;
-        this.departmentService = departmentService;
     }
 
     @GetMapping("/all")
@@ -41,39 +37,18 @@ public class HospitalRoomController {
 
     @PostMapping("/add")
     public ResponseEntity<HospitalRoomResponseDTO> create(@RequestBody HospitalRoom room) {
-        Optional<Department> department = departmentService.getDepartmentById(room.getDepartment().getId());
-        if (department.isEmpty()) {
-            return ResponseEntity.badRequest().build();
-        }
-
-        room.setDepartment(department.get());
         HospitalRoom created = service.create(room);
         return new ResponseEntity<>(convertToResponseDTO(created), HttpStatus.CREATED);
     }
 
     @PutMapping("/update/{id}")
     public ResponseEntity<HospitalRoomResponseDTO> update(@PathVariable Long id, @RequestBody HospitalRoom room) {
-        Optional<HospitalRoom> existingRoom = service.getById(id);
-        if (existingRoom.isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
-
-        Optional<Department> department = departmentService.getDepartmentById(room.getDepartment().getId());
-        if (department.isEmpty()) {
-            return ResponseEntity.badRequest().build();
-        }
-
-        room.setDepartment(department.get());
-
         HospitalRoom updated = service.update(id, room);
         return ResponseEntity.ok(convertToResponseDTO(updated));
     }
 
     @DeleteMapping("/delete/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
-        if (service.getById(id).isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
         service.delete(id);
         return ResponseEntity.noContent().build();
     }
