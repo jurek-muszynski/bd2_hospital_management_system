@@ -3,132 +3,130 @@ package bd2.backend.controllerTests;
 
 import bd2.backend.hospitalEquipment.HospitalEquipment;
 import bd2.backend.hospitalEquipment.HospitalEquipmentController;
+import bd2.backend.hospitalEquipment.HospitalEquipmentResponseDTO;
 import bd2.backend.hospitalEquipment.HospitalEquipmentService;
 import bd2.backend.hospitalRoom.HospitalRoom;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.security.test.context.support.WithMockUser;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.MockitoAnnotations;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.test.util.ReflectionTestUtils;
-import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDate;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 
-import static org.hamcrest.Matchers.hasSize;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@WebMvcTest(HospitalEquipmentController.class)
-@DisplayName("HospitalEquipmentController HTTP endpoints")
 class HospitalEquipmentControllerTest {
 
-    @Autowired private MockMvc mockMvc;
-    @MockBean private HospitalEquipmentService service;
-    @Autowired private ObjectMapper objectMapper;
+    @Mock
+    private HospitalEquipmentService service;
 
-    private HospitalEquipment testEq;
-    private HospitalRoom testRoom;
+    @InjectMocks
+    private HospitalEquipmentController controller;
+
+    private HospitalEquipment equipment;
+    private HospitalRoom room;
 
     @BeforeEach
     void setUp() {
-        testRoom = new HospitalRoom();
-        ReflectionTestUtils.setField(testRoom, "id", 10L);
+        MockitoAnnotations.openMocks(this);
 
-        testEq = new HospitalEquipment(
-                "X-Ray Machine",
-                "Imaging",
-                "Y",
-                "High-res X-ray scanner",
-                LocalDate.of(2025, 5, 1),
-                testRoom
-        );
-        ReflectionTestUtils.setField(testEq, "id", 1L);
+        room = new HospitalRoom();
+        ReflectionTestUtils.setField(room, "id", 1L);
+        room.setType("Operating Room");
+        room.setFloor(1);
+
+        equipment = new HospitalEquipment();
+        ReflectionTestUtils.setField(equipment, "id", 1L);
+        equipment.setName("X-Ray Machine");
+        equipment.setType("Diagnostic");
+        equipment.setIsUsed("Y");
+        equipment.setDescription("Digital X-Ray Machine");
+        equipment.setLastMaintenanceDate(LocalDate.now());
+        equipment.setHospitalRoom(room);
     }
 
-    @Test @WithMockUser(roles = "ADMIN")
-    @DisplayName("GET /api/hospitalEquipments/all → return all equipment")
-    void getAll_ShouldReturnAll() throws Exception {
-        HospitalEquipment other = new HospitalEquipment();
-        ReflectionTestUtils.setField(other, "id", 2L);
-        other.setHospitalRoom(testRoom);
+    @Test
+    void getAll_ShouldReturnListOfEquipment() {
+        when(service.getAll()).thenReturn(Arrays.asList(equipment));
 
-        when(service.getAll()).thenReturn(Arrays.asList(testEq, other));
+        List<HospitalEquipmentResponseDTO> result = controller.getAll();
 
-        mockMvc.perform(get("/api/hospitalEquipments/all"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(2)));
+        assertNotNull(result);
+        assertEquals(1, result.size());
+        assertEquals(equipment.getId(), result.get(0).getId());
+        assertEquals(equipment.getName(), result.get(0).getName());
+        assertEquals(equipment.getType(), result.get(0).getType());
+        assertEquals(equipment.getIsUsed(), result.get(0).getIsUsed());
+        assertEquals(equipment.getDescription(), result.get(0).getDescription());
+        assertEquals(equipment.getLastMaintenanceDate(), result.get(0).getLastMaintenanceDate());
+        assertEquals(room.getId(), result.get(0).getHospitalRoom().getId());
+        assertEquals(room.getType(), result.get(0).getHospitalRoom().getType());
+        assertEquals(room.getFloor(), result.get(0).getHospitalRoom().getFloor());
     }
 
-    @Test @WithMockUser(roles = "ADMIN")
-    @DisplayName("GET /api/hospitalEquipments/get/{id} → return one")
-    void getById_ShouldReturnOne() throws Exception {
-        when(service.getById(1L)).thenReturn(Optional.of(testEq));
+    @Test
+    void getById_WhenExists_ShouldReturnEquipment() {
+        when(service.getById(1L)).thenReturn(Optional.of(equipment));
 
-        mockMvc.perform(get("/api/hospitalEquipments/get/{id}", 1L))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(1))
-                .andExpect(jsonPath("$.name").value("X-Ray Machine"))
-                .andExpect(jsonPath("$.hospitalRoom.id").value(10))
-                .andExpect(jsonPath("$.isUsed").value("Y"));
+        ResponseEntity<HospitalEquipmentResponseDTO> response = controller.getById(1L);
+
+        assertTrue(response.getStatusCode().is2xxSuccessful());
+        assertNotNull(response.getBody());
+        assertEquals(equipment.getId(), response.getBody().getId());
+        assertEquals(equipment.getName(), response.getBody().getName());
     }
 
-    @Test @WithMockUser(roles = "ADMIN")
-    @DisplayName("POST /api/hospitalEquipments/add → create")
-    void create_ShouldReturnCreated() throws Exception {
-        when(service.create(any(HospitalEquipment.class))).thenReturn(testEq);
+    @Test
+    void getById_WhenNotExists_ShouldReturnNotFound() {
+        when(service.getById(1L)).thenReturn(Optional.empty());
 
-        mockMvc.perform(post("/api/hospitalEquipments/add")
-                        .with(csrf())
-                        .contentType("application/json")
-                        .content(objectMapper.writeValueAsString(testEq)))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id").value(1))
-                .andExpect(jsonPath("$.hospitalRoom.id").value(10))
-                .andExpect(jsonPath("$.type").value("Imaging"));
+        ResponseEntity<HospitalEquipmentResponseDTO> response = controller.getById(1L);
+
+        assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
+        assertNull(response.getBody());
     }
 
-    @Test @WithMockUser(roles = "ADMIN")
-    @DisplayName("PUT /api/hospitalEquipments/update/{id} → update")
-    void update_ShouldReturnUpdated() throws Exception {
-        HospitalEquipment updated = new HospitalEquipment(
-                "X-Ray Machine",
-                "Imaging",
-                "N",
-                "High-res X-ray scanner",
-                LocalDate.of(2025, 5, 1),
-                testRoom
-        );
-        ReflectionTestUtils.setField(updated, "id", 1L);
-        when(service.update(eq(1L), any(HospitalEquipment.class))).thenReturn(updated);
+    @Test
+    void create_ShouldReturnCreatedEquipment() {
+        when(service.create(any(HospitalEquipment.class))).thenReturn(equipment);
 
-        mockMvc.perform(put("/api/hospitalEquipments/update/{id}", 1L)
-                        .with(csrf())
-                        .contentType("application/json")
-                        .content(objectMapper.writeValueAsString(updated)))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.isUsed").value("N"))
-                .andExpect(jsonPath("$.hospitalRoom.id").value(10));
+        ResponseEntity<HospitalEquipmentResponseDTO> response = controller.create(equipment);
+
+        assertEquals(HttpStatus.CREATED, response.getStatusCode());
+        assertNotNull(response.getBody());
+        assertEquals(equipment.getId(), response.getBody().getId());
+        assertEquals(equipment.getName(), response.getBody().getName());
     }
 
-    @Test @WithMockUser(roles = "ADMIN")
-    @DisplayName("DELETE /api/hospitalEquipments/delete/{id} → delete")
-    void delete_ShouldReturnNoContent() throws Exception {
+    @Test
+    void update_WhenExists_ShouldReturnUpdatedEquipment() {
+        when(service.update(eq(1L), any(HospitalEquipment.class))).thenReturn(equipment);
+
+        ResponseEntity<HospitalEquipmentResponseDTO> response = controller.update(1L, equipment);
+
+        assertTrue(response.getStatusCode().is2xxSuccessful());
+        assertNotNull(response.getBody());
+        assertEquals(equipment.getId(), response.getBody().getId());
+        assertEquals(equipment.getName(), response.getBody().getName());
+    }
+
+    @Test
+    void delete_ShouldReturnNoContent() {
         doNothing().when(service).delete(1L);
 
-        mockMvc.perform(delete("/api/hospitalEquipments/delete/{id}", 1L)
-                        .with(csrf()))
-                .andExpect(status().isNoContent());
+        ResponseEntity<Void> response = controller.delete(1L);
 
-        verify(service).delete(1L);
+        assertEquals(HttpStatus.NO_CONTENT, response.getStatusCode());
+        verify(service, times(1)).delete(1L);
     }
 }
