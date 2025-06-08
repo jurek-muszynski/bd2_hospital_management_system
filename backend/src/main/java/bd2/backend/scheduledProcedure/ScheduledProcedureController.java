@@ -58,16 +58,42 @@ public class ScheduledProcedureController {
 
     // POST /api/scheduledProcedures/add
     @PostMapping("/add")
-    public ResponseEntity<ScheduledProcedureResponseDTO> create(@RequestBody ScheduledProcedureRequestDTO dto) {
-        ScheduledProcedure sp = convertToEntity(dto);
+    public ResponseEntity<ScheduledProcedureResponseDTO> create(@RequestBody ScheduledProcedure sp) {
+        Doctor doctor = doctorService.getDoctorById(sp.getDoctor().getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Doctor not found"));
+        Patient patient = patientService.getPatientById(sp.getPatient().getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient not found"));
+        HospitalRoom room = hospitalRoomService.getById(sp.getHospitalRoom().getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "HospitalRoom not found"));
+        MedicalProcedure procedure = medicalProcedureService.getById(sp.getMedicalProcedure().getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "MedicalProcedure not found"));
+
+        sp.setDoctor(doctor);
+        sp.setPatient(patient);
+        sp.setHospitalRoom(room);
+        sp.setMedicalProcedure(procedure);
+
         ScheduledProcedure created = service.create(sp);
         return ResponseEntity.status(201).body(convertToResponseDTO(created));
     }
 
     // PUT /api/scheduledProcedures/update/{id}
     @PutMapping("/update/{id}")
-    public ResponseEntity<ScheduledProcedureResponseDTO> update(@PathVariable Long id, @RequestBody ScheduledProcedureRequestDTO dto) {
-        ScheduledProcedure sp = convertToEntity(dto);
+    public ResponseEntity<ScheduledProcedureResponseDTO> update(@PathVariable Long id, @RequestBody ScheduledProcedure sp) {
+        Doctor doctor = doctorService.getDoctorById(sp.getDoctor().getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Doctor not found"));
+        Patient patient = patientService.getPatientById(sp.getPatient().getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient not found"));
+        HospitalRoom room = hospitalRoomService.getById(sp.getHospitalRoom().getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "HospitalRoom not found"));
+        MedicalProcedure procedure = medicalProcedureService.getById(sp.getMedicalProcedure().getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "MedicalProcedure not found"));
+
+        sp.setDoctor(doctor);
+        sp.setPatient(patient);
+        sp.setHospitalRoom(room);
+        sp.setMedicalProcedure(procedure);
+
         ScheduledProcedure updated = service.update(id, sp);
         return ResponseEntity.ok(convertToResponseDTO(updated));
     }
@@ -111,27 +137,5 @@ public class ScheduledProcedureController {
                         sp.getPatient().getMobile()
                 )
         );
-    }
-
-    private ScheduledProcedure convertToEntity(ScheduledProcedureRequestDTO dto) {
-        Doctor doctor = doctorService.getDoctorById(dto.getDoctorId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Doctor not found"));
-        Patient patient = patientService.getPatientById(dto.getPatientId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient not found"));
-        HospitalRoom room = hospitalRoomService.getById(dto.getHospitalRoomId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "HospitalRoom not found"));
-        MedicalProcedure procedure = medicalProcedureService.getById(dto.getMedicalProcedureId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "MedicalProcedure not found"));
-
-        ScheduledProcedure sp = new ScheduledProcedure(
-                dto.getDate(),
-                String.valueOf(dto.getStatus()),
-                room,
-                procedure,
-                doctor,
-                patient
-        );
-        sp.setProcedureTime(dto.getProcedureTime());
-        return sp;
     }
 }

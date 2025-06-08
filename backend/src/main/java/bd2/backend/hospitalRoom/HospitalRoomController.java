@@ -40,38 +40,29 @@ public class HospitalRoomController {
     }
 
     @PostMapping("/add")
-    public ResponseEntity<HospitalRoomResponseDTO> create(@RequestBody HospitalRoomRequestDTO dto) {
-        Optional<Department> department = departmentService.getDepartmentById(dto.getDepartmentId());
+    public ResponseEntity<HospitalRoomResponseDTO> create(@RequestBody HospitalRoom room) {
+        Optional<Department> department = departmentService.getDepartmentById(room.getDepartment().getId());
         if (department.isEmpty()) {
             return ResponseEntity.badRequest().build();
         }
 
-        HospitalRoom room = new HospitalRoom();
-        room.setType(dto.getType());
-        room.setCapacity(dto.getCapacity());
-        room.setFloor(dto.getFloor());
         room.setDepartment(department.get());
-
         HospitalRoom created = service.create(room);
         return new ResponseEntity<>(convertToResponseDTO(created), HttpStatus.CREATED);
     }
 
     @PutMapping("/update/{id}")
-    public ResponseEntity<HospitalRoomResponseDTO> update(@PathVariable Long id, @RequestBody HospitalRoomRequestDTO dto) {
+    public ResponseEntity<HospitalRoomResponseDTO> update(@PathVariable Long id, @RequestBody HospitalRoom room) {
         Optional<HospitalRoom> existingRoom = service.getById(id);
         if (existingRoom.isEmpty()) {
             return ResponseEntity.notFound().build();
         }
 
-        Optional<Department> department = departmentService.getDepartmentById(dto.getDepartmentId());
+        Optional<Department> department = departmentService.getDepartmentById(room.getDepartment().getId());
         if (department.isEmpty()) {
             return ResponseEntity.badRequest().build();
         }
 
-        HospitalRoom room = existingRoom.get();
-        room.setType(dto.getType());
-        room.setCapacity(dto.getCapacity());
-        room.setFloor(dto.getFloor());
         room.setDepartment(department.get());
 
         HospitalRoom updated = service.update(id, room);

@@ -46,7 +46,6 @@ class HospitalBedControllerTest {
     private HospitalRoom testRoom;
     private Department testDepartment;
     private Patient testPatient;
-    private HospitalBedRequestDTO testRequestDTO;
     private HospitalBedResponseDTO testResponseDTO;
 
     @BeforeEach
@@ -79,13 +78,6 @@ class HospitalBedControllerTest {
         testBed.setPatient(testPatient);
 
         // Set up test DTOs
-        testRequestDTO = new HospitalBedRequestDTO(
-                LocalDate.now(),
-                LocalDate.now().plusDays(1),
-                1L,
-                1L
-        );
-
         testResponseDTO = new HospitalBedResponseDTO(
                 1L,
                 LocalDate.now(),
@@ -145,7 +137,7 @@ class HospitalBedControllerTest {
         mockMvc.perform(post("/api/hospitalBeds/add")
                         .with(csrf())
                         .contentType("application/json")
-                        .content(objectMapper.writeValueAsString(testRequestDTO)))
+                        .content(objectMapper.writeValueAsString(testBed)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.hospitalRoom.id").value(1))
@@ -159,14 +151,6 @@ class HospitalBedControllerTest {
     @Test @WithMockUser(roles="ADMIN")
     @DisplayName("PUT /api/hospitalBeds/update/{id} → update bed")
     void update_ShouldReturnUpdated() throws Exception {
-        // Create a complete update DTO with all required fields
-        HospitalBedRequestDTO updateDTO = new HospitalBedRequestDTO(
-                LocalDate.now().plusDays(1),
-                LocalDate.now().plusDays(2),
-                1L,
-                1L
-        );
-
         HospitalBed updated = new HospitalBed();
         ReflectionTestUtils.setField(updated, "id", 1L);
         updated.setOccupiedFromDate(LocalDate.now().plusDays(1));
@@ -182,7 +166,7 @@ class HospitalBedControllerTest {
         mockMvc.perform(put("/api/hospitalBeds/update/{id}", 1L)
                         .with(csrf())
                         .contentType("application/json")
-                        .content(objectMapper.writeValueAsString(updateDTO)))
+                        .content(objectMapper.writeValueAsString(updated)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.hospitalRoom.id").value(1))
                 .andExpect(jsonPath("$.hospitalRoom.type").value("ICU"))

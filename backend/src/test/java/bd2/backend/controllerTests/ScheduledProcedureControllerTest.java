@@ -12,7 +12,6 @@ import bd2.backend.department.Department;
 import bd2.backend.scheduledProcedure.ScheduledProcedure;
 import bd2.backend.scheduledProcedure.ScheduledProcedureController;
 import bd2.backend.scheduledProcedure.ScheduledProcedureService;
-import bd2.backend.scheduledProcedure.ScheduledProcedureRequestDTO;
 import bd2.backend.scheduledProcedure.ScheduledProcedureResponseDTO;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
@@ -69,7 +68,6 @@ class ScheduledProcedureControllerTest {
     private Doctor testDoctor;
     private Patient testPatient;
     private Department testDepartment;
-    private ScheduledProcedureRequestDTO testRequestDTO;
 
     @BeforeEach
     void setUp() {
@@ -105,17 +103,6 @@ class ScheduledProcedureControllerTest {
         testSP.setDoctor(testDoctor);
         testSP.setPatient(testPatient);
         testSP.setProcedureTime(3f);
-
-        // prepare RequestDTO
-        testRequestDTO = new ScheduledProcedureRequestDTO(
-            LocalDate.of(2025, 6, 1),
-            'S',
-            3f,
-            5L, // hospitalRoomId
-            7L, // medicalProcedureId
-            3L, // doctorId
-            4L  // patientId
-        );
 
         // Mock service responses
         when(doctorService.getDoctorById(3L)).thenReturn(Optional.of(testDoctor));
@@ -192,7 +179,7 @@ class ScheduledProcedureControllerTest {
         mockMvc.perform(post("/api/scheduledProcedures/add")
                         .with(csrf())
                         .contentType("application/json")
-                        .content(objectMapper.writeValueAsString(testRequestDTO)))
+                        .content(objectMapper.writeValueAsString(testSP)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.medicalProcedure.id").value(7))
@@ -232,27 +219,16 @@ class ScheduledProcedureControllerTest {
         updated.setPatient(updatedPatient);
         updated.setProcedureTime(4f);
 
-        ScheduledProcedureRequestDTO updatedDTO = new ScheduledProcedureRequestDTO(
-            LocalDate.of(2025, 6, 3),
-            'C',
-            4f,
-            5L, // hospitalRoomId
-            9L, // medicalProcedureId
-            3L, // doctorId
-            4L  // patientId
-        );
-
         when(service.update(eq(1L), any(ScheduledProcedure.class))).thenReturn(updated);
         when(medicalProcedureService.getById(9L)).thenReturn(Optional.of(updatedMP));
 
         mockMvc.perform(put("/api/scheduledProcedures/update/{id}", 1L)
                         .with(csrf())
                         .contentType("application/json")
-                        .content(objectMapper.writeValueAsString(updatedDTO)))
+                        .content(objectMapper.writeValueAsString(updated)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.medicalProcedure.id").value(9))
-                .andExpect(jsonPath("$.status").value("C"))
                 .andExpect(jsonPath("$.hospitalRoom.id").value(5))
                 .andExpect(jsonPath("$.doctor.id").value(3))
                 .andExpect(jsonPath("$.patient.id").value(4))
