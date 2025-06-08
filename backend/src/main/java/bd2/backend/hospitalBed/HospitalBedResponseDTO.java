@@ -10,13 +10,14 @@ public class HospitalBedResponseDTO {
     private Long id;
     private LocalDate occupiedFromDate;
     private LocalDate occupiedToDate;
-    private HospitalRoomShortInfo hospitalRoom;
-    private PatientShortInfo patient;
+    private HospitalRoomRef hospitalRoom;
+    private PatientRef patient;
 
     public HospitalBedResponseDTO() {
     }
 
-    public HospitalBedResponseDTO(Long id, LocalDate occupiedFromDate, LocalDate occupiedToDate, HospitalRoomShortInfo hospitalRoom, PatientShortInfo patient) {
+    public HospitalBedResponseDTO(Long id, LocalDate occupiedFromDate, LocalDate occupiedToDate,
+            HospitalRoomRef hospitalRoom, PatientRef patient) {
         this.id = id;
         this.occupiedFromDate = occupiedFromDate;
         this.occupiedToDate = occupiedToDate;
@@ -36,66 +37,41 @@ public class HospitalBedResponseDTO {
         return occupiedToDate;
     }
 
-    public HospitalRoomShortInfo getHospitalRoom() {
+    public HospitalRoomRef getHospitalRoom() {
         return hospitalRoom;
     }
 
-    public PatientShortInfo getPatient() {
+    public PatientRef getPatient() {
         return patient;
     }
 
-    // Nested static classes for short info
-    public static class HospitalRoomShortInfo {
+    public static class HospitalRoomRef {
         private Long id;
-        private String type;
-        private Integer floor;
 
-        public HospitalRoomShortInfo() {
+        public HospitalRoomRef() {
         }
 
-        public HospitalRoomShortInfo(Long id, String type, Integer floor) {
+        public HospitalRoomRef(Long id) {
             this.id = id;
-            this.type = type;
-            this.floor = floor;
         }
 
         public Long getId() {
             return id;
-        }
-
-        public String getType() {
-            return type;
-        }
-
-        public Integer getFloor() {
-            return floor;
         }
     }
 
-    public static class PatientShortInfo {
+    public static class PatientRef {
         private Long id;
-        private String firstName;
-        private String lastName;
 
-        public PatientShortInfo() {
+        public PatientRef() {
         }
 
-        public PatientShortInfo(Long id, String firstName, String lastName) {
+        public PatientRef(Long id) {
             this.id = id;
-            this.firstName = firstName;
-            this.lastName = lastName;
         }
 
         public Long getId() {
             return id;
-        }
-
-        public String getFirstName() {
-            return firstName;
-        }
-
-        public String getLastName() {
-            return lastName;
         }
     }
 }

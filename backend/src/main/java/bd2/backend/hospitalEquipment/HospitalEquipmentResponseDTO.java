@@ -13,13 +13,13 @@ public class HospitalEquipmentResponseDTO {
     private String isUsed;
     private String description;
     private LocalDate lastMaintenanceDate;
-    private HospitalRoomShortInfo hospitalRoom;
+    private HospitalRoomRef hospitalRoom;
 
     public HospitalEquipmentResponseDTO() {
     }
 
     public HospitalEquipmentResponseDTO(Long id, String name, String type, String isUsed,
-            String description, LocalDate lastMaintenanceDate, HospitalRoomShortInfo hospitalRoom) {
+            String description, LocalDate lastMaintenanceDate, HospitalRoomRef hospitalRoom) {
         this.id = id;
         this.name = name;
         this.type = type;
@@ -53,35 +53,22 @@ public class HospitalEquipmentResponseDTO {
         return lastMaintenanceDate;
     }
 
-    public HospitalRoomShortInfo getHospitalRoom() {
+    public HospitalRoomRef getHospitalRoom() {
         return hospitalRoom;
     }
 
-    // Nested static class for short info
-    public static class HospitalRoomShortInfo {
+    public static class HospitalRoomRef {
         private Long id;
-        private String type;
-        private Integer floor;
 
-        public HospitalRoomShortInfo() {
+        public HospitalRoomRef() {
         }
 
-        public HospitalRoomShortInfo(Long id, String type, Integer floor) {
+        public HospitalRoomRef(Long id) {
             this.id = id;
-            this.type = type;
-            this.floor = floor;
         }
 
         public Long getId() {
             return id;
-        }
-
-        public String getType() {
-            return type;
-        }
-
-        public Integer getFloor() {
-            return floor;
         }
     }
 }

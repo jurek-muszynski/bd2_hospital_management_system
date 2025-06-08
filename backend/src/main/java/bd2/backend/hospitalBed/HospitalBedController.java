@@ -1,77 +1,70 @@
 // src/main/java/bd2/backend/hospitalbed/HospitalBedController.java
 package bd2.backend.hospitalBed;
 
+import bd2.backend.hospitalBed.HospitalBedResponseDTO.*;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/api/hospitalBeds")
+@RequestMapping("/api/hospitalBed")
 public class HospitalBedController {
 
-    private final HospitalBedService service;
+    private final HospitalBedService hospitalBedService;
 
     @Autowired
-    public HospitalBedController(HospitalBedService service) {
-        this.service = service;
+    public HospitalBedController(HospitalBedService hospitalBedService) {
+        this.hospitalBedService = hospitalBedService;
     }
 
+    // GET /api/hospitalBed/all
     @GetMapping("/all")
-    public List<HospitalBedResponseDTO> getAll() {
-        return service.getAll().stream()
+    public ResponseEntity<List<HospitalBedResponseDTO>> getAll() {
+        List<HospitalBedResponseDTO> beds = hospitalBedService.getAll().stream()
                 .map(this::convertToResponseDTO)
                 .collect(Collectors.toList());
+        return ResponseEntity.ok(beds);
     }
 
+    // GET /api/hospitalBed/get/{id}
     @GetMapping("/get/{id}")
     public ResponseEntity<HospitalBedResponseDTO> getById(@PathVariable Long id) {
-        Optional<HospitalBed> bed = service.getById(id);
-        return bed.map(value -> ResponseEntity.ok(convertToResponseDTO(value)))
-                .orElseGet(() -> ResponseEntity.notFound().build());
+        return hospitalBedService.getById(id)
+                .map(bed -> ResponseEntity.ok(convertToResponseDTO(bed)))
+                .orElse(ResponseEntity.notFound().build());
     }
 
+    // POST /api/hospitalBed/add
     @PostMapping("/add")
     public ResponseEntity<HospitalBedResponseDTO> create(@RequestBody HospitalBed bed) {
-        HospitalBed created = service.create(bed);
-        return new ResponseEntity<>(convertToResponseDTO(created), HttpStatus.CREATED);
+        HospitalBed created = hospitalBedService.create(bed);
+        return ResponseEntity.ok(convertToResponseDTO(created));
     }
 
+    // PUT /api/hospitalBed/update/{id}
     @PutMapping("/update/{id}")
     public ResponseEntity<HospitalBedResponseDTO> update(@PathVariable Long id, @RequestBody HospitalBed bed) {
-        HospitalBed updated = service.update(id, bed);
+        HospitalBed updated = hospitalBedService.update(id, bed);
         return ResponseEntity.ok(convertToResponseDTO(updated));
     }
 
+    // DELETE /api/hospitalBed/delete/{id}
     @DeleteMapping("/delete/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
-        service.delete(id);
-        return ResponseEntity.noContent().build();
+        hospitalBedService.delete(id);
+        return ResponseEntity.ok().build();
     }
 
     private HospitalBedResponseDTO convertToResponseDTO(HospitalBed bed) {
-        HospitalBedResponseDTO.HospitalRoomShortInfo roomInfo = new HospitalBedResponseDTO.HospitalRoomShortInfo(
-                bed.getHospitalRoom().getId(),
-                bed.getHospitalRoom().getType(),
-                bed.getHospitalRoom().getFloor()
-        );
-
-        HospitalBedResponseDTO.PatientShortInfo patientInfo = new HospitalBedResponseDTO.PatientShortInfo(
-                bed.getPatient().getId(),
-                bed.getPatient().getFirstName(),
-                bed.getPatient().getLastName()
-        );
-
         return new HospitalBedResponseDTO(
                 bed.getId(),
                 bed.getOccupiedFromDate(),
                 bed.getOccupiedToDate(),
-                roomInfo,
-                patientInfo
+                new HospitalRoomRef(bed.getHospitalRoom().getId()),
+                bed.getPatient() != null ? new PatientRef(bed.getPatient().getId()) : null
         );
     }
 }

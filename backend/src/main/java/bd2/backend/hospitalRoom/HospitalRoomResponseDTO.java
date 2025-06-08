@@ -2,19 +2,19 @@ package bd2.backend.hospitalRoom;
 
 /**
  * DTO used for returning hospital room data.
- * Contains full information about the room and its department.
+ * Contains full information about the room and its related entities.
  */
 public class HospitalRoomResponseDTO {
     private Long id;
     private String type;
     private Integer capacity;
     private Integer floor;
-    private DepartmentShortInfo department;
+    private DepartmentRef department;
 
     public HospitalRoomResponseDTO() {
     }
 
-    public HospitalRoomResponseDTO(Long id, String type, Integer capacity, Integer floor, DepartmentShortInfo department) {
+    public HospitalRoomResponseDTO(Long id, String type, Integer capacity, Integer floor, DepartmentRef department) {
         this.id = id;
         this.type = type;
         this.capacity = capacity;
@@ -38,29 +38,22 @@ public class HospitalRoomResponseDTO {
         return floor;
     }
 
-    public DepartmentShortInfo getDepartment() {
+    public DepartmentRef getDepartment() {
         return department;
     }
 
-    // Nested static class for department short info
-    public static class DepartmentShortInfo {
+    public static class DepartmentRef {
         private Long id;
-        private String name;
 
-        public DepartmentShortInfo() {
+        public DepartmentRef() {
         }
 
-        public DepartmentShortInfo(Long id, String name) {
+        public DepartmentRef(Long id) {
             this.id = id;
-            this.name = name;
         }
 
         public Long getId() {
             return id;
-        }
-
-        public String getName() {
-            return name;
         }
     }
 }
