@@ -6,9 +6,11 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/api/hospitalEquipments")
+@RequestMapping("/api/hospitalEquipment")
+// wcześniej było "Equipments"
 public class HospitalEquipmentController {
 
     private final HospitalEquipmentService service;
@@ -20,31 +22,32 @@ public class HospitalEquipmentController {
 
     // GET /api/hospitalEquipments/all
     @GetMapping("/all")
-    public List<HospitalEquipment> getAll() {
-        return service.getAll();
+    public List<HospitalEquipmentResponseDTO> getAll() {
+        return service.getAll().stream()
+                .map(this::convertToResponseDTO)
+                .collect(Collectors.toList());
     }
 
     // GET /api/hospitalEquipments/get/{id}
     @GetMapping("/get/{id}")
-    public ResponseEntity<HospitalEquipment> getById(@PathVariable Long id) {
+    public ResponseEntity<HospitalEquipmentResponseDTO> getById(@PathVariable Long id) {
         return service.getById(id)
-                .map(ResponseEntity::ok)
+                .map(equipment -> ResponseEntity.ok(convertToResponseDTO(equipment)))
                 .orElse(ResponseEntity.notFound().build());
     }
 
     // POST /api/hospitalEquipments/add
     @PostMapping("/add")
-    public ResponseEntity<HospitalEquipment> create(@RequestBody HospitalEquipment eq) {
-        HospitalEquipment created = service.create(eq);
-        return ResponseEntity.status(201).body(created);
+    public ResponseEntity<HospitalEquipmentResponseDTO> create(@RequestBody HospitalEquipment equipment) {
+        HospitalEquipment created = service.create(equipment);
+        return ResponseEntity.status(201).body(convertToResponseDTO(created));
     }
 
     // PUT /api/hospitalEquipments/update/{id}
     @PutMapping("/update/{id}")
-    public ResponseEntity<HospitalEquipment> update(@PathVariable Long id,
-                                                    @RequestBody HospitalEquipment eq) {
-        HospitalEquipment updated = service.update(id, eq);
-        return ResponseEntity.ok(updated);
+    public ResponseEntity<HospitalEquipmentResponseDTO> update(@PathVariable Long id, @RequestBody HospitalEquipment equipment) {
+        HospitalEquipment updated = service.update(id, equipment);
+        return ResponseEntity.ok(convertToResponseDTO(updated));
     }
 
     // DELETE /api/hospitalEquipments/delete/{id}
@@ -52,5 +55,21 @@ public class HospitalEquipmentController {
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         service.delete(id);
         return ResponseEntity.noContent().build();
+    }
+
+    private HospitalEquipmentResponseDTO convertToResponseDTO(HospitalEquipment equipment) {
+        return new HospitalEquipmentResponseDTO(
+                equipment.getId(),
+                equipment.getName(),
+                equipment.getType(),
+                equipment.getIsUsed(),
+                equipment.getDescription(),
+                equipment.getLastMaintenanceDate(),
+                new HospitalEquipmentResponseDTO.HospitalRoomShortInfo(
+                        equipment.getHospitalRoom().getId(),
+                        equipment.getHospitalRoom().getType(),
+                        equipment.getHospitalRoom().getFloor()
+                )
+        );
     }
 }
