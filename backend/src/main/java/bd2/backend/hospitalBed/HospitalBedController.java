@@ -44,20 +44,17 @@ public class HospitalBedController {
     }
 
     @PostMapping("/add")
-    public ResponseEntity<HospitalBedResponseDTO> create(@RequestBody HospitalBedRequestDTO dto) {
-        Optional<HospitalRoom> room = hospitalRoomService.getById(dto.getHospitalRoomId());
+    public ResponseEntity<HospitalBedResponseDTO> create(@RequestBody HospitalBed bed) {
+        Optional<HospitalRoom> room = hospitalRoomService.getById(bed.getHospitalRoom().getId());
         if (room.isEmpty()) {
             return ResponseEntity.badRequest().build();
         }
 
-        Optional<Patient> patient = patientService.getPatientById(dto.getPatientId());
+        Optional<Patient> patient = patientService.getPatientById(bed.getPatient().getId());
         if (patient.isEmpty()) {
             return ResponseEntity.badRequest().build();
         }
 
-        HospitalBed bed = new HospitalBed();
-        bed.setOccupiedFromDate(dto.getOccupiedFromDate());
-        bed.setOccupiedToDate(dto.getOccupiedToDate());
         bed.setHospitalRoom(room.get());
         bed.setPatient(patient.get());
 
@@ -66,25 +63,22 @@ public class HospitalBedController {
     }
 
     @PutMapping("/update/{id}")
-    public ResponseEntity<HospitalBedResponseDTO> update(@PathVariable Long id, @RequestBody HospitalBedRequestDTO dto) {
+    public ResponseEntity<HospitalBedResponseDTO> update(@PathVariable Long id, @RequestBody HospitalBed bed) {
         Optional<HospitalBed> existingBed = service.getById(id);
         if (existingBed.isEmpty()) {
             return ResponseEntity.notFound().build();
         }
 
-        Optional<HospitalRoom> room = hospitalRoomService.getById(dto.getHospitalRoomId());
+        Optional<HospitalRoom> room = hospitalRoomService.getById(bed.getHospitalRoom().getId());
         if (room.isEmpty()) {
             return ResponseEntity.badRequest().build();
         }
 
-        Optional<Patient> patient = patientService.getPatientById(dto.getPatientId());
+        Optional<Patient> patient = patientService.getPatientById(bed.getPatient().getId());
         if (patient.isEmpty()) {
             return ResponseEntity.badRequest().build();
         }
 
-        HospitalBed bed = existingBed.get();
-        bed.setOccupiedFromDate(dto.getOccupiedFromDate());
-        bed.setOccupiedToDate(dto.getOccupiedToDate());
         bed.setHospitalRoom(room.get());
         bed.setPatient(patient.get());
 

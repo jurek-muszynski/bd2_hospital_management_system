@@ -3,7 +3,10 @@ package bd2.backend.controllerTests;
 
 import bd2.backend.department.Department;
 import bd2.backend.department.DepartmentService;
-import bd2.backend.hospitalRoom.*;
+import bd2.backend.hospitalRoom.HospitalRoom;
+import bd2.backend.hospitalRoom.HospitalRoomController;
+import bd2.backend.hospitalRoom.HospitalRoomService;
+import bd2.backend.hospitalRoom.HospitalRoomResponseDTO;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -37,7 +40,6 @@ class HospitalRoomControllerTest {
 
     private HospitalRoom testRoom;
     private Department testDepartment;
-    private HospitalRoomRequestDTO testRequestDTO;
     private HospitalRoomResponseDTO testResponseDTO;
 
     @BeforeEach
@@ -56,13 +58,6 @@ class HospitalRoomControllerTest {
         testRoom.setDepartment(testDepartment);
 
         // Set up test DTOs
-        testRequestDTO = new HospitalRoomRequestDTO(
-                "ICU",
-                2,
-                3,
-                1L
-        );
-
         testResponseDTO = new HospitalRoomResponseDTO(
                 1L,
                 "ICU",
@@ -119,7 +114,7 @@ class HospitalRoomControllerTest {
         mockMvc.perform(post("/api/hospitalRooms/add")
                         .with(csrf())
                         .contentType("application/json")
-                        .content(objectMapper.writeValueAsString(testRequestDTO)))
+                        .content(objectMapper.writeValueAsString(testRoom)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.type").value("ICU"))
@@ -132,13 +127,6 @@ class HospitalRoomControllerTest {
     @Test @WithMockUser(roles="ADMIN")
     @DisplayName("PUT /api/hospitalRooms/update/{id} → update room")
     void update_ShouldReturnUpdated() throws Exception {
-        HospitalRoomRequestDTO updateDTO = new HospitalRoomRequestDTO(
-                "Standard",
-                4,
-                2,
-                1L
-        );
-
         HospitalRoom updated = new HospitalRoom();
         ReflectionTestUtils.setField(updated, "id", 1L);
         updated.setType("Standard");
@@ -153,7 +141,7 @@ class HospitalRoomControllerTest {
         mockMvc.perform(put("/api/hospitalRooms/update/{id}", 1L)
                         .with(csrf())
                         .contentType("application/json")
-                        .content(objectMapper.writeValueAsString(updateDTO)))
+                        .content(objectMapper.writeValueAsString(updated)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.type").value("Standard"))
                 .andExpect(jsonPath("$.capacity").value(4))
