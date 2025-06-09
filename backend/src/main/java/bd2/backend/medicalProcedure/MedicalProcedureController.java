@@ -5,6 +5,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/medicalProcedures")
@@ -19,30 +20,32 @@ public class MedicalProcedureController {
 
     // GET /api/medicalProcedures/all
     @GetMapping("/all")
-    public List<MedicalProcedure> getAll() {
-        return service.getAll();
+    public List<MedicalProcedureResponseDTO> getAll() {
+        return service.getAll().stream()
+                .map(this::convertToResponseDTO)
+                .collect(Collectors.toList());
     }
 
     // GET /api/medicalProcedures/get/{id}
     @GetMapping("/get/{id}")
-    public ResponseEntity<MedicalProcedure> getById(@PathVariable Long id) {
+    public ResponseEntity<MedicalProcedureResponseDTO> getById(@PathVariable Long id) {
         return service.getById(id)
-                .map(ResponseEntity::ok)
+                .map(procedure -> ResponseEntity.ok(convertToResponseDTO(procedure)))
                 .orElse(ResponseEntity.notFound().build());
     }
 
     // POST /api/medicalProcedures/add
     @PostMapping("/add")
-    public ResponseEntity<MedicalProcedure> create(@RequestBody MedicalProcedure mp) {
-        MedicalProcedure created = service.create(mp);
-        return ResponseEntity.status(201).body(created);
+    public ResponseEntity<MedicalProcedureResponseDTO> create(@RequestBody MedicalProcedure procedure) {
+        MedicalProcedure created = service.create(procedure);
+        return ResponseEntity.status(201).body(convertToResponseDTO(created));
     }
 
     // PUT /api/medicalProcedures/update/{id}
     @PutMapping("/update/{id}")
-    public ResponseEntity<MedicalProcedure> update(@PathVariable Long id, @RequestBody MedicalProcedure mp) {
-        MedicalProcedure updated = service.update(id, mp);
-        return ResponseEntity.ok(updated);
+    public ResponseEntity<MedicalProcedureResponseDTO> update(@PathVariable Long id, @RequestBody MedicalProcedure procedure) {
+        MedicalProcedure updated = service.update(id, procedure);
+        return ResponseEntity.ok(convertToResponseDTO(updated));
     }
 
     // DELETE /api/medicalProcedures/delete/{id}
@@ -50,5 +53,15 @@ public class MedicalProcedureController {
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         service.delete(id);
         return ResponseEntity.noContent().build();
+    }
+
+    private MedicalProcedureResponseDTO convertToResponseDTO(MedicalProcedure procedure) {
+        return new MedicalProcedureResponseDTO(
+                procedure.getId(),
+                procedure.getName(),
+                procedure.getDescription(),
+                procedure.getCost(),
+                procedure.getDuration()
+        );
     }
 }
