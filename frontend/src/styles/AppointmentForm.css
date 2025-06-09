@@ -1,0 +1,93 @@
+.appointment-form {
+  background: #fff;
+  border-radius: 1.2rem;
+  box-shadow: 0 8px 32px #2563eb17;
+  padding: 2.3rem 2.4rem;
+  max-width: 620px;
+  margin: 0 auto;
+  animation: fadeinForm 0.7s cubic-bezier(.33,1.45,.67,1) both;
+}
+@keyframes fadeinForm {
+  from { opacity: 0; transform: scale(.97);}
+  to { opacity: 1; transform: scale(1);}
+}
+
+.appointment-form h2 {
+  color: #2563eb;
+  font-weight: 800;
+  font-size: 1.45rem;
+  margin-bottom: 22px;
+  text-align: left;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 22px 24px;
+  margin-bottom: 22px;
+}
+
+.form-grid label {
+  font-size: 1rem;
+  font-weight: 600;
+  color: #2563eb;
+  margin-bottom: 6px;
+  display: block;
+}
+
+.form-grid input,
+.form-grid select {
+  width: 100%;
+  padding: 8px 13px;
+  border-radius: 7px;
+  border: 1.5px solid #d0e0f6;
+  font-size: 1rem;
+  margin-top: 2px;
+  background: #f6fbff;
+  transition: border-color 0.18s;
+  outline: none;
+}
+.form-grid input:focus,
+.form-grid select:focus {
+  border-color: #2563eb;
+}
+
+.appointment-form-buttons {
+  display: flex;
+  gap: 18px;
+  margin-top: 14px;
+}
+
+.appointment-form-buttons button {
+  padding: 10px 30px;
+  font-size: 1.08rem;
+  font-weight: 700;
+  border: none;
+  border-radius: 7px;
+  background: linear-gradient(95deg, #2563eb 60%, #51b6ec 100%);
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 2px 12px #2563eb23;
+  transition: background 0.17s, box-shadow 0.13s;
+}
+.appointment-form-buttons .secondary {
+  background: #eef5fa;
+  color: #2563eb;
+  box-shadow: none;
+  border: 1.5px solid #cfe7fc;
+}
+.appointment-form-buttons button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.form-error {
+  color: #e11d48;
+  margin-top: 12px;
+  font-weight: 600;
+}
+.form-success {
+  color: #14b8a6;
+  margin-top: 12px;
+  font-weight: 600;
+}
