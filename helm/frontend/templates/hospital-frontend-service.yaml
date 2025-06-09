@@ -1,14 +1,14 @@
 apiVersion: v1
 kind: Service
 metadata:
-  name: {{ .Values.service.name }}
+  name: {{ .Values.frontend.host }}
 spec:
   selector:
     app: "{{ .Release.Name }}-frontend"
   ports:
-    - port: {{ .Values.service.port }}
-      targetPort: {{ .Values.service.targetPort | default .Values.frontend.containerPort }}
-      {{ if eq .Values.service.serviceType "NodePort" }}
-      nodePort: {{ .Values.service.nodePort | default 30001 }}
+    - port: {{ .Values.frontend.service.port }}
+      targetPort: {{ .Values.frontend.service.targetPort | default .Values.frontend.containerPort }}
+      {{ if eq .Values.frontend.service.serviceType "NodePort" }}
+      nodePort: {{ .Values.frontend.service.nodePort | default 30001 }}
       {{ end }}
-  type: {{ .Values.service.serviceType | default "LoadBalancer" }}
+  type: {{ .Values.frontend.service.serviceType | default "LoadBalancer" }}

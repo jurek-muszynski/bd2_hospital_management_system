@@ -15,5 +15,5 @@ spring:
     name: hospital
 
 service:
-  port: 80
+  port: 8080
   serviceType: ClusterIP

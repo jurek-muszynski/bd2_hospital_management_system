@@ -1,17 +1,21 @@
 replicaCount: 2
 
+backend:
+  host: "hospital-backend-service"
+  service:
+    port: 8080
+
 frontend:
   containerName: "hospital-frontend"
   containerPort: 80
+  host: "hospital-frontend-service"
+  service:
+    port: 8080
+    serviceType: ClusterIP
 
 image:
   repository: "europe-central2-docker.pkg.dev/bd2-hospital-mgmt/bd2-hospital-mgmt-docker-repo/hospital/frontend"
   tag: "latest"
-
-service:
-  name: "hospital-frontend-service"
-  serviceType: NodePort
-  port: 8080
 
 resources:
   requests:
