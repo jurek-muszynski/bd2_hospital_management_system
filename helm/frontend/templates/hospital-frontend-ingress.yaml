@@ -17,7 +17,7 @@ spec:
               service:
                 name: {{ .Values.frontend.host }}
                 port:
-                  number: {{ .Values.fronted.service.port }}
+                  number: {{ .Values.frontend.service.port }}
           - path: /api
             pathType: Prefix
             backend:
