@@ -1,56 +1,70 @@
 // src/main/java/bd2/backend/hospitalbed/HospitalBedController.java
 package bd2.backend.hospitalBed;
 
+import bd2.backend.hospitalBed.HospitalBedResponseDTO.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/api/hospitalBeds")
+@RequestMapping("/api/hospitalBed")
 public class HospitalBedController {
 
-    private final HospitalBedService service;
+    private final HospitalBedService hospitalBedService;
 
     @Autowired
-    public HospitalBedController(HospitalBedService service) {
-        this.service = service;
+    public HospitalBedController(HospitalBedService hospitalBedService) {
+        this.hospitalBedService = hospitalBedService;
     }
 
-    // GET /api/hospitalBeds/all
+    // GET /api/hospitalBed/all
     @GetMapping("/all")
-    public List<HospitalBed> getAll() {
-        return service.getAll();
+    public ResponseEntity<List<HospitalBedResponseDTO>> getAll() {
+        List<HospitalBedResponseDTO> beds = hospitalBedService.getAll().stream()
+                .map(this::convertToResponseDTO)
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(beds);
     }
 
-    // GET /api/hospitalBeds/get/{id}
+    // GET /api/hospitalBed/get/{id}
     @GetMapping("/get/{id}")
-    public ResponseEntity<HospitalBed> getById(@PathVariable Long id) {
-        return service.getById(id)
-                .map(ResponseEntity::ok)
+    public ResponseEntity<HospitalBedResponseDTO> getById(@PathVariable Long id) {
+        return hospitalBedService.getById(id)
+                .map(bed -> ResponseEntity.ok(convertToResponseDTO(bed)))
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    // POST /api/hospitalBeds/add
+    // POST /api/hospitalBed/add
     @PostMapping("/add")
-    public ResponseEntity<HospitalBed> create(@RequestBody HospitalBed bed) {
-        HospitalBed created = service.create(bed);
-        return ResponseEntity.status(201).body(created);
+    public ResponseEntity<HospitalBedResponseDTO> create(@RequestBody HospitalBed bed) {
+        HospitalBed created = hospitalBedService.create(bed);
+        return ResponseEntity.ok(convertToResponseDTO(created));
     }
 
-    // PUT /api/hospitalBeds/update/{id}
+    // PUT /api/hospitalBed/update/{id}
     @PutMapping("/update/{id}")
-    public ResponseEntity<HospitalBed> update(@PathVariable Long id,
-                                              @RequestBody HospitalBed bed) {
-        HospitalBed updated = service.update(id, bed);
-        return ResponseEntity.ok(updated);
+    public ResponseEntity<HospitalBedResponseDTO> update(@PathVariable Long id, @RequestBody HospitalBed bed) {
+        HospitalBed updated = hospitalBedService.update(id, bed);
+        return ResponseEntity.ok(convertToResponseDTO(updated));
     }
 
-    // DELETE /api/hospitalBeds/delete/{id}
+    // DELETE /api/hospitalBed/delete/{id}
     @DeleteMapping("/delete/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
-        service.delete(id);
-        return ResponseEntity.noContent().build();
+        hospitalBedService.delete(id);
+        return ResponseEntity.ok().build();
+    }
+
+    private HospitalBedResponseDTO convertToResponseDTO(HospitalBed bed) {
+        return new HospitalBedResponseDTO(
+                bed.getId(),
+                bed.getOccupiedFromDate(),
+                bed.getOccupiedToDate(),
+                new HospitalRoomRef(bed.getHospitalRoom().getId()),
+                bed.getPatient() != null ? new PatientRef(bed.getPatient().getId()) : null
+        );
     }
 }
