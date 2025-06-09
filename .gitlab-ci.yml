@@ -3,25 +3,25 @@ default:
     - hospital-runner
 
 stages:
-  - ci
-  - cd-helm
+  - Hospital-Integration
+  - Hospital-Delivery
 
 trigger-backend:
-  stage: ci
+  stage: Hospital-Integration
   trigger:
     include:
       - local: .gitlab/.ci-backend.yml
     strategy: depend
 
 trigger-frontend:
-  stage: ci
+  stage: Hospital-Integration
   trigger:
     include: 
       - local: .gitlab/.ci-frontend.yml
     strategy: depend
 
 trigger-helm:
-  stage: cd-helm
+  stage: Hospital-Delivery
   trigger:
     include:
       - local: .gitlab/.cd-helm.yml
