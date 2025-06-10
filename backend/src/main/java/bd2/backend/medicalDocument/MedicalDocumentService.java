@@ -11,6 +11,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class MedicalDocumentService {
@@ -28,16 +29,18 @@ public class MedicalDocumentService {
         this.doctorRepository = doctorRepository;
     }
 
-    public List<MedicalDocument> getAll() {
-        return repository.findAll();
+    public List<MedicalDocumentResponseDTO> getAll() {
+        return repository.findAll().stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
     }
 
-    public Optional<MedicalDocument> getById(Long id) {
-        return repository.findById(id);
+    public Optional<MedicalDocumentResponseDTO> getById(Long id) {
+        return repository.findById(id)
+                .map(this::convertToDTO);
     }
 
-    public MedicalDocument create(MedicalDocument document) {
-
+    public MedicalDocumentResponseDTO create(MedicalDocument document) {
         // MedicalHistory jest opcjonalny
         if (document.getMedicalHistory() != null && document.getMedicalHistory().getId() != null) {
             MedicalHistory medicalHistory = medicalHistoryRepository.findById(document.getMedicalHistory().getId())
@@ -56,10 +59,11 @@ public class MedicalDocumentService {
             document.setDoctor(null);
         }
 
-        return repository.save(document);
+        MedicalDocument saved = repository.save(document);
+        return convertToDTO(saved);
     }
 
-    public MedicalDocument update(Long id, MedicalDocument updatedData) {
+    public MedicalDocumentResponseDTO update(Long id, MedicalDocument updatedData) {
         return repository.findById(id).map(existing -> {
             existing.setType(updatedData.getType());
             existing.setContent(updatedData.getContent());
@@ -90,15 +94,29 @@ public class MedicalDocumentService {
             }
             // jeśli updatedData.getDoctor() == null, to zostawiamy jak jest
 
-            return repository.save(existing);
+            MedicalDocument saved = repository.save(existing);
+            return convertToDTO(saved);
         }).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "MedicalDocument not found with id " + id));
     }
-
 
     public void delete(Long id) {
         if (!repository.existsById(id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "MedicalDocument not found with id " + id);
         }
         repository.deleteById(id);
+    }
+
+    private MedicalDocumentResponseDTO convertToDTO(MedicalDocument document) {
+        return new MedicalDocumentResponseDTO(
+            document.getId(),
+            document.getType(),
+            document.getContent(),
+            document.getUploadDate(),
+            document.getExpiryDate(),
+            document.getMedicalHistory() != null ?
+                new MedicalDocumentResponseDTO.MedicalHistoryRef(document.getMedicalHistory().getId()) : null,
+            document.getDoctor() != null ?
+                new MedicalDocumentResponseDTO.DoctorRef(document.getDoctor().getId()) : null
+        );
     }
 }
