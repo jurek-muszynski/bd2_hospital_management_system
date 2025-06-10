@@ -11,6 +11,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class PrescriptionService {
@@ -28,15 +29,18 @@ public class PrescriptionService {
         this.patientService = patientService;
     }
 
-    public List<Prescription> getAll() {
-        return repository.findAll();
+    public List<PrescriptionResponseDTO> getAll() {
+        return repository.findAll().stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
     }
 
-    public Optional<Prescription> getById(Long id) {
-        return repository.findById(id);
+    public Optional<PrescriptionResponseDTO> getById(Long id) {
+        return repository.findById(id)
+                .map(this::convertToDTO);
     }
 
-    public Prescription create(Prescription prescription) {
+    public PrescriptionResponseDTO create(Prescription prescription) {
         // pobieramy doctor po id
         Long doctorId = prescription.getDoctor() != null ? prescription.getDoctor().getId() : null;
         if (doctorId == null) {
@@ -57,10 +61,11 @@ public class PrescriptionService {
         prescription.setDoctor(doctor);
         prescription.setPatient(patient);
 
-        return repository.save(prescription);
+        Prescription saved = repository.save(prescription);
+        return convertToDTO(saved);
     }
 
-    public Prescription update(Long id, Prescription updatedData) {
+    public PrescriptionResponseDTO update(Long id, Prescription updatedData) {
         return repository.findById(id).map(existing -> {
             if (updatedData.getDrugName() != null) {
                 existing.setDrugName(updatedData.getDrugName());
@@ -97,15 +102,27 @@ public class PrescriptionService {
                 existing.setPatient(patient);
             }
 
-            return repository.save(existing);
+            Prescription saved = repository.save(existing);
+            return convertToDTO(saved);
         }).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Prescription not found with id " + id));
     }
-
 
     public void delete(Long id) {
         if (!repository.existsById(id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Prescription not found");
         }
         repository.deleteById(id);
+    }
+
+    private PrescriptionResponseDTO convertToDTO(Prescription prescription) {
+        return new PrescriptionResponseDTO(
+            prescription.getId(),
+            prescription.getDrugName(),
+            prescription.getDosage(),
+            prescription.getStartDate(),
+            prescription.getEndDate(),
+            new PrescriptionResponseDTO.DoctorRef(prescription.getDoctor().getId()),
+            new PrescriptionResponseDTO.PatientRef(prescription.getPatient().getId())
+        );
     }
 }
