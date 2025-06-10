@@ -19,13 +19,13 @@ public class BillingController {
 
     // GET /api/billings/all
     @GetMapping("/all")
-    public List<Billing> getAll() {
+    public List<BillingResponseDTO> getAll() {
         return service.getAll();
     }
 
     // GET /api/billings/get/{id}
     @GetMapping("/get/{id}")
-    public ResponseEntity<Billing> getById(@PathVariable Long id) {
+    public ResponseEntity<BillingResponseDTO> getById(@PathVariable Long id) {
         return service.getById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
@@ -33,15 +33,15 @@ public class BillingController {
 
     // POST /api/billings/add
     @PostMapping("/add")
-    public ResponseEntity<Billing> create(@RequestBody Billing billing) {
-        Billing created = service.create(billing);
+    public ResponseEntity<BillingResponseDTO> create(@RequestBody Billing billing) {
+        BillingResponseDTO created = service.create(billing);
         return ResponseEntity.status(201).body(created);
     }
 
     // PUT /api/billings/update/{id}
     @PutMapping("/update/{id}")
-    public ResponseEntity<Billing> update(@PathVariable Long id, @RequestBody Billing updatedData) {
-        Billing updated = service.update(id, updatedData);
+    public ResponseEntity<BillingResponseDTO> update(@PathVariable Long id, @RequestBody Billing updatedData) {
+        BillingResponseDTO updated = service.update(id, updatedData);
         return ResponseEntity.ok(updated);
     }
 
