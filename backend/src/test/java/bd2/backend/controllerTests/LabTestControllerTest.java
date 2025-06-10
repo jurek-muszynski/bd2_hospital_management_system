@@ -4,6 +4,7 @@ import bd2.backend.department.Department;
 import bd2.backend.doctor.Doctor;
 import bd2.backend.labTest.LabTest;
 import bd2.backend.labTest.LabTestController;
+import bd2.backend.labTest.LabTestResponseDTO;
 import bd2.backend.labTest.LabTestService;
 import bd2.backend.location.Location;
 import bd2.backend.medicalHistory.MedicalHistory;
@@ -46,6 +47,7 @@ public class LabTestControllerTest {
     private ObjectMapper objectMapper;
 
     private LabTest testLab;
+    private LabTestResponseDTO testLabDTO;
 
     @BeforeEach
     void setUp() {
@@ -88,24 +90,29 @@ public class LabTestControllerTest {
 
         testLab = new LabTest("Blood", LocalDate.now(), LocalDate.now().plusDays(1), "All normal", 'A', doctor, history);
         ReflectionTestUtils.setField(testLab, "id", 100L);
+
+        testLabDTO = new LabTestResponseDTO(100L, "Blood", LocalDate.now(), LocalDate.now().plusDays(1),
+            "All normal", 'A', new LabTestResponseDTO.DoctorRef(1L), new LabTestResponseDTO.MedicalHistoryRef(3L));
     }
 
     @Test
     @WithMockUser(roles = "ADMIN")
     @DisplayName("GET /api/lab-test/all → returns all lab tests")
     void getAll_ShouldReturnAll() throws Exception {
-        when(service.getAll()).thenReturn(Arrays.asList(testLab, new LabTest()));
+        when(service.getAll()).thenReturn(Arrays.asList(testLabDTO, new LabTestResponseDTO()));
 
         mockMvc.perform(get("/api/lab-test/all"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(2)));
+                .andExpect(jsonPath("$", hasSize(2)))
+                .andExpect(jsonPath("$[0].id").value(100))
+                .andExpect(jsonPath("$[0].testType").value("Blood"));
     }
 
     @Test
     @WithMockUser(roles = "ADMIN")
     @DisplayName("GET /api/lab-test/get/{id} → returns specific lab test")
     void getById_ShouldReturnOne() throws Exception {
-        when(service.getById(100L)).thenReturn(Optional.of(testLab));
+        when(service.getById(100L)).thenReturn(Optional.of(testLabDTO));
 
         mockMvc.perform(get("/api/lab-test/get/{id}", 100L))
                 .andExpect(status().isOk())
@@ -119,7 +126,7 @@ public class LabTestControllerTest {
     @WithMockUser(roles = "ADMIN")
     @DisplayName("POST /api/lab-test/add → creates new lab test")
     void create_ShouldReturnCreated() throws Exception {
-        when(service.create(any(LabTest.class))).thenReturn(testLab);
+        when(service.create(any(LabTest.class))).thenReturn(testLabDTO);
 
         ReflectionTestUtils.setField(testLab, "id", 100L);
         testLab.setMedicalHistory(null);
@@ -139,7 +146,7 @@ public class LabTestControllerTest {
     @WithMockUser(roles = "ADMIN")
     @DisplayName("PUT /api/lab-test/update/{id} → updates lab test")
     void update_ShouldReturnUpdated() throws Exception {
-        when(service.update(eq(100L), any(LabTest.class))).thenReturn(testLab);
+        when(service.update(eq(100L), any(LabTest.class))).thenReturn(testLabDTO);
 
         ReflectionTestUtils.setField(testLab, "id", 100L);
         testLab.setMedicalHistory(null);
@@ -149,7 +156,8 @@ public class LabTestControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(testLab)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(100));
+                .andExpect(jsonPath("$.id").value(100))
+                .andExpect(jsonPath("$.testType").value("Blood"));
     }
 
     @Test
