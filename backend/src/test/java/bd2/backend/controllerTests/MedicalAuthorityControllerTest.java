@@ -6,6 +6,7 @@ import bd2.backend.doctor.Doctor;
 import bd2.backend.location.Location;
 import bd2.backend.medicalAuthority.MedicalAuthority;
 import bd2.backend.medicalAuthority.MedicalAuthorityController;
+import bd2.backend.medicalAuthority.MedicalAuthorityResponseDTO;
 import bd2.backend.medicalAuthority.MedicalAuthorityService;
 import bd2.backend.medicalHistory.MedicalHistory;
 import bd2.backend.patient.Patient;
@@ -27,6 +28,7 @@ import java.util.Optional;
 
 import static org.hamcrest.Matchers.hasSize;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -46,13 +48,13 @@ public class MedicalAuthorityControllerTest {
     private ObjectMapper objectMapper;
 
     private MedicalAuthority testLink;
+    private MedicalAuthorityResponseDTO testLinkDTO;
 
     @BeforeEach
     void setUp() {
         // Lokacja
         Location location = new Location();
         ReflectionTestUtils.setField(location, "id", 10L);
-
 
         // Head Doctor
         Doctor headDoctor = new Doctor();
@@ -99,13 +101,16 @@ public class MedicalAuthorityControllerTest {
 
         testLink = new MedicalAuthority(patient, authority);
         ReflectionTestUtils.setField(testLink, "id", 100L);
+
+        testLinkDTO = new MedicalAuthorityResponseDTO(100L, new MedicalAuthorityResponseDTO.PatientRef(2L),
+            new MedicalAuthorityResponseDTO.AuthorityRef(10L));
     }
 
     @Test
     @WithMockUser(roles = "ADMIN")
     @DisplayName("GET /api/medicalAuthorities/all → return all links")
     void getAll_ShouldReturnAll() throws Exception {
-        when(service.getAll()).thenReturn(Arrays.asList(testLink, new MedicalAuthority()));
+        when(service.getAll()).thenReturn(Arrays.asList(testLinkDTO, new MedicalAuthorityResponseDTO()));
 
         mockMvc.perform(get("/api/medicalAuthorities/all"))
                 .andExpect(status().isOk())
@@ -116,7 +121,7 @@ public class MedicalAuthorityControllerTest {
     @WithMockUser(roles = "ADMIN")
     @DisplayName("GET /api/medicalAuthorities/get/{id} → return specific link")
     void getById_ShouldReturnLink() throws Exception {
-        when(service.getById(100L)).thenReturn(Optional.of(testLink));
+        when(service.getById(100L)).thenReturn(Optional.of(testLinkDTO));
 
         mockMvc.perform(get("/api/medicalAuthorities/get/{id}", 100L))
                 .andExpect(status().isOk())
@@ -129,7 +134,7 @@ public class MedicalAuthorityControllerTest {
     @WithMockUser(roles = "ADMIN")
     @DisplayName("POST /api/medicalAuthorities/add → create new link")
     void create_ShouldReturnCreated() throws Exception {
-        when(service.create(any(MedicalAuthority.class))).thenReturn(testLink);
+        when(service.create(any(MedicalAuthority.class))).thenReturn(testLinkDTO);
 
         mockMvc.perform(post("/api/medicalAuthorities/add")
                         .with(csrf())
@@ -145,7 +150,7 @@ public class MedicalAuthorityControllerTest {
     @WithMockUser(roles = "ADMIN")
     @DisplayName("PUT /api/medicalAuthorities/update/{id} → update link")
     void update_ShouldReturnUpdated() throws Exception {
-        when(service.update(eq(100L), any(MedicalAuthority.class))).thenReturn(testLink);
+        when(service.update(eq(100L), any(MedicalAuthority.class))).thenReturn(testLinkDTO);
 
         mockMvc.perform(put("/api/medicalAuthorities/update/{id}", 100L)
                         .with(csrf())
