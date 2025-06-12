@@ -1,0 +1,88 @@
+.reports-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 20px;
+}
+
+.report-buttons-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-top: 30px;
+}
+
+.time-frame-buttons-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-top: 20px;
+  justify-content: center;
+}
+
+.report-button,
+.time-frame-button {
+  padding: 15px 30px;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #2563eb;
+  background: transparent;
+  border: 2.5px solid;
+  border-radius: 15px;
+  /* border-image: linear-gradient(80deg, #2563eb 60%, #4bb6ec 100%); */
+  border-image-slice: 1;
+  box-shadow: 0 8px 32px 0 rgba(23, 92, 206, 0.13);
+  cursor: pointer;
+  transition: background 0.3s, color 0.2s, text-decoration 0.2s;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: none;
+}
+
+.report-button:hover,
+.time-frame-button:hover {
+  /* color: #2563eb;
+  text-decoration: underline;
+  background: transparent; */
+  color: #fff;
+  background: linear-gradient(96deg, #2563eb 60%, #4bb6ec 100%);
+  text-decoration: none;
+}
+
+.report-button.active,
+.time-frame-button.active {
+  color: #fff;
+  background: linear-gradient(96deg, #2563eb 60%, #4bb6ec 100%);
+  text-decoration: none;
+}
+
+.reports-title {
+  font-size: 2rem;
+  font-weight: 800;
+  margin-bottom: 24px;
+  color: #185faf;
+  letter-spacing: 0.5px;
+}
+
+.report-back-button {
+  margin-bottom: 18px;
+  align-self: flex-start;
+  background: none;
+  border: none;
+  color: #2563eb;
+  font-size: 1.05rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 6px 16px;
+  border-radius: 999px;
+  transition: background 0.2s, color 0.2s;
+}
+.report-back-button:hover {
+  background: #e3ecf8;
+  color: #134d8a;
+  text-decoration: underline;
+}
