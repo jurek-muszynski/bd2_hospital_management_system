@@ -3,15 +3,15 @@ import { useNavigate } from 'react-router-dom';
 import '../../../styles/ReportsSelectionPage.css';
 
 const timeFrames = [
-  { label: 'ostatni miesiąć', value: 'month' },
-  { label: 'ostatnie 3 miesiące', value: '3months' },
-  { label: 'ostatnie 6 miesięcy', value: '6months' },
+  { label: 'ostatni miesiąć', value: '1_month' },
+  { label: 'ostatnie 3 miesiące', value: '3_months' },
+  { label: 'ostatnie 6 miesięcy', value: '6_months' },
   { label: 'ostatni rok', value: 'year' },
-  { label: 'cała historia', value: 'all' },
+  { label: 'cała historia', value: 'all_time' },
 ];
 
 const BillsReport = () => {
-  const [active, setActive] = useState('all');
+  const [active, setActive] = useState('all_time');
   const navigate = useNavigate();
 
   return (
