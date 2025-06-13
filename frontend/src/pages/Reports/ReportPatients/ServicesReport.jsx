@@ -3,11 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import '../../../styles/ReportsSelectionPage.css';
 
 const timeFrames = [
-  { label: 'ostatni miesiąć', value: '1_month' },
-  { label: 'ostatnie 3 miesiące', value: '3_months' },
-  { label: 'ostatnie 6 miesięcy', value: '6_months' },
-  { label: 'ostatni rok', value: 'year' },
   { label: 'cała historia', value: 'all_time' },
+  { label: 'ostatni rok', value: 'year' },
+  { label: 'ostatnie 6 miesięcy', value: '6_months' },
+  { label: 'ostatnie 3 miesiące', value: '3_months' },
+  { label: 'ostatni miesiąc', value: '1_month' },
 ];
 
 const ServicesReport = () => {
