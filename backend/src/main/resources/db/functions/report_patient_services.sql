@@ -1,4 +1,4 @@
-CREATE OR REPLACE FUNCTION report_get_patient_activities(time_window TEXT)
+CREATE OR REPLACE FUNCTION report_patient_services(time_window TEXT)
 RETURNS TABLE (
     patient_id INT,
     first_name TEXT,
@@ -89,7 +89,7 @@ BEGIN
                 SELECT
                     COUNT(*)
                 FROM
-                    scheduled_procedure sp
+                    scheduled_medical_procedures sp
                 WHERE
                     sp.patient_id = p.id
                     AND (

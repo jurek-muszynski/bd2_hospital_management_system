@@ -1,4 +1,4 @@
-CREATE OR REPLACE FUNCTION report_get_patient_billing(time_window TEXT)
+CREATE OR REPLACE FUNCTION report_patient_billing(time_window TEXT)
 RETURNS TABLE (
     patient_id INT,
     first_name TEXT,

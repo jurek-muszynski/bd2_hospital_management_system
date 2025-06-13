@@ -1,4 +1,4 @@
-CREATE OR REPLACE FUNCTION report_get_doctor_activities(time_window TEXT)
+CREATE OR REPLACE FUNCTION report_doctor_activities(time_window TEXT)
 RETURNS TABLE (
     doctor_id INT,
     first_name TEXT,
@@ -33,7 +33,7 @@ BEGIN
                 SELECT
                     COUNT(*)
                 FROM
-                    scheduled_procedure sp
+                    scheduled_medical_procedures sp
                 WHERE
                     sp.doctor_id = d.id
                     AND (

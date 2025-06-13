@@ -1,4 +1,4 @@
-CREATE OR REPLACE FUNCTION report_get_doctor_profit(time_window TEXT)
+CREATE OR REPLACE FUNCTION report_doctor_profit(time_window TEXT)
 RETURNS TABLE (
     doctor_id INT,
     first_name TEXT,
@@ -19,7 +19,7 @@ BEGIN
                 sp.doctor_id as doctor_id,
                 sum(mp.cost) as profit
             FROM
-                scheduled_procedure sp
+                scheduled_medical_procedures sp
             JOIN
                 medical_procedure mp
                 ON sp.medical_procedure_id = mp.id
