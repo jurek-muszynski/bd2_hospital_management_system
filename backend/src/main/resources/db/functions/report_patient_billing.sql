@@ -9,10 +9,10 @@ AS $$
 BEGIN
     RETURN QUERY
         SELECT
-            tb.patient_id,
-            COALESCE(p.first_name, 'no_patient_name') AS first_name,
-            COALESCE(p.last_name,  'no_patient_surname') AS last_name,
-            tb.total_billing
+            tb.patient_id::INT as patient_id,
+            COALESCE(p.first_name, 'no_patient_name')::TEXT AS first_name,
+            COALESCE(p.last_name,  'no_patient_surname')::TEXT AS last_name,
+            tb.total_billing::NUMERIC as billing
         FROM (
             SELECT
                 b.patient_id,
@@ -31,7 +31,7 @@ BEGIN
                 b.patient_id
         ) AS tb
         LEFT JOIN
-            patients p
+            patient p
             ON tb.patient_id = p.id;
 END;
 $$ LANGUAGE plpgsql;
