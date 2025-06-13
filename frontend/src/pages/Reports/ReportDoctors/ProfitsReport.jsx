@@ -87,10 +87,10 @@ const ProfitsReport = () => {
                     <TableBody>
                         {profitData.map((row) => (
                             <TableRow key={row.doctorId}>
-                                <TableCell>{row.doctorId}</TableCell>
-                                <TableCell>{row.firstName}</TableCell>
-                                <TableCell>{row.lastName}</TableCell>
-                                <TableCell align="right">{row.profit} zł</TableCell>
+                                <TableCell align="center">{row.doctorId}</TableCell>
+                                <TableCell align="center">{row.firstName}</TableCell>
+                                <TableCell align="center">{row.lastName}</TableCell>
+                                <TableCell align="center">{row.profit} zł</TableCell>
                             </TableRow>
                         ))}
                     </TableBody>

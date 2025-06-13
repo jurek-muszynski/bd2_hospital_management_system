@@ -13,9 +13,9 @@ AS $$
 BEGIN
     RETURN QUERY
         SELECT
-            p.id AS patient_id,
-            COALESCE(p.first_name, 'no_patient_name') AS first_name,
-            COALESCE(p.last_name,  'no_patient_surname') AS last_name,
+            p.id::INT AS patient_id,
+            COALESCE(p.first_name, 'no_patient_name')::TEXT AS first_name,
+            COALESCE(p.last_name,  'no_patient_surname')::TEXT AS last_name,
             (
                 SELECT
                     COUNT(*)
@@ -33,7 +33,7 @@ BEGIN
                         OR (time_window = '3_months'  AND a.appointment_date >= CURRENT_DATE - INTERVAL '3 months')
                         OR (time_window = '1_month'   AND a.appointment_date >= CURRENT_DATE - INTERVAL '1 month')
                     )
-            ) AS appointment_count,
+            )::INT AS appointment_count,
             (
                 SELECT
                     COUNT(*)
@@ -51,7 +51,7 @@ BEGIN
                         OR (time_window = '3_months'  AND mh.start_date >= CURRENT_DATE - INTERVAL '3 months')
                         OR (time_window = '1_month'   AND mh.start_date >= CURRENT_DATE - INTERVAL '1 month')
                     )
-            ) AS diagnosis_count,
+            )::INT AS diagnosis_count,
             (
                 SELECT
                     COUNT(*)
@@ -69,7 +69,7 @@ BEGIN
                         OR (time_window = '3_months'  AND lt.date_requested >= CURRENT_DATE - INTERVAL '3 months')
                         OR (time_window = '1_month'   AND lt.date_requested >= CURRENT_DATE - INTERVAL '1 month')
                     )
-            ) AS lab_test_count,
+            )::INT AS lab_test_count,
             (
                 SELECT
                     COUNT(*)
@@ -84,7 +84,7 @@ BEGIN
                         OR (time_window = '3_months'  AND pr.start_date >= CURRENT_DATE - INTERVAL '3 months')
                         OR (time_window = '1_month'   AND pr.start_date >= CURRENT_DATE - INTERVAL '1 month')
                     )
-            ) AS prescription_count,
+            )::INT AS prescription_count,
             (
                 SELECT
                     COUNT(*)
@@ -99,7 +99,7 @@ BEGIN
                         OR (time_window = '3_months'  AND sp.date >= CURRENT_DATE - INTERVAL '3 months')
                         OR (time_window = '1_month'   AND sp.date >= CURRENT_DATE - INTERVAL '1 month')
                     )
-            ) AS procedure_count
+            )::INT AS procedure_count
         FROM patient p;
 END;
 $$ LANGUAGE plpgsql;
