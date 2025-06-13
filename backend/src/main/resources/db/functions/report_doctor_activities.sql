@@ -11,9 +11,9 @@ AS $$
 BEGIN
     RETURN QUERY
         SELECT
-            d.id AS doctor_id,
-            COALESCE(d.first_name, 'no_doctor_name') AS first_name,
-            COALESCE(d.last_name, 'no_doctor_surname') AS last_name,
+            d.id::INT AS doctor_id,
+            COALESCE(d.first_name, 'no_doctor_name')::TEXT AS first_name,
+            COALESCE(d.last_name, 'no_doctor_surname')::TEXT AS last_name,
             (
                 SELECT
                     COUNT(*)
@@ -28,7 +28,7 @@ BEGIN
                         OR (time_window = '3_months'  AND a.appointment_date >= (CURRENT_DATE - INTERVAL '3 months'))
                         OR (time_window = '1_month'   AND a.appointment_date >= (CURRENT_DATE - INTERVAL '1 month'))
                     )
-            ) AS appointment_count,
+            )::INT AS appointment_count,
             (
                 SELECT
                     COUNT(*)
@@ -43,7 +43,7 @@ BEGIN
                         OR (time_window = '3_months'  AND sp.date >= (CURRENT_DATE - INTERVAL '3 months'))
                         OR (time_window = '1_month'   AND sp.date >= (CURRENT_DATE - INTERVAL '1 month'))
                     )
-            ) AS procedure_count,
+            )::INT AS procedure_count,
             (
                 SELECT
                     COUNT(*)
@@ -58,7 +58,7 @@ BEGIN
                         OR (time_window = '3_months'  AND pr.start_date >= (CURRENT_DATE - INTERVAL '3 months'))
                         OR (time_window = '1_month'   AND pr.start_date >= (CURRENT_DATE - INTERVAL '1 month'))
                     )
-            ) AS prescription_count
+            )::INT AS prescription_count
         FROM
             doctor d;
 END;
