@@ -9,10 +9,10 @@ AS $$
 BEGIN
     RETURN QUERY
         SELECT
-            p.doctor_id AS doctor_id,
-            COALESCE(d.first_name, 'no_doctor_name') AS first_name,
-            COALESCE(d.last_name, 'no_doctor_surname') AS last_name,
-            COALESCE(p.profit, 0) AS profit
+            p.doctor_id::INT AS doctor_id,
+            COALESCE(d.first_name, 'no_doctor_name')::TEXT AS first_name,
+            COALESCE(d.last_name, 'no_doctor_surname')::TEXT AS last_name,
+            COALESCE(p.profit, 0)::NUMERIC AS profit
         FROM
         (
             SELECT
