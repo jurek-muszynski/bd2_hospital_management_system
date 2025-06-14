@@ -19,6 +19,7 @@ const BillsReport = () => {
     const [timeWindow, setTimeWindow] = useState('all_time');
     const [billingData, setBillingData] = useState([]);
     const [loading, setLoading] = useState(false);
+    const [sortConfig, setSortConfig] = useState({ key: null, direction: 'asc' });
     const navigate = useNavigate();
 
     const fetchData = async () => {
@@ -35,6 +36,35 @@ const BillsReport = () => {
     useEffect(() => {
         fetchData();
     }, [timeWindow]);
+
+    const handleSort = (key) => {
+        let direction = 'asc';
+        if (sortConfig.key === key && sortConfig.direction === 'asc') {
+            direction = 'desc';
+        }
+        setSortConfig({ key, direction });
+
+        const sortedData = [...billingData].sort((a, b) => {
+            if (a[key] < b[key]) {
+                return direction === 'asc' ? -1 : 1;
+            }
+            if (a[key] > b[key]) {
+                return direction === 'asc' ? 1 : -1;
+            }
+            return 0;
+        });
+
+        setBillingData(sortedData);
+    };
+
+    const getSortIcon = (columnKey) => {
+        if (sortConfig.key !== columnKey) return ''; // '↕';
+        return sortConfig.direction === 'asc' ? '↑' : '↓';
+    };
+
+    const getHeaderClassName = (columnKey) => {
+        return `table-header ${sortConfig.key === columnKey ? 'table-header-sorted' : ''}`;
+    };
 
     return (
         <div className="reports-container">
@@ -78,19 +108,43 @@ const BillsReport = () => {
                 <Table>
                     <TableHead>
                         <TableRow>
-                            <TableCell align="center">ID Pacjenta</TableCell>
-                            <TableCell align="center">Imię</TableCell>
-                            <TableCell align="center">Nazwisko</TableCell>
-                            <TableCell align="center">Wartość rachunku</TableCell>
+                            <TableCell
+                                align="center"
+                                onClick={() => handleSort('patientId')}
+                                className={getHeaderClassName('patientId')}
+                            >
+                                ID Pacjenta {getSortIcon('patientId')}
+                            </TableCell>
+                            <TableCell
+                                align="center"
+                                onClick={() => handleSort('firstName')}
+                                className={getHeaderClassName('firstName')}
+                            >
+                                Imię {getSortIcon('firstName')}
+                            </TableCell>
+                            <TableCell
+                                align="center"
+                                onClick={() => handleSort('lastName')}
+                                className={getHeaderClassName('lastName')}
+                            >
+                                Nazwisko {getSortIcon('lastName')}
+                            </TableCell>
+                            <TableCell
+                                align="center"
+                                onClick={() => handleSort('billAmount')}
+                                className={getHeaderClassName('billAmount')}
+                            >
+                                Wartość rachunku {getSortIcon('billAmount')}
+                            </TableCell>
                         </TableRow>
                     </TableHead>
                     <TableBody>
                         {billingData.map((row) => (
-                            <TableRow key={row.doctorId}>
-                                <TableCell align="center">{row.doctorId}</TableCell>
+                            <TableRow key={row.patientId}>
+                                <TableCell align="center">{row.patientId}</TableCell>
                                 <TableCell align="center">{row.firstName}</TableCell>
                                 <TableCell align="center">{row.lastName}</TableCell>
-                                <TableCell align="center">{row.profit} zł</TableCell>
+                                <TableCell align="center">{row.billAmount} zł</TableCell>
                             </TableRow>
                         ))}
                     </TableBody>
