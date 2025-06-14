@@ -86,3 +86,17 @@
   color: #134d8a;
   text-decoration: underline;
 }
+
+/* Table header styles */
+.MuiTableCell-root.table-header {
+    cursor: pointer;
+    font-weight: 700 !important;
+}
+
+.MuiTableCell-root.table-header-sorted {
+    text-decoration: underline;
+}
+
+.MuiTableCell-root.table-header:hover {
+    background-color: rgba(0, 0, 0, 0.04);
+}

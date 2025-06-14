@@ -19,6 +19,7 @@ const ActivityReport = () => {
     const [timeWindow, setTimeWindow] = useState('all_time');
     const [activityData, setActivityData] = useState([]);
     const [loading, setLoading] = useState(false);
+    const [sortConfig, setSortConfig] = useState({ key: null, direction: 'asc' });
     const navigate = useNavigate();
 
     const fetchData = async () => {
@@ -35,6 +36,35 @@ const ActivityReport = () => {
     useEffect(() => {
         fetchData();
     }, [timeWindow]);
+
+    const handleSort = (key) => {
+        let direction = 'asc';
+        if (sortConfig.key === key && sortConfig.direction === 'asc') {
+            direction = 'desc';
+        }
+        setSortConfig({ key, direction });
+
+        const sortedData = [...activityData].sort((a, b) => {
+            if (a[key] < b[key]) {
+                return direction === 'asc' ? -1 : 1;
+            }
+            if (a[key] > b[key]) {
+                return direction === 'asc' ? 1 : -1;
+            }
+            return 0;
+        });
+
+        setActivityData(sortedData);
+    };
+
+    const getSortIcon = (columnKey) => {
+        if (sortConfig.key !== columnKey) return ''; //'↕';
+        return sortConfig.direction === 'asc' ? '↑' : '↓';
+    };
+
+    const getHeaderClassName = (columnKey) => {
+        return `table-header ${sortConfig.key === columnKey ? 'table-header-sorted' : ''}`;
+    };
 
     return (
         <div className="reports-container">
@@ -78,12 +108,48 @@ const ActivityReport = () => {
                 <Table>
                     <TableHead>
                         <TableRow>
-                            <TableCell align="center">ID Lekarza</TableCell>
-                            <TableCell align="center">Imię</TableCell>
-                            <TableCell align="center">Nazwisko</TableCell>
-                            <TableCell align="center">Wizyty</TableCell>
-                            <TableCell align="center">Zabiegi</TableCell>
-                            <TableCell align="center">Recepty</TableCell>
+                            <TableCell
+                                align="center"
+                                onClick={() => handleSort('doctorId')}
+                                className={getHeaderClassName('doctorId')}
+                            >
+                                ID Lekarza {getSortIcon('doctorId')}
+                            </TableCell>
+                            <TableCell
+                                align="center"
+                                onClick={() => handleSort('firstName')}
+                                className={getHeaderClassName('firstName')}
+                            >
+                                Imię {getSortIcon('firstName')}
+                            </TableCell>
+                            <TableCell
+                                align="center"
+                                onClick={() => handleSort('lastName')}
+                                className={getHeaderClassName('lastName')}
+                            >
+                                Nazwisko {getSortIcon('lastName')}
+                            </TableCell>
+                            <TableCell
+                                align="center"
+                                onClick={() => handleSort('appointmentCount')}
+                                className={getHeaderClassName('appointmentCount')}
+                            >
+                                Wizyty {getSortIcon('appointmentCount')}
+                            </TableCell>
+                            <TableCell
+                                align="center"
+                                onClick={() => handleSort('procedureCount')}
+                                className={getHeaderClassName('procedureCount')}
+                            >
+                                Zabiegi {getSortIcon('procedureCount')}
+                            </TableCell>
+                            <TableCell
+                                align="center"
+                                onClick={() => handleSort('prescriptionCount')}
+                                className={getHeaderClassName('prescriptionCount')}
+                            >
+                                Recepty {getSortIcon('prescriptionCount')}
+                            </TableCell>
                         </TableRow>
                     </TableHead>
                     <TableBody>

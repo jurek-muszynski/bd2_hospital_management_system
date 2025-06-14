@@ -19,6 +19,7 @@ const ServicesReport = () => {
     const [timeWindow, setTimeWindow] = useState('all_time');
     const [servicesData, setServicesData] = useState([]);
     const [loading, setLoading] = useState(false);
+    const [sortConfig, setSortConfig] = useState({ key: null, direction: 'asc' });
     const navigate = useNavigate();
 
     const fetchData = async () => {
@@ -36,10 +37,39 @@ const ServicesReport = () => {
         fetchData();
     }, [timeWindow]);
 
+    const handleSort = (key) => {
+        let direction = 'asc';
+        if (sortConfig.key === key && sortConfig.direction === 'asc') {
+            direction = 'desc';
+        }
+        setSortConfig({ key, direction });
+
+        const sortedData = [...servicesData].sort((a, b) => {
+            if (a[key] < b[key]) {
+                return direction === 'asc' ? -1 : 1;
+            }
+            if (a[key] > b[key]) {
+                return direction === 'asc' ? 1 : -1;
+            }
+            return 0;
+        });
+
+        setServicesData(sortedData);
+    };
+
+    const getSortIcon = (columnKey) => {
+        if (sortConfig.key !== columnKey) return ''; //'↕';
+        return sortConfig.direction === 'asc' ? '↑' : '↓';
+    };
+
+    const getHeaderClassName = (columnKey) => {
+        return `table-header ${sortConfig.key === columnKey ? 'table-header-sorted' : ''}`;
+    };
+
     return (
         <div className="reports-container">
             <button className="report-back-button" onClick={() => navigate('/reports')}>&larr; Powrót</button>
-            <h2 className="reports-title">Aktywności lekarzy</h2>
+            <h2 className="reports-title">Usługi, z których korzystają pacjenci</h2>
 
             <div className="time-frame-buttons-container">
                 <button
@@ -78,14 +108,62 @@ const ServicesReport = () => {
                 <Table>
                     <TableHead>
                         <TableRow>
-                            <TableCell align="center">ID Pacjenta</TableCell>
-                            <TableCell align="center">Imię</TableCell>
-                            <TableCell align="center">Nazwisko</TableCell>
-                            <TableCell align="center">Wizyty</TableCell>
-                            <TableCell align="center">Diagnozy</TableCell>
-                            <TableCell align="center">Testy</TableCell>
-                            <TableCell align="center">Recepty</TableCell>
-                            <TableCell align="center">Zabiegi</TableCell>
+                            <TableCell
+                                align="center"
+                                onClick={() => handleSort('patientId')}
+                                className={getHeaderClassName('patientId')}
+                            >
+                                ID Pacjenta {getSortIcon('patientId')}
+                            </TableCell>
+                            <TableCell
+                                align="center"
+                                onClick={() => handleSort('firstName')}
+                                className={getHeaderClassName('firstName')}
+                            >
+                                Imię {getSortIcon('firstName')}
+                            </TableCell>
+                            <TableCell
+                                align="center"
+                                onClick={() => handleSort('lastName')}
+                                className={getHeaderClassName('lastName')}
+                            >
+                                Nazwisko {getSortIcon('lastName')}
+                            </TableCell>
+                            <TableCell
+                                align="center"
+                                onClick={() => handleSort('appointment_count')}
+                                className={getHeaderClassName('appointment_count')}
+                            >
+                                Wizyty {getSortIcon('appointment_count')}
+                            </TableCell>
+                            <TableCell
+                                align="center"
+                                onClick={() => handleSort('diagnosis_count')}
+                                className={getHeaderClassName('diagnosis_count')}
+                            >
+                                Diagnozy {getSortIcon('diagnosis_count')}
+                            </TableCell>
+                            <TableCell
+                                align="center"
+                                onClick={() => handleSort('lab_test_count')}
+                                className={getHeaderClassName('lab_test_count')}
+                            >
+                                Testy {getSortIcon('lab_test_count')}
+                            </TableCell>
+                            <TableCell
+                                align="center"
+                                onClick={() => handleSort('prescription_count')}
+                                className={getHeaderClassName('prescription_count')}
+                            >
+                                Recepty {getSortIcon('prescription_count')}
+                            </TableCell>
+                            <TableCell
+                                align="center"
+                                onClick={() => handleSort('procedure_count')}
+                                className={getHeaderClassName('procedure_count')}
+                            >
+                                Zabiegi {getSortIcon('procedure_count')}
+                            </TableCell>
                         </TableRow>
                     </TableHead>
                     <TableBody>
