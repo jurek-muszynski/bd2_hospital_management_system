@@ -10,8 +10,10 @@
 .report-buttons-container {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 32px;
   margin-top: 30px;
+  width: 100%;
+  max-width: 800px;
 }
 
 .time-frame-buttons-container {
@@ -22,7 +24,46 @@
   justify-content: center;
 }
 
-.report-button,
+.report-button {
+  background: linear-gradient(135deg, #fff 70%, #e7f1fb 100%);
+  border-radius: 1.3rem;
+  box-shadow: 0 8px 32px 0 rgba(23, 92, 206, 0.13);
+  padding: 1.7rem 1.6rem;
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: #185faf;
+  border: 1.5px solid #e1eaf7;
+  cursor: pointer;
+  transition: transform 0.18s cubic-bezier(.17,.67,.83,.67), box-shadow 0.18s;
+  text-decoration: none;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 120px;
+}
+
+.report-button::before {
+  content: '';
+  position: absolute;
+  right: -50px;
+  top: -50px;
+  width: 120px;
+  height: 120px;
+  background: radial-gradient(circle, #ddefff 40%, transparent 70%);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.report-button:hover {
+  transform: translateY(-8px) scale(1.03);
+  box-shadow: 0 14px 42px 0 rgba(23, 92, 206, 0.17);
+  border: 1.5px solid #2563eb2b;
+  color: #185faf;
+  text-decoration: none;
+}
+
 .time-frame-button {
   padding: 15px 30px;
   font-size: 1.2rem;
@@ -31,7 +72,6 @@
   background: transparent;
   border: 2.5px solid;
   border-radius: 15px;
-  /* border-image: linear-gradient(80deg, #2563eb 60%, #4bb6ec 100%); */
   border-image-slice: 1;
   box-shadow: 0 8px 32px 0 rgba(23, 92, 206, 0.13);
   cursor: pointer;
@@ -43,17 +83,12 @@
   box-shadow: none;
 }
 
-.report-button:hover,
 .time-frame-button:hover {
-  /* color: #2563eb;
-  text-decoration: underline;
-  background: transparent; */
   color: #fff;
   background: linear-gradient(96deg, #2563eb 60%, #4bb6ec 100%);
   text-decoration: none;
 }
 
-.report-button.active,
 .time-frame-button.active {
   color: #fff;
   background: linear-gradient(96deg, #2563eb 60%, #4bb6ec 100%);
@@ -81,6 +116,7 @@
   border-radius: 999px;
   transition: background 0.2s, color 0.2s;
 }
+
 .report-back-button:hover {
   background: #e3ecf8;
   color: #134d8a;
@@ -89,14 +125,14 @@
 
 /* Table header styles */
 .MuiTableCell-root.table-header {
-    cursor: pointer;
-    font-weight: 700 !important;
+  cursor: pointer;
+  font-weight: 700 !important;
 }
 
 .MuiTableCell-root.table-header-sorted {
-    text-decoration: underline;
+  text-decoration: underline;
 }
 
 .MuiTableCell-root.table-header:hover {
-    background-color: rgba(0, 0, 0, 0.04);
+  background-color: rgba(0, 0, 0, 0.04);
 }
