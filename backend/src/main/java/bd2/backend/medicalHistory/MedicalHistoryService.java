@@ -35,6 +35,11 @@ public class MedicalHistoryService {
                 .map(this::convertToDTO);
     }
 
+    // HotFix
+    public Optional<MedicalHistory> getEntityById(Long id) {
+        return repository.findById(id);
+    }
+
     public MedicalHistoryResponseDTO create(MedicalHistory medicalHistory) {
         if (medicalHistory.getPatient() == null || medicalHistory.getPatient().getId() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Patient ID is required");

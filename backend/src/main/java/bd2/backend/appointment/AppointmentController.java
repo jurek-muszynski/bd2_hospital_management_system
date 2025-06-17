@@ -76,7 +76,7 @@ public class AppointmentController {
 
         MedicalHistory medicalHistory = null;
         if (dto.getMedicalHistoryId() != null) {
-            medicalHistory = medicalHistoryService.getById(dto.getMedicalHistoryId())
+            medicalHistory = medicalHistoryService.getEntityById(dto.getMedicalHistoryId())
                     .orElseThrow(() -> new IllegalArgumentException("Medical history not found"));
         } else {
             throw new IllegalArgumentException("Medical history is required.");
