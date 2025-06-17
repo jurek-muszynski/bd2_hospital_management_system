@@ -22,16 +22,16 @@ const App = () => (
       <Link to="/" className="navbar-brand">🏥 Szpital im. dr AI</Link>
       <div className="navbar-links">
         <Link to="/doctors">Lekarze</Link>
-          <Link to="/appointments">Wizyty</Link>
-          <Link to="/patients">Pacjenci</Link>
+        <Link to="/patients">Pacjenci</Link>
+        <Link to="/appointments">Wizyty</Link>
         <Link to="/reports">Raporty</Link>
       </div>
     </nav>
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/doctors" element={<DoctorPage />} />
-        <Route path="/appointments" element={<AppointmentPage />} />
-        <Route path="/patients" element={<PatientPage />} />
+      <Route path="/patients" element={<PatientPage />} />
+      <Route path="/appointments" element={<AppointmentPage />} />
       <Route path="/reports" element={<ReportsPage />} />
       <Route path="/reports/patients" element={<ReportsPatients />} />
       <Route path="/reports/doctors" element={<ReportsDoctors />} />
