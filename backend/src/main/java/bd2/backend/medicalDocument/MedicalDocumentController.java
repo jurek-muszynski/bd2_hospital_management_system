@@ -19,13 +19,13 @@ public class MedicalDocumentController {
 
     // GET /api/medical-documents/all
     @GetMapping("/all")
-    public List<MedicalDocument> getAll() {
+    public List<MedicalDocumentResponseDTO> getAll() {
         return service.getAll();
     }
 
     // GET /api/medical-documents/get/{id}
     @GetMapping("/get/{id}")
-    public ResponseEntity<MedicalDocument> getById(@PathVariable Long id) {
+    public ResponseEntity<MedicalDocumentResponseDTO> getById(@PathVariable Long id) {
         return service.getById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
@@ -33,15 +33,15 @@ public class MedicalDocumentController {
 
     // POST /api/medical-documents/add
     @PostMapping("/add")
-    public ResponseEntity<MedicalDocument> create(@RequestBody MedicalDocument document) {
-        MedicalDocument created = service.create(document);
+    public ResponseEntity<MedicalDocumentResponseDTO> create(@RequestBody MedicalDocument document) {
+        MedicalDocumentResponseDTO created = service.create(document);
         return ResponseEntity.status(201).body(created);
     }
 
     // PUT /api/medical-documents/update/{id}
     @PutMapping("/update/{id}")
-    public ResponseEntity<MedicalDocument> update(@PathVariable Long id, @RequestBody MedicalDocument updatedData) {
-        MedicalDocument updated = service.update(id, updatedData);
+    public ResponseEntity<MedicalDocumentResponseDTO> update(@PathVariable Long id, @RequestBody MedicalDocument updatedData) {
+        MedicalDocumentResponseDTO updated = service.update(id, updatedData);
         return ResponseEntity.ok(updated);
     }
 

@@ -2,6 +2,7 @@ package bd2.backend.controllerTests;
 
 import bd2.backend.billing.Billing;
 import bd2.backend.billing.BillingController;
+import bd2.backend.billing.BillingResponseDTO;
 import bd2.backend.billing.BillingService;
 import bd2.backend.doctor.Doctor;
 import bd2.backend.medicalHistory.MedicalHistory;
@@ -44,6 +45,7 @@ public class BillingControllerTest {
     private ObjectMapper objectMapper;
 
     private Billing testBilling;
+    private BillingResponseDTO testBillingDTO;
 
     @BeforeEach
     void setUp() {
@@ -76,13 +78,22 @@ public class BillingControllerTest {
                 1500, 'P', LocalDate.of(2024, 4, 20), patient
         );
         ReflectionTestUtils.setField(testBilling, "id", 100L);
+
+        // DTO dla faktury
+        testBillingDTO = new BillingResponseDTO(
+            100L,
+            1500,
+            'P',
+            LocalDate.of(2024, 4, 20),
+            new BillingResponseDTO.PatientRef(1L)
+        );
     }
 
     @Test
     @WithMockUser(roles = "ADMIN")
-    @DisplayName("GET /api/billings/all → return all billings")
+    @DisplayName("GET /api/billings/all → returns all billings")
     void getAll_ShouldReturnAll() throws Exception {
-        when(service.getAll()).thenReturn(Arrays.asList(testBilling, new Billing()));
+        when(service.getAll()).thenReturn(Arrays.asList(testBillingDTO, new BillingResponseDTO()));
 
         mockMvc.perform(get("/api/billings/all"))
                 .andExpect(status().isOk())
@@ -91,9 +102,9 @@ public class BillingControllerTest {
 
     @Test
     @WithMockUser(roles = "ADMIN")
-    @DisplayName("GET /api/billings/get/{id} → return specific billing")
+    @DisplayName("GET /api/billings/get/{id} → returns specific billing")
     void getById_ShouldReturnBilling() throws Exception {
-        when(service.getById(100L)).thenReturn(Optional.of(testBilling));
+        when(service.getById(100L)).thenReturn(Optional.of(testBillingDTO));
 
         mockMvc.perform(get("/api/billings/get/{id}", 100L))
                 .andExpect(status().isOk())
@@ -105,9 +116,9 @@ public class BillingControllerTest {
 
     @Test
     @WithMockUser(roles = "ADMIN")
-    @DisplayName("POST /api/billings/add → create new billing")
+    @DisplayName("POST /api/billings/add → creates new billing")
     void create_ShouldReturnCreated() throws Exception {
-        when(service.create(any(Billing.class))).thenReturn(testBilling);
+        when(service.create(any(Billing.class))).thenReturn(testBillingDTO);
 
         mockMvc.perform(post("/api/billings/add")
                         .with(csrf())
@@ -121,9 +132,9 @@ public class BillingControllerTest {
 
     @Test
     @WithMockUser(roles = "ADMIN")
-    @DisplayName("PUT /api/billings/update/{id} → update billing")
+    @DisplayName("PUT /api/billings/update/{id} → updates existing billing")
     void update_ShouldReturnUpdated() throws Exception {
-        when(service.update(eq(100L), any(Billing.class))).thenReturn(testBilling);
+        when(service.update(eq(100L), any(Billing.class))).thenReturn(testBillingDTO);
 
         mockMvc.perform(put("/api/billings/update/{id}", 100L)
                         .with(csrf())
@@ -135,7 +146,7 @@ public class BillingControllerTest {
 
     @Test
     @WithMockUser(roles = "ADMIN")
-    @DisplayName("DELETE /api/billings/delete/{id} → delete billing")
+    @DisplayName("DELETE /api/billings/delete/{id} → deletes billing")
     void delete_ShouldReturnNoContent() throws Exception {
         doNothing().when(service).delete(100L);
 

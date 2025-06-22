@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class BillingService {
@@ -20,24 +21,28 @@ public class BillingService {
         this.patientRepository = patientRepository;
     }
 
-    public List<Billing> getAll() {
-        return repository.findAll();
+    public List<BillingResponseDTO> getAll() {
+        return repository.findAll().stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
     }
 
-    public Optional<Billing> getById(Long id) {
-        return repository.findById(id);
+    public Optional<BillingResponseDTO> getById(Long id) {
+        return repository.findById(id)
+                .map(this::convertToDTO);
     }
 
-    public Billing create(Billing billing) {
+    public BillingResponseDTO create(Billing billing) {
         if (billing.getPatient() != null && billing.getPatient().getId() != null) {
             Patient patient = patientRepository.findById(billing.getPatient().getId())
                     .orElseThrow(() -> new RuntimeException("Patient not found with id " + billing.getPatient().getId()));
             billing.setPatient(patient);
         }
-        return repository.save(billing);
+        Billing savedBilling = repository.save(billing);
+        return convertToDTO(savedBilling);
     }
 
-    public Billing update(Long id, Billing updatedBilling) {
+    public BillingResponseDTO update(Long id, Billing updatedBilling) {
         return repository.findById(id)
                 .map(existingBilling -> {
                     if (updatedBilling.getTotalAmount() != null) {
@@ -56,13 +61,22 @@ public class BillingService {
                         existingBilling.setPatient(patient);
                     }
 
-                    return repository.save(existingBilling);
+                    return convertToDTO(repository.save(existingBilling));
                 })
                 .orElseThrow(() -> new RuntimeException("Billing with id " + id + " not found"));
     }
 
-
     public void delete(Long id) {
         repository.deleteById(id);
+    }
+
+    private BillingResponseDTO convertToDTO(Billing billing) {
+        return new BillingResponseDTO(
+            billing.getId(),
+            billing.getTotalAmount(),
+            billing.getPaymentStatus(),
+            billing.getDateIssued(),
+            new BillingResponseDTO.PatientRef(billing.getPatient().getId())
+        );
     }
 }
