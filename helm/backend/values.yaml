@@ -1,11 +1,11 @@
-
 backend:
   replicas: 2
   containerName: hospital-backend
   containerPort: 8080
   image:
     repository: "europe-central2-docker.pkg.dev/bd2-hospital-mgmt/bd2-hospital-mgmt-docker-repo/hospital/backend"
-    tag: "v1"
+    tag: "test"
+  host: "hospital-backend-service"
 
 spring:
   service:
@@ -15,6 +15,5 @@ spring:
     name: hospital
 
 service:
+  port: 8080
   serviceType: ClusterIP
-  containerPort: 8080
-  targetPort: 8080
