@@ -74,13 +74,9 @@ public class AppointmentController {
         Doctor doctor = doctorService.getDoctorById(dto.getDoctorId())
                 .orElseThrow(() -> new IllegalArgumentException("Doctor not found"));
 
-        MedicalHistory medicalHistory = null;
-        if (dto.getMedicalHistoryId() != null) {
-            medicalHistory = medicalHistoryService.getEntityById(dto.getMedicalHistoryId())
-                    .orElseThrow(() -> new IllegalArgumentException("Medical history not found"));
-        } else {
-            throw new IllegalArgumentException("Medical history is required.");
-        }
+        MedicalHistory medicalHistory = medicalHistoryService.getByPatientId(dto.getPatientId())
+                .orElseThrow(() -> new IllegalArgumentException("Medical history not found for patient"));
+
 
         // Stwórz encję Appointment bez pola patient
         Appointment toCreate = new Appointment(
