@@ -17,7 +17,7 @@ import ActivityReport from "./pages/Reports/ReportDoctors/ActivityReport";
 import "./styles/index.css"; // Import your global styles
 
 const App = () => (
-  <BrowserRouter>
+  <BrowserRouter basename="/app">
     <nav className="navbar">
       <Link to="/" className="navbar-brand">🏥 Szpital im. dr AI</Link>
       <div className="navbar-links">

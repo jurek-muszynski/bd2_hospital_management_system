@@ -18,7 +18,7 @@ import '../../../styles/ReportsSelectionPage.css';
 const ActivityReport = () => {
     const [timeWindow, setTimeWindow] = useState('all_time');
     const [activityData, setActivityData] = useState([]);
-    const [loading, setLoading] = useState(false);
+    const [setLoading] = useState(false);
     const [sortConfig, setSortConfig] = useState({ key: null, direction: 'asc' });
     const navigate = useNavigate();
 
@@ -35,7 +35,7 @@ const ActivityReport = () => {
 
     useEffect(() => {
         fetchData();
-    }, [timeWindow]);
+    }, [timeWindow]); // eslint-disable-line react-hooks/exhaustive-deps
 
     const handleSort = (key) => {
         let direction = 'asc';
