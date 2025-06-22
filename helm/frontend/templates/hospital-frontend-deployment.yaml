@@ -17,7 +17,7 @@ spec:
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
           env:
             - name: "BACKEND_HOST"
-              value: "{{ .Values.backend.host }}"
+              value: "{{ .Values.backend.host }}:{{ .Values.backend.service.port }}"
           ports:
             - containerPort: {{ .Values.frontend.containerPort }}
           imagePullPolicy: "Always"
