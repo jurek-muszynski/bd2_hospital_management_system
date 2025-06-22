@@ -31,7 +31,7 @@ public class DatabaseScriptLoader {
                 "classpath:db/triggers/check_shift_time_before_appointment_insert.sql",
                 "classpath:db/triggers/check_shift_time_before_scheduled_procedure_insert.sql",
                 "classpath:db/triggers/create_medical_history_after_patient_insert.sql",
-                "classpath:db/triggers/append_billing_after_patient_service.sql",
+                // "classpath:db/triggers/append_billing_after_patient_service.sql",
                 "classpath:db/functions/report_doctor_activities.sql",
                 "classpath:db/functions/report_doctor_profit.sql",
                 "classpath:db/functions/report_patient_billing.sql",
