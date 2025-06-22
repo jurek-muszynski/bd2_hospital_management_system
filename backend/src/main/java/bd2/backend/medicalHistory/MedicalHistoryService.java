@@ -82,4 +82,8 @@ public class MedicalHistoryService {
             new MedicalHistoryResponseDTO.PatientRef(medicalHistory.getPatient().getId())
         );
     }
+
+    public Optional<MedicalHistory> getByPatientId(Long patientId) {
+        return repository.findByPatientId(patientId);
+    }
 }
