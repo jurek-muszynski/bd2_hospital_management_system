@@ -23,7 +23,9 @@ END;
 $$ LANGUAGE plpgsql;
 
 -- Trigger uruchamiany po dodaniu pacjenta
-CREATE OR REPLACE TRIGGER trg_create_medical_history_after_patient
+DROP TRIGGER IF EXISTS trg_create_medical_history_after_patient ON patient;
+CREATE TRIGGER trg_create_medical_history_after_patient
+-- CREATE OR REPLACE TRIGGER trg_create_medical_history_after_patient
     AFTER INSERT ON patient
     FOR EACH ROW
 EXECUTE FUNCTION create_medical_history_after_patient_insert();
