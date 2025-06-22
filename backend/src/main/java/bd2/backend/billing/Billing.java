@@ -39,6 +39,8 @@ public class Billing {
     @JoinColumn(name = "patient_id")
     private Patient patient;
 
+    // private Long scheduledProcedureId; // ID of the scheduled procedure for this billing position (nullable)
+
     public Billing() {
     }
 
@@ -88,6 +90,14 @@ public class Billing {
     public void setPatient(Patient patient) {
         this.patient = patient;
     }
+
+    // public Long getScheduledProcedureId() {
+    //     return scheduledProcedureId;
+    // }
+
+    // public void setScheduledProcedureId(Long scheduledProcedureId) {
+    //     this.scheduledProcedureId = scheduledProcedureId;
+    // }
 
     @Override
     public String toString() {
