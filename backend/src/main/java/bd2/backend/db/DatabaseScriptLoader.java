@@ -30,7 +30,11 @@ public class DatabaseScriptLoader {
                 "classpath:db/functions/get_available_shifts_for_doctor.sql",
                 "classpath:db/triggers/check_shift_time_before_appointment_insert.sql",
                 "classpath:db/triggers/check_shift_time_before_scheduled_procedure_insert.sql",
-                "classpath:db/triggers/create_medical_history_after_patient_insert.sql"
+                "classpath:db/triggers/create_medical_history_after_patient_insert.sql",
+                "classpath:db/functions/report_doctor_activities.sql",
+                "classpath:db/functions/report_doctor_profit.sql",
+                "classpath:db/functions/report_patient_billing.sql",
+                "classpath:db/functions/report_patient_services.sql"
         );
 
         for (String path : scriptFiles) {

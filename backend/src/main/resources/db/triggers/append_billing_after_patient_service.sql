@@ -1,0 +1,3 @@
+-- potrzeba zrobić trigger, który po dodaniu np. odpowiedniego zabiegu
+-- (z tabeli shceduled_medical_procedure), albo dodaniu appointment
+-- doda do billingu odpowiadający koszt usługi szpitalnej

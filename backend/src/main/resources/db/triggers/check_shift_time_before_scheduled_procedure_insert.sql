@@ -34,7 +34,9 @@ END;
 $$ LANGUAGE plpgsql;
 
 
-CREATE OR REPLACE TRIGGER trg_check_shift_time_for_scheduled_procedure
+DROP TRIGGER IF EXISTS trg_check_shift_time_for_scheduled_procedure ON scheduled_medical_procedures;
+CREATE TRIGGER trg_check_shift_time_for_scheduled_procedure
+-- CREATE OR REPLACE TRIGGER trg_check_shift_time_for_scheduled_procedure
     BEFORE INSERT OR UPDATE ON scheduled_medical_procedures
     FOR EACH ROW
 EXECUTE FUNCTION check_shift_time_before_scheduled_procedure_insert();

@@ -36,7 +36,9 @@ $$ LANGUAGE plpgsql;
 
 
 -- Trigger aktywujący funkcję przed dodaniem wizyty
-CREATE OR REPLACE TRIGGER trg_check_shift_time_for_appointment
+DROP TRIGGER IF EXISTS trg_check_shift_time_for_appointment ON appointment;
+CREATE TRIGGER trg_check_shift_time_for_appointment
+-- CREATE OR REPLACE TRIGGER trg_check_shift_time_for_appointment
     BEFORE INSERT OR UPDATE ON appointment
     FOR EACH ROW
 EXECUTE FUNCTION check_shift_time_before_appointment_insert();
