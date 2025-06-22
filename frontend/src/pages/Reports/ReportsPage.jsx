@@ -2,11 +2,8 @@ import React, { useState, useEffect } from 'react';
 import PatientReports from './ReportPatients/ReportPagePatients';
 import DoctorReports from './ReportDoctors/ReportPageDoctors';
 import "../../styles/DoctorPage.css"; // Reusing the DoctorPage CSS for now
-import { useLocation } from 'react-router-dom';
 
 const ReportsPage = () => {
-  const location = useLocation();
-  const initialTab = location.pathname.includes('doctors') ? 'doctors' : 'patients';
   const [activeTab, setActiveTab] = useState(() => localStorage.getItem('reportsActiveTab') || 'patients');
 
   useEffect(() => {
