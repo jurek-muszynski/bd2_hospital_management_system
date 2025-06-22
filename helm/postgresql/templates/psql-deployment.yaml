@@ -3,7 +3,6 @@ kind: Deployment
 metadata:
   name: "{{ .Release.Name }}-postgres"
 spec:
-  replicas: {{ .Values.postgres.replicas }}
   selector:
     matchLabels:
       app: "{{ .Release.Name }}-postgres"
@@ -21,6 +20,9 @@ spec:
           envFrom:
             - secretRef:
                 name: "{{ .Release.Name }}-postgres-secret"
+          env:
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
           volumeMounts:
             - mountPath: /var/lib/postgresql/data
               name: {{ .Values.postgres.volumeMountName }}
@@ -51,3 +53,5 @@ spec:
 
       volumes:
         - name: {{ .Values.postgres.volumeMountName }}
+          persistentVolumeClaim:
+            claimName: {{ .Values.pvc.name | default "postgres-pvc" }}

@@ -1,7 +1,6 @@
 // src/api/DepartmentService.js
 import axios from "axios";
-const BASE_URL = "http://localhost:8080";
-const API_URL = BASE_URL + "/api/departments";
+const API_URL = "/api/departments";
 
 const DepartmentService = {
   getAllDepartments: () =>
