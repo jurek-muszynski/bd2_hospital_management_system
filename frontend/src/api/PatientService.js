@@ -1,8 +1,7 @@
 // src/api/PatientService.js
 import axios from "axios";
 
-const BASE_URL = "http://localhost:8080";
-const API_URL = BASE_URL + "/api/patients";
+const API_URL = "/api/patients";
 
 const PatientService = {
   getAllPatients: () => {
