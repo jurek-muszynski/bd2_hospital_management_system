@@ -9,6 +9,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class MedicalHistoryService {
@@ -23,15 +24,18 @@ public class MedicalHistoryService {
         this.patientRepository = patientRepository;
     }
 
-    public List<MedicalHistory> getAll() {
-        return repository.findAll();
+    public List<MedicalHistoryResponseDTO> getAll() {
+        return repository.findAll().stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
     }
 
-    public Optional<MedicalHistory> getById(Long id) {
-        return repository.findById(id);
+    public Optional<MedicalHistoryResponseDTO> getById(Long id) {
+        return repository.findById(id)
+                .map(this::convertToDTO);
     }
 
-    public MedicalHistory create(MedicalHistory medicalHistory) {
+    public MedicalHistoryResponseDTO create(MedicalHistory medicalHistory) {
         if (medicalHistory.getPatient() == null || medicalHistory.getPatient().getId() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Patient ID is required");
         }
@@ -39,10 +43,11 @@ public class MedicalHistoryService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient not found"));
         medicalHistory.setPatient(patient);
 
-        return repository.save(medicalHistory);
+        MedicalHistory saved = repository.save(medicalHistory);
+        return convertToDTO(saved);
     }
 
-    public MedicalHistory update(Long id, MedicalHistory updatedData) {
+    public MedicalHistoryResponseDTO update(Long id, MedicalHistory updatedData) {
         return repository.findById(id).map(existing -> {
             existing.setStartDate(updatedData.getStartDate());
 
@@ -53,16 +58,23 @@ public class MedicalHistoryService {
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient not found"));
             existing.setPatient(patient);
 
-
-            return repository.save(existing);
+            MedicalHistory saved = repository.save(existing);
+            return convertToDTO(saved);
         }).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Medical history not found with id " + id));
     }
-
 
     public void delete(Long id) {
         if (!repository.existsById(id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Medical history not found with id " + id);
         }
         repository.deleteById(id);
+    }
+
+    private MedicalHistoryResponseDTO convertToDTO(MedicalHistory medicalHistory) {
+        return new MedicalHistoryResponseDTO(
+            medicalHistory.getId(),
+            medicalHistory.getStartDate(),
+            new MedicalHistoryResponseDTO.PatientRef(medicalHistory.getPatient().getId())
+        );
     }
 }

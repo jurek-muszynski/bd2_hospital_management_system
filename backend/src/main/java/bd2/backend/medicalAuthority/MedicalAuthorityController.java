@@ -19,13 +19,13 @@ public class MedicalAuthorityController {
 
     // GET /api/medical-authorities/all
     @GetMapping("/all")
-    public List<MedicalAuthority> getAll() {
+    public List<MedicalAuthorityResponseDTO> getAll() {
         return service.getAll();
     }
 
     // GET /api/medical-authorities/get/{id}
     @GetMapping("/get/{id}")
-    public ResponseEntity<MedicalAuthority> getById(@PathVariable Long id) {
+    public ResponseEntity<MedicalAuthorityResponseDTO> getById(@PathVariable Long id) {
         return service.getById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
@@ -33,15 +33,15 @@ public class MedicalAuthorityController {
 
     // POST /api/medical-authorities/add
     @PostMapping("/add")
-    public ResponseEntity<MedicalAuthority> create(@RequestBody MedicalAuthority medicalAuthority) {
-        MedicalAuthority created = service.create(medicalAuthority);
+    public ResponseEntity<MedicalAuthorityResponseDTO> create(@RequestBody MedicalAuthority medicalAuthority) {
+        MedicalAuthorityResponseDTO created = service.create(medicalAuthority);
         return ResponseEntity.status(201).body(created);
     }
 
     // PUT /api/medical-authorities/update/{id}
     @PutMapping("/update/{id}")
-    public ResponseEntity<MedicalAuthority> update(@PathVariable Long id, @RequestBody MedicalAuthority updatedData) {
-        MedicalAuthority updated = service.update(id, updatedData);
+    public ResponseEntity<MedicalAuthorityResponseDTO> update(@PathVariable Long id, @RequestBody MedicalAuthority updatedData) {
+        MedicalAuthorityResponseDTO updated = service.update(id, updatedData);
         return ResponseEntity.ok(updated);
     }
 

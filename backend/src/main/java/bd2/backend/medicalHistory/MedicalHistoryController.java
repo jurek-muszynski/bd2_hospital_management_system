@@ -19,13 +19,13 @@ public class MedicalHistoryController {
 
     // GET /api/medical-history/all
     @GetMapping("/all")
-    public List<MedicalHistory> getAll() {
+    public List<MedicalHistoryResponseDTO> getAll() {
         return service.getAll();
     }
 
     // GET /api/medical-history/get/{id}
     @GetMapping("/get/{id}")
-    public ResponseEntity<MedicalHistory> getById(@PathVariable Long id) {
+    public ResponseEntity<MedicalHistoryResponseDTO> getById(@PathVariable Long id) {
         return service.getById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
@@ -33,15 +33,15 @@ public class MedicalHistoryController {
 
     // POST /api/medical-history/add
     @PostMapping("/add")
-    public ResponseEntity<MedicalHistory> create(@RequestBody MedicalHistory medicalHistory) {
-        MedicalHistory created = service.create(medicalHistory);
+    public ResponseEntity<MedicalHistoryResponseDTO> create(@RequestBody MedicalHistory medicalHistory) {
+        MedicalHistoryResponseDTO created = service.create(medicalHistory);
         return ResponseEntity.status(201).body(created);
     }
 
     // PUT /api/medical-history/update/{id}
     @PutMapping("/update/{id}")
-    public ResponseEntity<MedicalHistory> update(@PathVariable Long id, @RequestBody MedicalHistory updatedData) {
-        MedicalHistory updated = service.update(id, updatedData);
+    public ResponseEntity<MedicalHistoryResponseDTO> update(@PathVariable Long id, @RequestBody MedicalHistory updatedData) {
+        MedicalHistoryResponseDTO updated = service.update(id, updatedData);
         return ResponseEntity.ok(updated);
     }
 

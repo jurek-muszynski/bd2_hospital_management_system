@@ -7,6 +7,7 @@ import bd2.backend.medicalHistory.MedicalHistory;
 import bd2.backend.patient.Patient;
 import bd2.backend.prescription.Prescription;
 import bd2.backend.prescription.PrescriptionController;
+import bd2.backend.prescription.PrescriptionResponseDTO;
 import bd2.backend.prescription.PrescriptionService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
@@ -46,13 +47,13 @@ public class PrescriptionControllerTest {
     private ObjectMapper objectMapper;
 
     private Prescription testPrescription;
+    private PrescriptionResponseDTO testPrescriptionDTO;
 
     @BeforeEach
     void setUp() {
         // Lokacja
         Location location = new Location();
         ReflectionTestUtils.setField(location, "id", 10L);
-
 
         // Head Doctor
         Doctor headDoctor = new Doctor();
@@ -93,24 +94,38 @@ public class PrescriptionControllerTest {
         testPrescription = new Prescription("Ibuprofen", "2x dziennie",
                 LocalDate.of(2024, 5, 1), LocalDate.of(2024, 5, 10), doctor, patient);
         ReflectionTestUtils.setField(testPrescription, "id", 100L);
+
+        testPrescriptionDTO = new PrescriptionResponseDTO(
+            100L,
+            "Ibuprofen",
+            "2x dziennie",
+            LocalDate.of(2024, 5, 1),
+            LocalDate.of(2024, 5, 10),
+            new PrescriptionResponseDTO.DoctorRef(1L),
+            new PrescriptionResponseDTO.PatientRef(2L)
+        );
     }
 
     @Test
     @WithMockUser(roles = "ADMIN")
     @DisplayName("GET /api/prescriptions/all → returns all prescriptions")
     void getAll_ShouldReturnAll() throws Exception {
-        when(service.getAll()).thenReturn(Arrays.asList(testPrescription, new Prescription()));
+        when(service.getAll()).thenReturn(Arrays.asList(testPrescriptionDTO));
 
         mockMvc.perform(get("/api/prescriptions/all"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$", hasSize(2)));
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].id").value(100))
+                .andExpect(jsonPath("$[0].drugName").value("Ibuprofen"))
+                .andExpect(jsonPath("$[0].doctor.id").value(1))
+                .andExpect(jsonPath("$[0].patient.id").value(2));
     }
 
     @Test
     @WithMockUser(roles = "ADMIN")
     @DisplayName("GET /api/prescriptions/get/{id} → returns specific prescription")
     void getById_ShouldReturnOne() throws Exception {
-        when(service.getById(100L)).thenReturn(Optional.of(testPrescription));
+        when(service.getById(100L)).thenReturn(Optional.of(testPrescriptionDTO));
 
         mockMvc.perform(get("/api/prescriptions/get/{id}", 100L))
                 .andExpect(status().isOk())
@@ -124,7 +139,7 @@ public class PrescriptionControllerTest {
     @WithMockUser(roles = "ADMIN")
     @DisplayName("POST /api/prescriptions/add → creates new prescription")
     void create_ShouldReturnCreated() throws Exception {
-        when(service.create(any(Prescription.class))).thenReturn(testPrescription);
+        when(service.create(any(Prescription.class))).thenReturn(testPrescriptionDTO);
 
         mockMvc.perform(post("/api/prescriptions/add")
                         .with(csrf())
@@ -132,14 +147,16 @@ public class PrescriptionControllerTest {
                         .content(objectMapper.writeValueAsString(testPrescription)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(100))
-                .andExpect(jsonPath("$.drugName").value("Ibuprofen"));
+                .andExpect(jsonPath("$.drugName").value("Ibuprofen"))
+                .andExpect(jsonPath("$.doctor.id").value(1))
+                .andExpect(jsonPath("$.patient.id").value(2));
     }
 
     @Test
     @WithMockUser(roles = "ADMIN")
     @DisplayName("PUT /api/prescriptions/update/{id} → updates existing prescription")
     void update_ShouldReturnUpdated() throws Exception {
-        when(service.update(eq(100L), any(Prescription.class))).thenReturn(testPrescription);
+        when(service.update(eq(100L), any(Prescription.class))).thenReturn(testPrescriptionDTO);
 
         mockMvc.perform(put("/api/prescriptions/update/{id}", 100L)
                         .with(csrf())
@@ -147,7 +164,9 @@ public class PrescriptionControllerTest {
                         .content(objectMapper.writeValueAsString(testPrescription)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(100))
-                .andExpect(jsonPath("$.drugName").value("Ibuprofen"));
+                .andExpect(jsonPath("$.drugName").value("Ibuprofen"))
+                .andExpect(jsonPath("$.doctor.id").value(1))
+                .andExpect(jsonPath("$.patient.id").value(2));
     }
 
     @Test

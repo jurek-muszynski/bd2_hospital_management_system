@@ -19,13 +19,13 @@ public class PrescriptionController {
 
     // GET /api/prescriptions/all
     @GetMapping("/all")
-    public List<Prescription> getAll() {
+    public List<PrescriptionResponseDTO> getAll() {
         return service.getAll();
     }
 
     // GET /api/prescriptions/get/{id}
     @GetMapping("/get/{id}")
-    public ResponseEntity<Prescription> getById(@PathVariable Long id) {
+    public ResponseEntity<PrescriptionResponseDTO> getById(@PathVariable Long id) {
         return service.getById(id)
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
@@ -33,15 +33,15 @@ public class PrescriptionController {
 
     // POST /api/prescriptions/add
     @PostMapping("/add")
-    public ResponseEntity<Prescription> create(@RequestBody Prescription prescription) {
-        Prescription created = service.create(prescription);
+    public ResponseEntity<PrescriptionResponseDTO> create(@RequestBody Prescription prescription) {
+        PrescriptionResponseDTO created = service.create(prescription);
         return ResponseEntity.status(201).body(created);
     }
 
     // PUT /api/prescriptions/update/{id}
     @PutMapping("/update/{id}")
-    public ResponseEntity<Prescription> update(@PathVariable Long id, @RequestBody Prescription updatedData) {
-        Prescription updated = service.update(id, updatedData);
+    public ResponseEntity<PrescriptionResponseDTO> update(@PathVariable Long id, @RequestBody Prescription updatedData) {
+        PrescriptionResponseDTO updated = service.update(id, updatedData);
         return ResponseEntity.ok(updated);
     }
 

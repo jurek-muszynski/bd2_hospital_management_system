@@ -11,6 +11,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class MedicalAuthorityService {
@@ -28,15 +29,18 @@ public class MedicalAuthorityService {
         this.authorityRepository = authorityRepository;
     }
 
-    public List<MedicalAuthority> getAll() {
-        return repository.findAll();
+    public List<MedicalAuthorityResponseDTO> getAll() {
+        return repository.findAll().stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
     }
 
-    public Optional<MedicalAuthority> getById(Long id) {
-        return repository.findById(id);
+    public Optional<MedicalAuthorityResponseDTO> getById(Long id) {
+        return repository.findById(id)
+                .map(this::convertToDTO);
     }
 
-    public MedicalAuthority create(MedicalAuthority medicalAuthority) {
+    public MedicalAuthorityResponseDTO create(MedicalAuthority medicalAuthority) {
         // Walidacja i pobranie patient
         if (medicalAuthority.getPatient() == null || medicalAuthority.getPatient().getId() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Patient ID is required");
@@ -53,10 +57,11 @@ public class MedicalAuthorityService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Authority not found"));
         medicalAuthority.setAuthority(authority);
 
-        return repository.save(medicalAuthority);
+        MedicalAuthority saved = repository.save(medicalAuthority);
+        return convertToDTO(saved);
     }
 
-    public MedicalAuthority update(Long id, MedicalAuthority updatedData) {
+    public MedicalAuthorityResponseDTO update(Long id, MedicalAuthority updatedData) {
         return repository.findById(id).map(existing -> {
             // Patient update
             if (updatedData.getPatient() != null) {
@@ -83,16 +88,23 @@ public class MedicalAuthorityService {
             }
             // jeśli updatedData.getAuthority() == null, pozostaw istniejącą wartość
 
-            return repository.save(existing);
+            MedicalAuthority saved = repository.save(existing);
+            return convertToDTO(saved);
         }).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "MedicalAuthority with id " + id + " not found"));
     }
-
-
 
     public void delete(Long id) {
         if (!repository.existsById(id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "MedicalAuthority with id " + id + " not found");
         }
         repository.deleteById(id);
+    }
+
+    private MedicalAuthorityResponseDTO convertToDTO(MedicalAuthority medicalAuthority) {
+        return new MedicalAuthorityResponseDTO(
+            medicalAuthority.getId(),
+            new MedicalAuthorityResponseDTO.PatientRef(medicalAuthority.getPatient().getId()),
+            new MedicalAuthorityResponseDTO.AuthorityRef(medicalAuthority.getAuthority().getId())
+        );
     }
 }

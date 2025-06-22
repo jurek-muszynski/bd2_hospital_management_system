@@ -11,6 +11,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class LabTestService {
@@ -29,17 +30,19 @@ public class LabTestService {
         this.medicalHistoryRepository = medicalHistoryRepository;
     }
 
-    public List<LabTest> getAll() {
-        return repository.findAll();
+    public List<LabTestResponseDTO> getAll() {
+        return repository.findAll().stream()
+                .map(this::convertToDTO)
+                .collect(Collectors.toList());
     }
 
-    public Optional<LabTest> getById(Long id) {
-        return repository.findById(id);
+    public Optional<LabTestResponseDTO> getById(Long id) {
+        return repository.findById(id)
+                .map(this::convertToDTO);
     }
 
-    public LabTest create(LabTest test) {
+    public LabTestResponseDTO create(LabTest test) {
         // Load required relations
-
         if (test.getDoctor() != null && test.getDoctor().getId() != null) {
             Doctor doctor = doctorRepository.findById(test.getDoctor().getId())
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Doctor not found"));
@@ -52,10 +55,11 @@ public class LabTestService {
             test.setMedicalHistory(history);
         }
 
-        return repository.save(test);
+        LabTest saved = repository.save(test);
+        return convertToDTO(saved);
     }
 
-    public LabTest update(Long id, LabTest updatedData) {
+    public LabTestResponseDTO update(Long id, LabTest updatedData) {
         return repository.findById(id).map(existing -> {
             if (updatedData.getTestType() != null) existing.setTestType(updatedData.getTestType());
             if (updatedData.getDateRequested() != null) existing.setDateRequested(updatedData.getDateRequested());
@@ -76,8 +80,6 @@ public class LabTestService {
             }
             // jeśli updatedData.getDoctor() == null, to zostawiamy istniejącą wartość
 
-
-
             // MedicalHistory update:
             if (updatedData.getMedicalHistory() != null) {
                 if (updatedData.getMedicalHistory().getId() != null) {
@@ -90,15 +92,28 @@ public class LabTestService {
             }
             // jeśli updatedData.getMedicalHistory() == null, zostawiamy bez zmian
 
-            return repository.save(existing);
+            LabTest saved = repository.save(existing);
+            return convertToDTO(saved);
         }).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "LabTest not found with id " + id));
     }
-
 
     public void delete(Long id) {
         if (!repository.existsById(id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "LabTest not found");
         }
         repository.deleteById(id);
+    }
+
+    private LabTestResponseDTO convertToDTO(LabTest labTest) {
+        return new LabTestResponseDTO(
+            labTest.getId(),
+            labTest.getTestType(),
+            labTest.getDateRequested(),
+            labTest.getResultDate(),
+            labTest.getResult(),
+            labTest.getStatus(),
+            new LabTestResponseDTO.DoctorRef(labTest.getDoctor().getId()),
+            new LabTestResponseDTO.MedicalHistoryRef(labTest.getMedicalHistory().getId())
+        );
     }
 }

@@ -5,6 +5,7 @@ import bd2.backend.doctor.Doctor;
 import bd2.backend.location.Location;
 import bd2.backend.medicalHistory.MedicalHistory;
 import bd2.backend.medicalHistory.MedicalHistoryController;
+import bd2.backend.medicalHistory.MedicalHistoryResponseDTO;
 import bd2.backend.medicalHistory.MedicalHistoryService;
 import bd2.backend.patient.Patient;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -45,13 +46,13 @@ public class MedicalHistoryControllerTest {
     private ObjectMapper objectMapper;
 
     private MedicalHistory testHistory;
+    private MedicalHistoryResponseDTO testHistoryDTO;
 
     @BeforeEach
     void setUp() {
         // Lokacja
         Location location = new Location();
         ReflectionTestUtils.setField(location, "id", 10L);
-
 
         // Head Doctor
         Doctor headDoctor = new Doctor();
@@ -90,14 +91,17 @@ public class MedicalHistoryControllerTest {
         ReflectionTestUtils.setField(history, "id", 100L);
 
         testHistory = new MedicalHistory(LocalDate.of(2024, 1, 1), patient);
-        ReflectionTestUtils.setField(testHistory, "id", 200L);
+        ReflectionTestUtils.setField(testHistory, "id", 100L);
+
+        testHistoryDTO = new MedicalHistoryResponseDTO(100L, LocalDate.of(2024, 1, 1),
+            new MedicalHistoryResponseDTO.PatientRef(2L));
     }
 
     @Test
     @WithMockUser(roles = "ADMIN")
     @DisplayName("GET /api/medical-history/all → returns all medical histories")
     void getAll_ShouldReturnAll() throws Exception {
-        when(service.getAll()).thenReturn(Arrays.asList(testHistory, new MedicalHistory()));
+        when(service.getAll()).thenReturn(Arrays.asList(testHistoryDTO, new MedicalHistoryResponseDTO()));
 
         mockMvc.perform(get("/api/medical-history/all"))
                 .andExpect(status().isOk())
@@ -108,11 +112,11 @@ public class MedicalHistoryControllerTest {
     @WithMockUser(roles = "ADMIN")
     @DisplayName("GET /api/medical-history/get/{id} → returns specific medical history")
     void getById_ShouldReturnOne() throws Exception {
-        when(service.getById(200L)).thenReturn(Optional.of(testHistory));
+        when(service.getById(100L)).thenReturn(Optional.of(testHistoryDTO));
 
-        mockMvc.perform(get("/api/medical-history/get/{id}", 200L))
+        mockMvc.perform(get("/api/medical-history/get/{id}", 100L))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(200))
+                .andExpect(jsonPath("$.id").value(100))
                 .andExpect(jsonPath("$.patient.id").value(2));
     }
 
@@ -120,40 +124,41 @@ public class MedicalHistoryControllerTest {
     @WithMockUser(roles = "ADMIN")
     @DisplayName("POST /api/medical-history/add → creates new medical history")
     void create_ShouldReturnCreated() throws Exception {
-        when(service.create(any(MedicalHistory.class))).thenReturn(testHistory);
+        when(service.create(any(MedicalHistory.class))).thenReturn(testHistoryDTO);
 
         mockMvc.perform(post("/api/medical-history/add")
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(testHistory)))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.id").value(200));
+                .andExpect(jsonPath("$.id").value(100))
+                .andExpect(jsonPath("$.patient.id").value(2));
     }
 
     @Test
     @WithMockUser(roles = "ADMIN")
     @DisplayName("PUT /api/medical-history/update/{id} → updates existing medical history")
     void update_ShouldReturnUpdated() throws Exception {
-        when(service.update(eq(200L), any(MedicalHistory.class))).thenReturn(testHistory);
+        when(service.update(eq(100L), any(MedicalHistory.class))).thenReturn(testHistoryDTO);
 
-        mockMvc.perform(put("/api/medical-history/update/{id}", 200L)
+        mockMvc.perform(put("/api/medical-history/update/{id}", 100L)
                         .with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(testHistory)))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(200));
+                .andExpect(jsonPath("$.id").value(100));
     }
 
     @Test
     @WithMockUser(roles = "ADMIN")
     @DisplayName("DELETE /api/medical-history/delete/{id} → deletes medical history")
     void delete_ShouldReturnNoContent() throws Exception {
-        doNothing().when(service).delete(200L);
+        doNothing().when(service).delete(100L);
 
-        mockMvc.perform(delete("/api/medical-history/delete/{id}", 200L)
+        mockMvc.perform(delete("/api/medical-history/delete/{id}", 100L)
                         .with(csrf()))
                 .andExpect(status().isNoContent());
 
-        verify(service).delete(200L);
+        verify(service).delete(100L);
     }
 }
