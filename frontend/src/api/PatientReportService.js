@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_URL = 'http://localhost:8080/api/patient-reports';
+const API_URL = '/api/patient-reports';
 
 export const PatientReportService = {
     getPatientBillsReport: async (timeWindow) => {

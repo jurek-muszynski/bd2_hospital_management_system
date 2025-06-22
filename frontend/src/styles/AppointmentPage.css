@@ -1,0 +1,37 @@
+.appointment-page-container {
+    margin-top: 14px;
+}
+
+.appointment-tabs {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 24px;
+    justify-content: left;
+}
+
+.appointment-tabs button {
+    background: #ecf4fe;
+    color: #2563eb;
+    border: none;
+    font-weight: 700;
+    padding: 12px 34px;
+    border-radius: 22px 22px 0 0;
+    font-size: 1.09rem;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    transition: background 0.19s, color 0.16s;
+    box-shadow: 0 2px 12px #2563eb12;
+    outline: none;
+}
+.appointment-tabs button.active,
+.appointment-tabs button:hover {
+    background: linear-gradient(96deg, #2563eb 60%, #4bb6ec 100%);
+    color: #fff;
+}
+.appointment-tab-content {
+    animation: fadeinAppointment 0.45s cubic-bezier(.38,1.44,.69,1) both;
+}
+@keyframes fadeinAppointment {
+    from { opacity: 0; transform: translateY(40px);}
+    to { opacity: 1; transform: translateY(0);}
+}
